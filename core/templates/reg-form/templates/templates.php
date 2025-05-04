@@ -1,0 +1,44 @@
+<?php
+
+defined( 'ABSPATH' ) || exit;
+
+use Membership\Core\Models\Plans;
+
+$template   = $template == '' ? 1 : $template;
+$plans      = Plans::packages_by_modules($modules);
+$input_type = 'select';
+
+if($template == 2){
+    $input_type = 'radio';
+}
+else if($template == 3){
+    $input_type = 'checkbox';
+}
+
+if($template == 1){
+    $args = array(
+        'label'=>esc_html__('Select Subscription Level','memberhub'),
+        'id'            => 'package',
+        'input_class'   => 'package',
+        'type' => 'random',
+        'select_type' => 'single',
+        'selected' => '',
+        'wrapper_class' =>'group-field',
+        'docs_class' =>'package-docs',
+        'options'=> $plans
+    );
+    membership_select_field($args);
+
+}else{
+    foreach($plans as $key => $plan){
+        $args = array(
+            'input_type'    => $input_type,
+            'input_class'   => 'package',
+            'checkbox_label'=> $plan,
+            'name'          => 'package',
+            'id'            => $key,
+            'checked'       => ''
+        );
+        membership_checkbox_field($args);
+    }
+}

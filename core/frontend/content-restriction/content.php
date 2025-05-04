@@ -1,0 +1,429 @@
+<?php
+
+namespace Membership\Core\Frontend\ContentRestriction;
+
+defined( 'ABSPATH' ) || die();
+
+use Membership\Utils\Helper;
+use Membership\Core\Models\Plans;
+use Membership\Utils\Singleton;
+
+/**
+ * Base Class
+ *
+ * @since 1.0.0
+ */
+class Content {
+
+	use Singleton;
+    
+	/**
+	 * Initialize all modules.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
+	 */
+	public function init() {
+        extract(Helper::instance()->get_settings());
+        if ( $filter_queries == 'yes' ) {
+            add_filter( 'pre_get_posts', array( $this, 'search_filter' ) );
+        }
+        add_action( 'template_redirect', array($this,'search_filter_um_pages') );
+        add_filter('the_content', array( $this, 'content_filter' ), 10, 3);
+        add_filter('the_content_rss', array( $this, 'content_filter' ), 5 );
+        add_filter('comment_text_rss', array( $this, 'content_filter' ), 5 );
+        add_filter("comments_array", array( $this, "comments_filter" ), 10, 2);
+        add_filter("comments_open", array( $this, "comments_filter" ), 10, 2);
+	}
+
+    /**
+     * Hide pages 
+     * 
+     * @param mixed $query
+     * @return mixed
+     */
+    public function search_filter_um_pages() {
+        global $current_user;
+        $um_page_ids = array();
+
+        if ( ! empty( $current_user->ID ) ) {
+            $my_user = $current_user;
+        } else{
+            $my_user = null;
+        }
+
+        // We're good. Remove the pages from the results.
+
+        $all_pages  = Helper::get_content_pages('ID');
+        $plans      = Plans::get_membership_plan( 'wp_modules' );
+
+        foreach ($all_pages as $key=>$value) {
+            $result = $this->find_restrict_pages( $value, $my_user , $plans );
+            if (!$result['has_access']) {
+                array_push($um_page_ids,$value);
+            }
+        }
+        if( ! empty( $um_page_ids ) && is_page( $um_page_ids ) ) {
+            Helper::hide_page_redirect();
+        }
+    
+    }
+
+    /**
+     * Hide posts from search and archive page
+     *
+     * @param [type] $query
+     * @return void
+     */
+    public function search_filter( $query ) {
+        global $current_user, $wpdb;
+        $hidden_posts = array();
+        /**
+         * Filter which post types to hide members-only content from search.
+         *
+         * @param array $search_filter_post_types The post types to include in the search filter.
+         * The default included post types are page and post.
+         *
+         * @return array $search_filter_post_types.
+         */
+        $search_filter_post_types = apply_filters( 'search_filter_post_types', array( 'page', 'post' ) );
+        if ( ! is_array( $search_filter_post_types ) ) {
+            $search_filter_post_types = array( $search_filter_post_types );		
+        }
+
+        // Ignore queries from the admin dashboard.
+        if ( $query->is_admin ) {
+            return $query;
+        }
+
+        // Ignore single post queries.
+        if ( $query->is_singular ) {
+            return $query;
+        }
+
+        // Ignore REST API requests.
+        if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+            return $query;
+        }
+
+        // If post_parent is set, this is probably a menu/submenu query. Ignore it.
+        if ( ! empty( $query->query['post_parent'] ) ) {
+            return $query;
+        }
+
+        // If post_type is set, make sure it's in the array of post types to filter.
+        if ( ! empty( $query->query_vars['post_type'] ) && ! array_intersect( (array)$query->query_vars['post_type'], $search_filter_post_types ) ) {
+            return $query;
+        }
+
+        // If posts aren't being filtered, don't filter categories either.
+        if ( ! in_array( 'post', $search_filter_post_types ) && $query->is_category() ) {
+            return $query;
+        }
+        
+        // If posts aren't being filtered, don't filter tags either.
+        if ( ! in_array( 'post', $search_filter_post_types ) && $query->is_tag() ) {
+            return $query;
+        }
+
+        if ( ! empty( $current_user->ID ) ) {
+            $my_user = $current_user;
+        } else{
+            $my_user = null;
+        }
+
+        // Query B: All posts 
+        $sql_A = "SELECT p.ID
+        FROM {$wpdb->posts} p
+        WHERE p.post_type IN('" . implode( "', '", array_map('esc_sql', array('post') )) . "')";
+        $all_posts = $wpdb->get_col( $sql_A );
+        
+        $plans   = Plans::get_membership_plan( 'wp_modules' );
+        foreach ($all_posts as $value) {
+            $my_post = get_post($value);
+            $result = $this->find_restrict_post( $my_post , $my_user , $plans );
+            if (!$result['has_access']) {
+                array_push($hidden_posts,$value);
+            }
+        }
+
+        $final_hidden_posts = $hidden_posts;
+
+        // If we have posts to hide, add them to the query.
+        if( ! empty( $final_hidden_posts ) ) {
+            $query->set( 'post__not_in', array_merge( $query->get('post__not_in'), $final_hidden_posts ) );
+        }
+
+        return $query;
+    }
+
+    /**
+     * Hide comments section
+     * @param mixed $comments
+     * @param mixed $post_id
+     * @return mixed
+     */
+    public function comments_filter($comments, $post_id = NULL) {
+        global $current_user;
+    
+        if(!$comments)
+            return $comments;	//if they are closed anyway, we don't need to check
+    
+        extract($this->has_membership_access(NULL, NULL, true));
+
+        if($has_access){
+            //all good, return content
+            return $comments;
+        } 
+        else {
+            //get the correct message
+            if(is_feed())
+            {
+                if(is_array($comments))
+                    return array();
+                else
+                    return false;
+            }
+            elseif($current_user->ID){
+                //not a member
+                if(is_array($comments))
+                    return array();
+                else
+                    return false;
+            }
+            else{
+                //not logged in!
+                if(is_array($comments))
+                    return array();
+                else
+                    return false;
+            }
+        }
+
+        return $comments;
+    }
+
+    /**
+     * 
+     * @return void
+     */
+    public function content_filter( $content, $skip_check = false ) {
+        if( ! $skip_check ) {
+            extract($this->has_membership_access(NULL, NULL, true));
+        }
+        if( $has_access ) {
+            //all good, return content
+            return $content;
+        }else{
+            $content = "";
+            $content = $this->get_no_access_message( $content, $level_ids, $level_names );
+        }
+
+        echo $content;
+    }
+
+    /**
+     * No access message
+     * 
+     * @param mixed $content
+     * @param mixed $level_ids
+     * @param mixed $level_names
+     * @return mixed
+     */
+    public function get_no_access_message( $content, $level_ids, $level_names ) {
+        extract(Helper::instance()->get_settings());
+        $message_pre    = '<div class="um-post-message">';
+        $message_post   = '</div>';
+        $sr_search      = array( '{package}','{package_url}' );  
+        $sr_replace     = array(implode(',',$level_names),$subscription_page);  
+        $new_content    = apply_filters( 'um_non_member_text_filter', stripslashes( html_entity_decode($non_member_text) ) );
+        $content        .= $message_pre . str_replace( $sr_search, $sr_replace, $new_content ) . $message_post;
+
+        return $content;
+    }
+
+    /**
+     * Check if has access
+     * @param mixed $post_id
+     * @param mixed $user_id
+     * @param mixed $return_membership_levels
+     * @return array
+     */
+    public function has_membership_access($post_id = NULL, $user_id = NULL, $return_membership_levels = false){
+        global $post, $current_user;
+        $result = array( 'level_ids' => array() , 'level_names' => array() , 'has_access' => true );
+	    //get queried object in case we check against that
+        if(!is_admin())
+            $queried_object = get_queried_object();
+        else
+            $queried_object = NULL;
+
+        //use post global or queried object if no $post_id was passed in
+        if(!$post_id && !empty($post) && !empty($post->ID))
+        $post_id = $post->ID;
+        elseif(!$post_id && !empty($queried_object) && !empty($queried_object->ID))
+            $post_id = $queried_object->ID;
+
+        if(!$post_id)
+        return $result;
+
+        if(!$user_id)
+		$user_id = $current_user->ID;
+
+        //if no post or current_user object, set them up
+        if(isset($queried_object->ID) && !empty($queried_object->ID) && $post_id == $queried_object->ID)
+            $my_post = $queried_object;
+        elseif(isset($post->ID) && !empty($post->ID) && $post_id == $post->ID)
+            $my_post = $post;
+        else
+            $my_post = get_post($post_id);
+
+        if($user_id == $current_user->ID)
+            $my_user = $current_user;
+        else
+            $my_user = get_userdata($user_id);
+
+        //for these post types, we want to check the parent
+        if(isset($my_post->post_type) && in_array( $my_post->post_type, array("attachment", "revision"))){
+            $my_post = get_post($my_post->post_parent);
+        }
+
+        // Allow plugins and themes to find the protected post        
+        $my_post = apply_filters( 'um_membership_access_post', $my_post, $my_user );
+        $plans   = Plans::get_membership_plan( 'wp_modules' );
+        $result  = $this->find_restrict_post($my_post , $my_user , $plans);
+
+        return $result;
+    }
+
+    /**
+     * 
+     * 
+     * @param mixed $my_post
+     * @return array
+     */
+    public function find_restrict_post( $my_post , $my_user , $plans ) {
+        $result = array( 'level_ids' => array() , 'level_names' => array() , 'has_access' => true );
+        /**
+         * Restrict Post categories,tags start
+         */
+        if(isset($my_post->post_type) && $my_post->post_type == "post") {
+            /**
+             * Restrict single Post start
+             */
+            $restrict_posts = $this->get_membership_data( $my_post->ID , $plans , 'single_post' );
+            if ( ! empty( $restrict_posts['level_ids'] ) ) {
+                $result['level_names']  = $restrict_posts['level_names'];
+                $result['level_ids']    = $restrict_posts['level_ids'];
+            }
+            /**
+             * Restrict single Post start
+             */
+            // Get the categories for this post.
+            $post_terms = wp_get_post_categories( $my_post->ID );
+            // Get the tags for this post.
+            $post_terms = array_merge( $post_terms, wp_get_post_tags( $my_post->ID, array('fields' => 'ids' ) ) );
+        }
+
+        if( !empty( $post_terms ) ){
+            $restrict_categories = $this->get_membership_data( $post_terms , $plans );
+            if ( ! empty( $restrict_categories['level_ids'] ) ) {
+                foreach ($restrict_categories['level_names'] as $index => $level) {
+                    array_push($result['level_names'],$level);
+                    array_push($result['level_ids'],$restrict_categories['level_ids'][$index]);
+                }
+            }
+
+            foreach ($post_terms as $term_id) {
+                $term_ids = get_term_meta( $term_id , 'membership_packages', true);
+                if (!empty($term_ids)) {
+                    foreach ($term_ids as $id) { 
+                        $package_name = get_post_meta($id,'plan_name',true);
+                        array_push( $result['level_names'] , $package_name );
+                        array_push( $result['level_ids'] , $id );
+                    }
+                }
+            }
+        }
+        /**
+         * Restrict Post categories,tags end
+         */
+
+
+
+        return $this->check_membership_access($my_user,$result);
+    }
+    public function find_restrict_pages( $id , $my_user , $plans ) {
+        $result = array( 'level_ids' => array() , 'level_names' => array() , 'has_access' => true );
+        $pages = $this->get_membership_data( $id , $plans , 'wp_hide_pages' );
+        if ( ! empty( $pages['level_ids'] ) ) {
+            $result['level_names']  = $pages['level_names'];
+            $result['level_ids']    = $pages['level_ids'];
+        }
+
+        return $this->check_membership_access($my_user,$result);
+    }
+
+    public function check_membership_access($my_user,$result) {
+        if ( !empty($result['level_ids']) ) {
+            $result['has_access'] = false;
+            if(is_feed()) {
+                //always block restricted feeds
+                $result['has_access'] = false;
+            }
+            elseif(!empty($my_user->ID)){
+                $plan_details   = get_user_meta($my_user->ID, MH_MEM_PLAN_DETAILS ,true);
+                if( !empty($plan_details) &&
+                 in_array($plan_details['plan_id'],$result['level_ids'])){
+                    //the users membership id is one that will grant access
+                    $result['has_access'] = true;
+                }
+                else{
+                    //user isn't a member of a level with access
+                    $result['has_access'] = false;
+                }
+            }
+            else{
+                //user is not logged in and this content requires membership
+                $result['has_access'] = false;
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Get membership categories,posts,pages
+     * @param mixed $post_terms
+     * @param mixed $plans
+     * @return array
+     */
+    public function get_membership_data($post_terms,$plans,$item='post_categories') {
+        $result = array('level_ids'=>array(),'level_names'=>array(),);
+		if ( empty($plans) ) {
+			return $result;
+		}
+		foreach ($plans as $key => $value) {
+			$plan_id 	= $value['ID'];
+            if (!empty($value[$item])) {
+                if ($item == 'post_categories') {
+                    $post_categories = is_array($value[$item]) ? $value[$item] : array( (int) $value['post_categories']);
+                    $is_exits   = array_intersect( $post_categories , $post_terms );
+                    $is_exits   = !empty($is_exits) ? true : false;
+                } else {
+                    $pages_post = is_array($value[$item]) ? $value[$item] : array((int)$value[$item]);
+                    $is_exits   = in_array( $post_terms , $pages_post );
+                }
+                if ( $is_exits ) {
+                    array_push($result['level_ids'],$plan_id);
+                    array_push($result['level_names'],$value['plan_name']);
+                }
+            }
+        }
+
+        return $result;
+    }
+
+
+}
