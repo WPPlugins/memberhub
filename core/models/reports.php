@@ -7,7 +7,6 @@ defined( 'ABSPATH' ) || exit;
 use Membership\Utils\Singleton;
 use Membership\Core\Models\Plans as PlanModel;
 use Membership\Core\Models\Members as MembersModel;
-use Membership\Utils\Helper;
 
 class Reports {
 
@@ -267,7 +266,7 @@ class Reports {
 
 		return array(
 			'total_refund'  => $refund['total_refund'],
-			'refund_amount' => abs( $refund['refund_amount'] ),
+			'refund_amount' => ! empty( $orders['refund_amount'] ) ? abs( $refund['refund_amount'] ) : 0,
 			'revenue'       => ! empty( $orders['revenue'] ) ? $orders['revenue'] : 0,
 			'orders_count'  => ! empty( $orders['orders_count'] ) ? $orders['orders_count'] : 0,
 		);

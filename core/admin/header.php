@@ -5,7 +5,7 @@
 	<a href="<?php echo esc_url( 'https://wpbens.com/plugin/memberhub' ); ?>" target="_blank">
 		<div class="logo">
 			<img src = "<?php echo esc_url( Memberhub::assets_url() . 'images/membership-icon.svg' ); ?>"
-				alt="ultimate-membership" 
+				alt="membership" 
 				width="45px"
 			/>
 			<span class='version'><?php echo esc_html( 'v ' . Memberhub::get_version() ); ?></span>

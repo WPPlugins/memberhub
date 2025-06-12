@@ -3,7 +3,7 @@ Contributors: markutos987
 Donate link: https://wpbens.com/plugin/memberhub/
 Tags: membership, Woocommerce memberships , restrict content , subscription
 Tested up to: 6.7
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -71,11 +71,12 @@ Yes, MemberHub seamlessly integrates with WooCommerce, offering unique features 
 **Do I need coding knowledge to use this membership plugin for WordPress?**
 
 Not at all! This plugin is designed to relieve you from writing code or customizing code. Its drag-and-drop feature allows you to integrate any feature in a few clicks.
+
 ### 🔥 WHAT’S NEXT
 
 If you like Create Member Plugin, then consider checking out  other WordPress Plugins made by the same team:
 
-🔔 **[Filter Plus](https://wordpress.org/plugins/memberhub/)** – WordPress and WooCommerce Product Filter Plugin that allows users to add multiple filtering features like filter by Ratings, Tags, Price Range, Custom Fields etc.
+🔔 **[FilterPlus](https://wordpress.org/plugins/filter-plus/)** – WordPress and WooCommerce Product Filter Plugin that allows users to add multiple filtering features like filter by Ratings, Tags, Price Range, Custom Fields etc.
 🔔 **[Discountify](https://wordpress.org/plugins/discountify/)** – Discount Rules, Dynamic Pricing for WooCommerce
 🔔 **[Quicker](https://wordpress.org/plugins/quicker/)** – Convert Your Browsers into Buyers and Maximize Conversions
 
@@ -86,6 +87,9 @@ If you like Create Member Plugin, then consider checking out  other WordPress Pl
 2. screenshot-2
 
 == Changelog ==
+
+= 1.0.1 (May 04, 2025)=
+Tweak: Member reports improvement
 
 = 1.0.0 (May 04, 2025)=
 Added: Initial Release
