@@ -3,7 +3,7 @@
  * Plugin Name:       MemberHub
  * Plugin URI:        https://wpbens.com/plugin/memberhub
  * Description:       Restrict content, manage member subscriptions, Offer discount to Capture and keep users engaged with your business.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Requires PHP:      7.4
  * Author:            Wpbens
  * Author URI:        https://wpbens.com/
@@ -73,7 +73,7 @@ final class Memberhub {
 	 * Define Plugin Constants
 	 */
 	public function define_constants() {
-		define( 'MH_SUBSCRIPTION_PRODUCT_TYPE', 'ultimate_member_plan' );
+		define( 'MH_PRODUCT_TYPE', 'mh_plan' );
 		define( 'MH_MODULES_SAVINGS', 'ultimate_membership_modules' );
 		define( 'MH_MEMBER_CANCEL_STATUS', 'cancel' );
 		define( 'MH_MEMBERSHIP_MEMBER', 'ultimate_member' );

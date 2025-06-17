@@ -88,6 +88,9 @@ If you like Create Member Plugin, then consider checking out  other WordPress Pl
 
 == Changelog ==
 
+= 1.0.2 (May 04, 2025)=
+Tweak: Update constant value
+
 = 1.0.1 (May 04, 2025)=
 Tweak: Member reports improvement
 
