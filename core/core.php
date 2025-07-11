@@ -38,6 +38,8 @@ class Core {
 		if ( is_admin() ) {
 			\Membership\Core\Admin\Hooks::instance()->init();
 			\Membership\Core\Models\Modules::instance()->init();
+			\Membership\Libs\Banner::instance()->init();
+
 			// Load admin menus
 			\Membership\Core\Admin\Menus::instance()->init();
 			// Ajax submit

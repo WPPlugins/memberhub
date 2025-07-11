@@ -154,7 +154,7 @@ class Menus {
 		);
 
 
-		if ( ! class_exists( 'CreateMembersPro' ) ) {
+		if ( ! class_exists( 'MemberhubPro' ) ) {
 			$premium_link = array(
 				'parent_slug' => $this->parent_slug,
 				'page_title'  => '',

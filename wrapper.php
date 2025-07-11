@@ -31,7 +31,7 @@ class Wrapper {
 		$this->custom_css();
 		$actions[] = '<a href="' . esc_url( get_admin_url( null, 'admin.php?page=um-settings' ) ) . '">' .
 		esc_html__( 'Settings', 'memberhub' ) . '</a>';
-		if ( ! class_exists( 'CreateMembersPro' ) ) {
+		if ( ! class_exists( 'MemberHubPro' ) ) {
 			$actions[] = '<a href="https://wpbens.com/plugin/memberhub" class="membership-go-pro" target="_blank">' . esc_html__( 'Go To Premium', 'memberhub' ) . '</a>';
 		}
 

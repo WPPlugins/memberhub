@@ -9,7 +9,7 @@ use Membership\Utils\Helper;
 $hide_woo_block = $level_type == 'woo_modules' ? '' : 'd-none';
 ?>
 <div class="woo_modules <?php echo esc_attr( $hide_woo_block ); ?>">
-	<?php if(class_exists('CreateMembersPro')): ?>
+	<?php if(class_exists('MemberhubPro')): ?>
 	<h2 class="mt-2 mb-0"><?php esc_html_e( 'Product Discount Section:', 'memberhub' ); ?></h2>
 	<p class="block-desc mb-2"><?php esc_html_e( 'Offer Discount to specific product or categories into Membership Plan', 'memberhub' ); ?></p>
 	<?php

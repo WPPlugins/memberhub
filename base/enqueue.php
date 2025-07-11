@@ -110,7 +110,7 @@ class Enqueue {
 			$form_data                      = array();
 			$form_data['ajax_url']          = admin_url( 'admin-ajax.php' );
 			$form_data['currency']          = class_exists( 'WooCommerce' ) ? get_woocommerce_currency_symbol() : '';
-			$form_data['is_pro_active']     = class_exists( 'CreateMembersPro' ) ? true : false;
+			$form_data['is_pro_active']     = class_exists( 'MemberhubPro' ) ? true : false;
 			$form_data['plan_cost']         = $plan_cost;
 			$form_data['ult_mem_nonce']     = wp_create_nonce( 'ult_mem_nonce' );
 			$form_data['subscription_page'] = MH_SUBSCRIPTION_PAGE;

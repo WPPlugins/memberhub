@@ -446,7 +446,7 @@ class Plans {
 				if ( ! empty( $product_id ) ) {
 					$product = wc_get_product( $product_id );
 					if ( $type == 'select' ) {
-						if (class_exists('CreateMembersPro')) {
+						if (class_exists('MemberhubPro')) {
 							$price   = \MembershipPro\Core\Modules\RecurringLevel\Includes\Subscriptions_Product::get_price_string( $product , array( 'price' => $product->get_price() ) );
 						}else{
 							$price   = wc_price( $product->get_price() );

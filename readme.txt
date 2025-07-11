@@ -1,9 +1,9 @@
 === MemberHub ===
 Contributors: markutos987
-Donate link: https://wpbens.com/plugin/memberhub/
+Donate link: https://wpbens.com/plugins/memberhub/
 Tags: membership, Woocommerce memberships , restrict content , subscription
 Tested up to: 6.7
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -12,7 +12,7 @@ MemberHub - Membership Plugin to Create **Members-Only Content** and **Special M
 
 == Description ==
 
-**[MemberHub plugin](https://wpbens.com/plugin/memberhub/)** is a fast-loading and flexible plugin that transforms your WordPress website into a **powerful membership platform**. Whether you're running a content site, an online store, or a community forum, MemberHub provides everything you need to **manage memberships, subscriptions, and member-exclusive content seamlessly.**
+**[MemberHub plugin](https://wpbens.com/plugins/memberhub/)** is a fast-loading and flexible plugin that transforms your WordPress website into a **powerful membership platform**. Whether you're running a content site, an online store, or a community forum, MemberHub provides everything you need to **manage memberships, subscriptions, and member-exclusive content seamlessly.**
 
 With MemberHub, you can create a variety of membership levels, each with its own pricing, rules, and benefits. This flexibility allows you to customize your offerings to meet the specific needs of your audience, whether you're offering a single product subscription, a tiered content access system, or a combination of both.
 
@@ -33,11 +33,11 @@ Members can enjoy advanced options like free shipping, exclusive discounts, and 
 
 Enjoy the advanced membership features for WordPress and grow your business. We have added tons of advanced features that are easy to integrate for any WooCommerce store or WordPress website.
 
-– **[Flexible Membership Plans](https://wpbens.com/plugin/memberhub/):** Create multiple membership levels with customized rules, pricing, and benefits to meet diverse customer needs.
-– **[Hassle-Free Subscription Management](https://wpbens.com/plugin/memberhub/):** Members can easily cancel their subscriptions at any time, fostering trust and reducing barriers to joining.
-– **[Content Restriction](https://wpbens.com/plugin/memberhub/):** Protect premium content by restricting access to members only, enhancing the perceived value of your offerings. It will help you to scale the revenue from your website.
-– **[Automated Recurring Payments](https://wpbens.com/plugin/memberhub/):** Set up recurring payments to ensure consistent revenue and uninterrupted member access. Members can choose whether they want recurring subscriptions or one-time subscriptions.
-– **[Custom Email Campaigns](https://wpbens.com/plugin/memberhub/):** Send targeted emails to members, keeping them engaged with personalized offers and updates. You can even send bulk emails with this amazing WordPress membership plugin.
+– **[Flexible Membership Plans](https://wpbens.com/plugins/memberhub/):** Create multiple membership levels with customized rules, pricing, and benefits to meet diverse customer needs.
+– **[Hassle-Free Subscription Management](https://wpbens.com/plugins/memberhub/):** Members can easily cancel their subscriptions at any time, fostering trust and reducing barriers to joining.
+– **[Content Restriction](https://wpbens.com/plugins/memberhub/):** Protect premium content by restricting access to members only, enhancing the perceived value of your offerings. It will help you to scale the revenue from your website.
+– **[Automated Recurring Payments](https://wpbens.com/plugins/memberhub/):** Set up recurring payments to ensure consistent revenue and uninterrupted member access. Members can choose whether they want recurring subscriptions or one-time subscriptions.
+– **[Custom Email Campaigns](https://wpbens.com/plugins/memberhub/):** Send targeted emails to members, keeping them engaged with personalized offers and updates. You can even send bulk emails with this amazing WordPress membership plugin.
 – **Insightful Membership Reports:** Access detailed reports to analyze member activity, subscription trends, and revenue performance.
 – **Built-in eCommerce Integration:**
   – **Member Discounts:** Provide exclusive discounts to members directly in their cart, encouraging purchases and reducing abandonment.
@@ -87,6 +87,12 @@ If you like Create Member Plugin, then consider checking out  other WordPress Pl
 2. screenshot-2
 
 == Changelog ==
+
+= 1.0.4 (July 11, 2025)=
+Tweak: Improvement OverView  
+
+= 1.0.3 (June 11, 2025)=
+Tweak: Improve Subscription form
 
 = 1.0.2 (May 04, 2025)=
 Tweak: Update constant value

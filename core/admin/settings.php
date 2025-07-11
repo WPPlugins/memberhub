@@ -23,7 +23,7 @@
 		'settings' => esc_html__( 'General Settings', 'memberhub' ),
 	);
 
-	if (class_exists('CreateMembersPro')) {
+	if (class_exists('MemberhubPro')) {
 		$tabs['product-membership'] = esc_html__( 'WooCommerce Membership', 'memberhub' );
 		$tabs['content'] = esc_html__( 'Content Settings', 'memberhub' );
 	}

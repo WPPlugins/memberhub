@@ -529,7 +529,7 @@ class Helper {
 	 * Get Path of template
 	 */
 	public static function is_pro_active() {
-		return class_exists( 'CreateMembersPro' ) ? true : false;
+		return class_exists( 'MemberhubPro' ) ? true : false;
 	}
 
 	/**
@@ -591,7 +591,7 @@ class Helper {
 			'woo_modules' => esc_html__( 'WooCommerce Membership', 'memberhub' ),
 			'wp_modules'  => esc_html__( 'WordPress Membership', 'memberhub' ),
 		);
-		if ( ! class_exists( 'CreateMembersPro' ) ) {
+		if ( ! class_exists( 'MemberhubPro' ) ) {
 			return $options;
 		}
 

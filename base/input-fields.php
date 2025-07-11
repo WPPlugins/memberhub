@@ -177,7 +177,7 @@ if ( ! function_exists( 'membership_select_field' ) ) {
 		} elseif ( ! empty( $args['type'] ) && ( 'random' == $args['type'] ) ) {
 			if ( ! empty( $args['options'] ) ) :
 				foreach ( $args['options'] as $key => $item ) :
-					$disabled = ! class_exists( 'CreateMembersPro' ) && ( ! empty( $args['disable_key'] ) && in_array( $key, $args['disable_key'] ) ) ? 'disabled' : '';
+					$disabled = ! class_exists( 'MemberhubPro' ) && ( ! empty( $args['disable_key'] ) && in_array( $key, $args['disable_key'] ) ) ? 'disabled' : '';
 					if ( is_array( $selected ) ) {
 						$select_opt = in_array( $key, $selected ) ? 'selected' : '';
 					} else {
