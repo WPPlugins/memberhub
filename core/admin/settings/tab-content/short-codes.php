@@ -3,7 +3,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; }
 
-use Membership\Utils\Helper;
+use Membership\Core\Models\Plans as PlansModel;
 
 // subscription registration form
 ?>
@@ -27,15 +27,15 @@ use Membership\Utils\Helper;
 
 		$args = array(
 			'wrapper_class'   => 'shortcode_value group-block',
-			'label'           => esc_html__( 'Select Modules', 'memberhub' ),
-			'desc'            => esc_html__( 'Selected module will be displayed in the registration form', 'memberhub' ),
+			'label'           => esc_html__( 'Select Subscription', 'memberhub' ),
+			'desc'            => esc_html__( 'Selected subscription will be displayed in the registration form', 'memberhub' ),
 			'id'              => 'short_code_module',
 			'type'            => 'random',
 			'selected'        => '',
 			'select_type'     => 'multiple',
-			'data_label'      => 'modules',
+			'data_label'      => 'subscriptions',
 			'condition_class' => '',
-			'options'         => Helper::membership_modules(),
+			'options'         => PlansModel::packages_by_modules(),
 		);
 		membership_select_field( $args );
 
@@ -46,7 +46,7 @@ use Membership\Utils\Helper;
 			'wrapper_class' => 'group-block',
 			'id'            => 'full_input',
 			'input_class'   => 'full_input',
-			'value'         => "[reg_form modules='']",
+			'value'         => "[reg_form subscriptions='']",
 		);
 		membership_number_input_field( $args );
 

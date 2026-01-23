@@ -5,14 +5,6 @@ use Membership\Utils\Helper;
  if ( ! defined( 'ABSPATH' ) ) {
 	exit; }
 
-$args = array(
-	'label'   => esc_html__( 'Enable Membership Plan', 'memberhub' ),
-	'id'      => 'is_enable_membership',
-	'checked' => ( $is_enable_membership == 'default' || $is_enable_membership == 'yes' ) ? 'yes' : '',
-);
-
-membership_checkbox_field( $args );
-
 $non_member_offer_cond = $non_member_offer == 'yes' ? '' : 'd-none';
 $html = '<ul class="doc_list">
 			<li>
@@ -25,8 +17,8 @@ $html = '<ul class="doc_list">
 				<i>'.esc_html__('Note: Recurring Subscription will work only for "Purchase Subscription Package','memberhub').'</i>"
 			</li>
 			<li>
-				<strong>'.esc_html__('WooCommerce Subscription','memberhub').':</strong> '.esc_html__('Visit','memberhub').'
-				<a href="'.esc_url('https://docs.wpbens.com/docs/memberhub/tutorial/create-subscription-product/').'" target="_blank">
+				<strong>'.esc_html__('WooCommerce Subscription Product','memberhub').':</strong> '.esc_html__('Visit','memberhub').'
+				<a href="'.esc_url('https://wpbens.com/docs/memberhub/subscription/product/').'" target="_blank">
 				'.esc_html__('Documentation','memberhub' ).'</a> '
 				.esc_html__('to create WooCommerce Subscription with recurring payment','memberhub').'
 			</li>

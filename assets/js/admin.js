@@ -192,10 +192,7 @@
 					if ( message_plan.length > 0 ) {
 						obj.message_plan = message_plan.val();
 					}
-					if ( $( '.membership-settings-form' ).length > 0 ) {
-
-						obj.is_enable_membership = $( '#is_enable_membership' ).prop( 'checked' ) ? 'yes' : '';
-					}
+	
 
 					obj        = membership_plan_data( obj );
 					const data = {
@@ -502,9 +499,9 @@
 					}
 					// select option
 					if ($.isArray( $this.val() )) {
-						result += ` ${$this.data( 'option' )} = "${$this.val().toString()}"`;
+						result += ` ${$this.data( 'option' )}="${$this.val().toString()}"`;
 					} else {
-						result += ` ${$this.data( 'option' )} = "${$this.val()}"`;
+						result += ` ${$this.data( 'option' )}="${$this.val()}"`;
 					}
 				}
 			);
@@ -521,7 +518,7 @@
 					}
 					const value = $this.is( ':checked' ) ? 'yes' : 'no';
 
-					result += ` ${$this.data( 'label' )} = "${value}"`;
+					result += ` ${$this.data( 'label' )}="${value}"`;
 				}
 			);
 		}

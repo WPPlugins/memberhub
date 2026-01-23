@@ -12,11 +12,13 @@ class Plans {
 
 	use Singleton;
 
-	public static function get_all_plans( $limit, $action = true, $select2 = false, $meta_data = array() ) {
+	public static function get_all_plans( $limit, $action = true, $select2 = false, $meta_data = array() , $post_ids = array() ) {
 		$args = array(
 			'post_type'      => MH_MEMBER_PLAN,
 			'post_status'    => 'publish',
 			'posts_per_page' => $limit,
+			'post__in'       => $post_ids,
+
 		);
 
 		if ( ! empty( $meta_data ) ) {
@@ -488,6 +490,44 @@ class Plans {
 		return $data;
 	}
 
+	public static function get_all_packages( $ids = '' , $type = 'select' ) {
+		$data = array();
+        $packages = Plans::get_all_plans( -1 , false , false , array() , explode( ',', $ids ) );
+
+		if ( empty( $packages ) ) {
+			return $data;
+		}
+		foreach ( $packages as $key => $value ) {
+			$id = $value['ID'];
+
+			if ( get_post_meta( $id, 'status', true ) == 'yes' ) {
+				if ( $type == 'select' ) {
+					$recurring = get_post_meta( $id, 'recurring_subscription', true );
+					$subscription_price =  get_post_meta( $id, 'subscription_price', true ) ;
+					if ( $recurring == '' ) {
+						$data[ $id ] = get_post_meta( $id, 'plan_name', true ) .
+						' - ' . $subscription_price .
+						' - ' . self::format_duration( $id );
+					} else {
+						$data[ $id ] = get_post_meta( $id, 'plan_name', true ) .
+						' - ' . $subscription_price .
+						' ' . esc_html__( 'now', 'memberhub' ) .
+						self::recurring_level_txt( $id );
+					}
+				} else {
+					$data[ $key ]['id']          = $id;
+					$data[ $key ]['plan_name']   = get_post_meta( $id, 'plan_name', true );
+					$data[ $key ]['description'] = get_post_meta( $id, 'description', true );
+					$data[ $key ]['price']       = get_post_meta( $id, 'subscription_price', true );
+				}
+			}
+			
+		}
+
+		return $data;
+	}
+
+
 
 	/**
 	 * Format duration
@@ -546,4 +586,5 @@ class Plans {
 
         return self::get_all_plans( -1 , false , false , $meta_data );
 	}
+
 }

@@ -12,20 +12,19 @@ wc_print_notices();
 <form method="post" class="reg-form form-block" action="<?php echo get_permalink()?>">
     <h3 class="mem-title"><?php esc_html_e('Subscription Form','memberhub');?></h3>
     <?php
-
-        do_action('ultimate-membership/subscription-reg-form/before');
+        $plans = Plans::get_all_packages( $subscriptions );
+        do_action('memberhub/subscription-reg-form/before');
 		if ( file_exists( \Memberhub::template_dir().'reg-form/templates/templates.php' ) ) {
 			include \Memberhub::template_dir().'reg-form/templates/templates.php';
 		}
-
-        $data = Plans::packages_by_modules($modules,'all');
-        foreach ($data as $key => $value) {
-            error_log(json_encode($value));
+        $ids = array_keys($plans);
+        foreach ($ids as $id) {
+            $value = Plans::get_plan($id);
         ?>
-            <div class="id-<?php echo esc_attr($value['id'])?>" data-id="<?php echo esc_html($value['id'])?>"></div>
-            <div class="price-<?php echo esc_attr($value['id'])?>" data-price="<?php echo esc_html($value['price'])?>"></div>
-            <div class="plan_name-<?php echo esc_attr($value['id'])?>" data-plan_name="<?php echo esc_html($value['plan_name'])?>"></div>
-            <div class="plan-desc-<?php echo esc_attr($value['id'])?>" data-desc="<?php echo esc_html($value['description'])?>"></div>
+            <div class="id-<?php echo esc_attr($value['ID'])?>" data-id="<?php echo esc_html($value['ID'])?>"></div>
+            <div class="price-<?php echo esc_attr($value['ID'])?>" data-price="<?php echo esc_html($value['price'])?>"></div>
+            <div class="plan_name-<?php echo esc_attr($value['ID'])?>" data-plan_name="<?php echo esc_html($value['plan_name'])?>"></div>
+            <div class="plan-desc-<?php echo esc_attr($value['ID'])?>" data-desc="<?php echo esc_html($value['description'])?>"></div>
         <?php
         }
         ?>
@@ -37,6 +36,6 @@ wc_print_notices();
         class="button button-primary" id="add-to-cart"
         ><?php esc_html_e('Add to Cart','memberhub'); ?></button>
         <?php
-        do_action('ultimate-membership/subscription-reg-form/after');
+        do_action('memberhub/subscription-reg-form/after');
     ?>
 </form>

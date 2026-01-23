@@ -38,8 +38,8 @@ class ShortCodes {
 		$atts = extract(
 			shortcode_atts(
 				array(
-					'template' 	=> '1',
-					'modules' 	=> ''
+					'template' 			=> '1',
+					'subscriptions' 	=> ''
 				), $atts )
 		);
 		ob_start();

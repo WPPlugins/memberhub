@@ -30,10 +30,6 @@ class Frontend {
 		
 		extract( Helper::instance()->get_settings() );
 
-		if ( $is_enable_membership == '' ) {
-			return;
-		}
-
 		add_action( 'woocommerce_single_product_summary', array( $this, 'non_member_offer' ), 5 );
 		add_action( 'woocommerce_shop_loop_item_title', array( $this, 'non_member_offer' ), 10 );
 		add_filter( 'woocommerce_product_is_visible', array( $this, 'product_visible_by_membership' ), 10, 2 );

@@ -50,7 +50,7 @@
 
 		);
 
-		if ( ! class_exists( 'CreateMembers' ) ) {
+		if ( ! class_exists( 'MemberhubPro' ) ) {
 			$menus[] = array(
 				'name'   => esc_html__( 'Upgrade to Pro', 'memberhub' ),
 				'url'    => 'https://wpbens.com/plugin/memberhub/',

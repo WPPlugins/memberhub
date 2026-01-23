@@ -339,7 +339,6 @@ class Helper {
 			'non_member_text'      => $non_member_text,
 			'subscription_page'    => '',
 			'filter_queries'       => 'no',
-			'is_enable_membership' => 'default',
 			'plan_cost'            => 'amount',
 			'notification_type'    => 'all_members',
 			'non_member_offer'     => '',
@@ -469,7 +468,7 @@ class Helper {
 			)
 		);
 
-		$is_pro_active = class_exists( 'CreateMembers' );
+		$is_pro_active = class_exists( 'MemberhubPro' );
 		foreach ( $products as $key => $value ) {
 			if ( $is_pro_active !== '' &&
 			( $value->get_type() !== 'variable' && $value->get_type() !== 'grouped' )

@@ -230,43 +230,58 @@ class Reports {
 			PlanModel::get_plans_by_meta( MH_MEMBERSHIP_MEMBER, $meta, - 1, $args )
 		);
 	}
+
 	public static function get_orders_sum_amount_for( $user_id, $period = '', $status = array( 'wc-completed', 'wc-processing' ) ) {
 		global $wpdb;
-		$date       = '';
-		$orders_sql = '';
-		$status     = implode( ',', $status );
+
+		// Ensure user_id is valid
+		$user_id = intval( $user_id );
+
+		// Determine date filter
+		$date = '';
 		if ( $period !== '' ) {
-			$date = $period == 'today' ? date( 'Y-m-d' ) : date( 'Y-m-d H:i:s', strtotime( '- ' . $period ) );
+			$date = $period === 'today' ? date( 'Y-m-d 00:00:00' ) : date( 'Y-m-d H:i:s', strtotime( '-' . $period ) );
 		}
-		$orders_sql = 'AND date_created_gmt >= "' . $date . '"';
 
-		$orders  = $wpdb->get_row(
-			$wpdb->prepare(
-			" SELECT 
-			SUM(total_amount) AS revenue,
-			COUNT(total_amount) AS orders_count
-			FROM {$wpdb->prefix}wc_orders
-			WHERE status IN ('wc-completed','wc-processing') AND
-			customer_id IN (%d) $orders_sql
-		", $user_id),	ARRAY_A );
+		// Prepare status placeholders
+		$status_placeholders = implode( "','", array_map( 'esc_sql', $status ) );
 
-		$orders_sql = 'AND o.date_created_gmt >= "' . $date . '"';
-		$refund     = $wpdb->get_row(
-			$wpdb->prepare(
+		// Query orders
+		$orders_sql = "SELECT 
+							SUM(total_amount) AS revenue,
+							COUNT(total_amount) AS orders_count
+					FROM {$wpdb->prefix}wc_orders
+					WHERE status IN ('{$status_placeholders}')
+						AND customer_id = %d";
+		
+		// Add date filter if set
+		if ( $date ) {
+			$orders_sql .= $wpdb->prepare( " AND date_created_gmt >= %s", $date );
+		}
 
-			"
-			SELECT 
-			SUM(r.total_amount) AS refund_amount,
-			COUNT(r.total_amount) AS total_refund
-			FROM {$wpdb->prefix}wc_orders r
-			LEFT JOIN {$wpdb->prefix}wc_orders o ON r.parent_order_id = o.id
-			WHERE r.type = 'shop_order_refund' AND r.status IN ('wc-completed','wc-processing')
-			AND o.customer_id IN (%d) $orders_sql
-		",$user_id),ARRAY_A );
+		$orders = $wpdb->get_row( $wpdb->prepare( $orders_sql, $user_id ), ARRAY_A );
 
+		// Query refunds
+		$refund_sql = "SELECT 
+						SUM(r.total_amount) AS refund_amount,
+						COUNT(r.total_amount) AS total_refund
+					FROM {$wpdb->prefix}wc_orders r
+					LEFT JOIN {$wpdb->prefix}wc_orders o ON r.parent_order_id = o.id
+					WHERE r.type = 'shop_order_refund'
+						AND r.status IN ('{$status_placeholders}')
+						AND o.customer_id = %d";
+
+		// Add date filter if set
+		if ( $date ) {
+			$refund_sql .= $wpdb->prepare( " AND o.date_created_gmt >= %s", $date );
+		}
+
+		$refund = $wpdb->get_row( $wpdb->prepare( $refund_sql, $user_id ), ARRAY_A );
+
+		// Return results safely
 		return array(
-			'total_refund'  => $refund['total_refund'],
-			'refund_amount' => ! empty( $orders['refund_amount'] ) ? abs( $refund['refund_amount'] ) : 0,
+			'total_refund'  => ! empty( $refund['total_refund'] ) ? abs( $refund['total_refund'] ) : 0,
+			'refund_amount' => ! empty( $refund['refund_amount'] ) ? abs( $refund['refund_amount'] ) : 0,
 			'revenue'       => ! empty( $orders['revenue'] ) ? $orders['revenue'] : 0,
 			'orders_count'  => ! empty( $orders['orders_count'] ) ? $orders['orders_count'] : 0,
 		);

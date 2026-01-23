@@ -110,10 +110,11 @@ extract( $members );
 				'value'              => $expire_date,
 			);
 			membership_number_input_field( $args );
-			?>
-			<h2 class="mt-2 mb-1"><?php esc_html_e( 'Other Information', 'memberhub' ); ?></h2>
-			<?php
+
 			if ( $id !== '' ) {
+			?>
+				<h2 class="mt-2 mb-1"><?php esc_html_e( 'Other Information', 'memberhub' ); ?></h2>
+			<?php
 				$um_subscriptions = get_user_meta( $member_user, 'um_subscription', true );
 				if ( ! empty( $um_subscriptions ) ) {
 					echo '<div class="center-align mb-2">' .

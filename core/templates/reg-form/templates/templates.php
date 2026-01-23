@@ -2,10 +2,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-use Membership\Core\Models\Plans;
-
 $template   = $template == '' ? 1 : $template;
-$plans      = Plans::packages_by_modules($modules);
 $input_type = 'select';
 
 if($template == 2){
