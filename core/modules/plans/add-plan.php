@@ -83,41 +83,10 @@ $hide_woo_modules = Helper::hide_block( 'woo_modules' );
 			);
 			membership_text_area( $args );
 			?>
-			<div class="woo_modules <?php echo esc_attr( $hide_woo_modules ); ?>">
-				<?php
-					if ( $plan_cost == 'product' ) {
-						$args = array(
-							'label'           => esc_html__( 'Select Products', 'memberhub' ),
-							'docs'            => esc_html__( 'Customer will be member in this  plan after purchasing the product', 'memberhub' ),
-							'id'              => 'plan_product',
-							'type'            => 'random',
-							'select_type'     => 'single',
-							'selected'        => $plan_product,
-							'condition_class' => '',
-							'options'         => Helper::get_products(),
-						);
-						membership_select_field( $args );
-					} elseif ( $plan_cost == 'amount' ) {
-						$args = array(
-							'label'       => esc_html__( 'Total Order Amount', 'memberhub' ),
-							'docs'        => esc_html__( 'Customer will be member in this  plan with this total order amount', 'memberhub' ),
-							'placeholder' => esc_html__( 'Enter Order Amount', 'memberhub' ),
-							'field_type'  => 'number',
-							'id'          => 'subscription_price',
-							'value'       => $subscription_price,
-						);
-						membership_number_input_field( $args );
-					}
-					$plan_cost_cond = (
-						( $level_type == 'woo_modules' && $plan_cost == 'subscription' ) ||
-						$level_type == 'wp_modules' ) ? '' : 'd-none';
-				?>
-			</div>
 
 			<?php
 			// billing details
-			if ( file_exists( Memberhub::modules_dir() . 'plans/types/billing.php' )
-			&& $plan_cost == 'subscription' ) {
+			if ( file_exists( Memberhub::modules_dir() . 'plans/types/billing.php' ) ) {
 				include_once Memberhub::modules_dir() . 'plans/types/billing.php';
 			}
 

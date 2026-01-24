@@ -23,6 +23,7 @@ $hide_woo_block = $level_type == 'woo_modules' ? '' : 'd-none';
 	<?php
 		$args = array(
 			'label'           => esc_html__( 'Show Products to this Subscription', 'memberhub' ),
+			'docs'            => esc_html__( 'Only members in this subscription can access these products.', 'memberhub' ),
 			'id'              => 'restrict_products',
 			'type'            => 'random',
 			'selected'        => $restrict_products,
@@ -34,31 +35,8 @@ $hide_woo_block = $level_type == 'woo_modules' ? '' : 'd-none';
 		membership_select_field( $args );
 
 		$args = array(
-			'label'           => esc_html__( 'Show Prices of the product', 'memberhub' ),
-			'id'              => 'restrict_prices',
-			'type'            => 'random',
-			'selected'        => $restrict_prices,
-			'select_type'     => 'multiple',
-			'condition_class' => '',
-			'options'         => Helper::get_products(),
-			'disable'         => Helper::is_pro_active() ? false : true,
-		);
-		membership_select_field( $args );
-		
-		$args = array(
-			'label'           => esc_html__( 'Hide Price Message', 'memberhub' ),
-			'placeholder'     => '',
-			'docs'            => esc_html__( 'Message will be display to hide price product', 'memberhub' ),
-			'field_type'      => 'text',
-			'id'              => 'hide_price_txt',
-			'condition_class' => '',
-			'value'           => $hide_price_txt,
-			'disable'         => Helper::is_pro_active() ? false : true,
-		);
-		membership_number_input_field( $args );
-
-		$args = array(
 			'label'           => esc_html__( 'Show Pages', 'memberhub' ),
+			'docs'            => esc_html__( 'Only members in this subscription can access these pages.', 'memberhub' ),
 			'id'              => 'restrict_contents',
 			'type'            => 'random',
 			'selected'        => $restrict_contents,
@@ -68,6 +46,52 @@ $hide_woo_block = $level_type == 'woo_modules' ? '' : 'd-none';
 			'disable'         => Helper::is_pro_active() ? false : true,
 		);
 		membership_select_field( $args );
+		$args = array(
+			'label'   => esc_html__( 'Enable Hide Price for Non-Members', 'memberhub' ),
+			'id'      => 'enable_hide_price',
+			'checked' => $enable_hide_price,
+		);
+		membership_checkbox_field( $args );
+		$condition_hide_price = $enable_hide_price == 'yes' ? '' : 'd-none';
+
+		$args = array(
+			'label'           => esc_html__( 'Hide price from Non-Members', 'memberhub' ),
+			'docs'            => esc_html__( 'Only members of this subscription can see the price of these products.', 'memberhub' ),
+			'id'              => 'restrict_prices',
+			'type'            => 'random',
+			'selected'        => $restrict_prices,
+			'select_type'     => 'multiple',
+			'condition_class' => 'enable_hide_price '.$condition_hide_price ,
+			'options'         => Helper::get_products(),
+			'disable'         => Helper::is_pro_active() ? false : true,
+		);
+		membership_select_field( $args );
+
+		$args = array(
+			'label'           => esc_html__( 'Button Label', 'memberhub' ),
+			'placeholder'     => '',
+			'docs'            => esc_html__( 'Enter the button label shown to non-members instead of the price.', 'memberhub' ),
+			'field_type'      => 'text',
+			'id'              => 'hide_price_button_label',
+			'condition_class' => 'enable_hide_price '.$condition_hide_price ,
+			'value'           => $hide_price_button_label,
+			'disable'         => Helper::is_pro_active() ? false : true,
+		);
+		membership_number_input_field( $args );
+
+		$args = array(
+			'label'           => esc_html__( 'Button Url', 'memberhub' ),
+			'placeholder'     => '',
+			'docs'            => esc_html__( 'Set the button link where non-members will be redirected.', 'memberhub' ),
+			'field_type'      => 'text',
+			'id'              => 'hide_price_button_url',
+			'condition_class' => 'enable_hide_price '.$condition_hide_price ,
+			'value'           => $hide_price_button_url,
+			'disable'         => Helper::is_pro_active() ? false : true,
+		);
+		membership_number_input_field( $args );
+
+
 
 		?>
 	<?php endif; ?>

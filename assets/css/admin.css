@@ -12,6 +12,9 @@
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 }
+.select2-container {
+  max-width: 100%;
+}
 /* --- Woo Features Section Card Modernization --- */
 .features-section .single-item {
   background: #fff;
@@ -388,6 +391,7 @@ option.disable,.disable {
 .check-wrap,.input-wrap,.input-wrap{
 	display: flex;
 	flex-direction: column;
+	align-items: flex-end;
 }
 .settings_tab ul {
 	display: flex;
@@ -1163,7 +1167,7 @@ a.pr-tag{
 	padding: 5%;
 }
 .p-2{
-	padding: 2%;
+	padding: 2% !important;
 }
 .p-7{
 	padding: 7%;

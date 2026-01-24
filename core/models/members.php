@@ -307,29 +307,6 @@ class Members {
 		$plans    = PlanModel::get_all_plans( -1, false );
 		$filtered = array();
 
-		if ( $plan_cost == 'amount' ) {
-			$cost     = (float) $order->get_subtotal();
-			$filtered = array_filter(
-				$plans,
-				function ( $element ) use ( $cost ) {
-					return ( (float) $element['price'] <= $cost );
-				}
-			);
-		} elseif ( $plan_cost == 'product' ) {
-			$order_ids = array();
-			foreach ( $order->get_items() as $item_id => $item ) {
-				array_push( $order_ids, $item->get_product_id() );
-			}
-
-			$filtered = array_filter(
-				$plans,
-				function ( $element ) use ( $order_ids ) {
-					return in_array( $element['plan_product'], $order_ids );
-				}
-			);
-
-		}
-
 		self::save_frontend_member( $member_user, $filtered );
 	}
 

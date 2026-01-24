@@ -339,7 +339,6 @@ class Helper {
 			'non_member_text'      => $non_member_text,
 			'subscription_page'    => '',
 			'filter_queries'       => 'no',
-			'plan_cost'            => 'amount',
 			'notification_type'    => 'all_members',
 			'non_member_offer'     => '',
 			'non_member_msg'       => '',
@@ -622,7 +621,7 @@ class Helper {
 	public static function level_price($level) {
 		$price = '';
 		if (!empty($level['price'])) {
-			$price = $level['price'] . ' ' . esc_html__( 'now', 'memberhub' )
+			$price = $level['price'] . ' /' . esc_html__( 'now', 'memberhub' )
 			. $level['recurring_level_txt'];
 		}
 

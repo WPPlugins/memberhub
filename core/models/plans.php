@@ -82,6 +82,7 @@ class Plans {
 			'ID'                            => '',
 			'plan_name'                     => '',
 			'status'                        => 'yes',
+			'enable_hide_price'             => '',
 			'cart_discount'                 => '',
 			'level_type'                    => 'woo_modules',
 			'plan_product'                  => '',
@@ -105,6 +106,8 @@ class Plans {
 			'duration'                      => '',
 			'period'                        => '',
 			'subscription_price'            => '',
+			'hide_price_button_label'       => esc_html__( 'Contact Us', 'memberhub' ),
+			'hide_price_button_url'         => '#',
 			'wp_hide_pages'                 => array(),
 			'post_categories'               => array(),
 			'single_post'                   => array(),
@@ -119,6 +122,7 @@ class Plans {
 			$rule_arr['ID']                            = $id;
 			$rule_arr['active_members']                = self::active_member_per_level( $id );
 			$rule_arr['level_type']                    = get_post_meta( $id, 'level_type', true );
+			$rule_arr['enable_hide_price']             = get_post_meta( $id, 'enable_hide_price', true );
 			$rule_arr['wp_hide_pages']                 = get_post_meta( $id, 'wp_hide_pages', true );
 			$rule_arr['post_categories']               = get_post_meta( $id, 'post_categories', true );
 			$rule_arr['plan_name']                     = get_post_meta( $id, 'plan_name', true );
@@ -135,6 +139,8 @@ class Plans {
 			$rule_arr['period']                        = get_post_meta( $id, 'period', true );
 			$rule_arr['restrict_products']             = get_post_meta( $id, 'restrict_products', true );
 			$rule_arr['hide_price_txt']                = get_post_meta( $id, 'hide_price_txt', true );
+			$rule_arr['hide_price_button_label']       = get_post_meta( $id, 'hide_price_button_label', true );
+			$rule_arr['hide_price_button_url']         = get_post_meta( $id, 'hide_price_button_url', true );
 			$rule_arr['restrict_prices']               = get_post_meta( $id, 'restrict_prices', true );
 			$rule_arr['restrict_contents']             = get_post_meta( $id, 'restrict_contents', true );
 			$rule_arr['free_shipping']                 = get_post_meta( $id, 'free_shipping', true );
@@ -174,33 +180,7 @@ class Plans {
 	}
 
 	public static function get_plan_price( $id ) {
-		$level_type = get_post_meta( $id, 'level_type', true );
-		$price      = '';
-
-		if ( $level_type == '' || $level_type == 'woo_modules' ) {
-			extract( Helper::get_settings() );
-			switch ( $plan_cost ) {
-				case 'amount':
-					$price = get_post_meta( $id, 'subscription_price', true );
-					break;
-				case 'subscription':
-					$price = get_post_meta( $id, 'subscription_price', true );
-					break;
-				case 'product':
-					$product_id = get_post_meta( $id, 'plan_product', true );
-					if ( ! empty( $product_id ) ) {
-						$product = wc_get_product( $product_id );
-						$price   = ! empty( $product ) ? $product->get_price() : '';
-					}
-					break;
-				default:
-					$price = get_post_meta( $id, 'subscription_price', true );
-					break;
-			}
-		} else {
-			$price = get_post_meta( $id, 'subscription_price', true );
-		}
-
+		$price = get_post_meta( $id, 'subscription_price', true );
 		return $price;
 	}
 
@@ -445,48 +425,29 @@ class Plans {
 		extract( Helper::instance()->get_settings() );
 		foreach ( $packages as $key => $value ) {
 			$id = $value->ID;
-			if ($plan_cost == 'product') {
-				$product_id = get_post_meta( $id, 'plan_product', true );
-				if ( ! empty( $product_id ) ) {
-					$product = wc_get_product( $product_id );
-					if ( $type == 'select' ) {
-						if (class_exists('MemberhubPro')) {
-							$price   = \MembershipPro\Core\Modules\RecurringLevel\Includes\Subscriptions_Product::get_price_string( $product , array( 'price' => $product->get_price() ) );
-						}else{
-							$price   = wc_price( $product->get_price() );
-						}
-						$data[ $id ] = $product->get_name().' ' . $price;
-					}else{
-						$data[ $key ]['id']          = $id;
-						$data[ $key ]['plan_name']   = get_post_meta( $id, 'plan_name', true );
-						$data[ $key ]['description'] = get_post_meta( $id, 'description', true );
-						$data[ $key ]['price']       = $product->get_price();
-					}
-				}
-			} 
-			else {
-				if ( get_post_meta( $id, 'status', true ) == 'yes' ) {
-					if ( $type == 'select' ) {
-						$recurring = get_post_meta( $id, 'recurring_subscription', true );
-						$subscription_price =  get_post_meta( $id, 'subscription_price', true ) ;
-						if ( $recurring == '' ) {
-							$data[ $id ] = get_post_meta( $id, 'plan_name', true ) .
-							' - ' . $subscription_price .
-							' - ' . self::format_duration( $id );
-						} else {
-							$data[ $id ] = get_post_meta( $id, 'plan_name', true ) .
-							' - ' . $subscription_price .
-							' ' . esc_html__( 'now', 'memberhub' ) .
-							self::recurring_level_txt( $id );
-						}
+
+			if ( get_post_meta( $id, 'status', true ) == 'yes' ) {
+				if ( $type == 'select' ) {
+					$recurring = get_post_meta( $id, 'recurring_subscription', true );
+					$subscription_price =  get_post_meta( $id, 'subscription_price', true ) ;
+					if ( $recurring == '' ) {
+						$data[ $id ] = get_post_meta( $id, 'plan_name', true ) .
+						' - ' . $subscription_price .
+						' - ' . self::format_duration( $id );
 					} else {
-						$data[ $key ]['id']          = $id;
-						$data[ $key ]['plan_name']   = get_post_meta( $id, 'plan_name', true );
-						$data[ $key ]['description'] = get_post_meta( $id, 'description', true );
-						$data[ $key ]['price']       = get_post_meta( $id, 'subscription_price', true );
+						$data[ $id ] = get_post_meta( $id, 'plan_name', true ) .
+						' - ' . $subscription_price .
+						' ' . esc_html__( 'now', 'memberhub' ) .
+						self::recurring_level_txt( $id );
 					}
+				} else {
+					$data[ $key ]['id']          = $id;
+					$data[ $key ]['plan_name']   = get_post_meta( $id, 'plan_name', true );
+					$data[ $key ]['description'] = get_post_meta( $id, 'description', true );
+					$data[ $key ]['price']       = get_post_meta( $id, 'subscription_price', true );
 				}
 			}
+			
 		}
 
 		return $data;

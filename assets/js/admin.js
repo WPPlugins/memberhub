@@ -44,9 +44,8 @@
 			/**
 			 * Block show / hide
 			 */
-			const input_arr = ['#hide_price','#access_type','#plan_cost','#non_member_offer','#discount_in',
-			'#recurring_subscription'
-			];
+			const input_arr = ['#hide_price','#access_type','#non_member_offer','#discount_in',
+			'#recurring_subscription','#enable_hide_price'];
 			input_arr.forEach(
 				(item) => {
                 $( item ).on(
@@ -90,7 +89,7 @@
 
 						break;
 					case 'checkbox':
-						if ($this.is( ':checked' ) == 'yes' || $this.is( ':checked' ) == true) {
+						if ($this.is( ':checked' ) == 'yes' || $this.is( ':checked' ) == true) {							
 							input.css( 'display','flex' );
 							if ($this.attr( 'id' ) == 'recurring_subscription') {
 								$( '.recurring_section' ).removeClass( 'd-none' ).fadeOut();
@@ -131,7 +130,11 @@
 			/**
 			 * Select 2
 			 */
-			const ids = ['#hide_price_product','#restrict_products','#restrict_prices','#plan_product',
+			$('#restrict_prices').select2({
+				dropdownParent: $('#restrict_prices').closest('.input-wrap')
+			});
+
+			const ids = ['#hide_price_product','#restrict_products','#plan_product',
 			'#restrict_contents','#message_plan','#member_plan_id','#member_user','#redirect_content',
 			'#filter_by_products','#filter_by_category', '#short_code_module', '#wp_hide_pages',
 			'#post_categories','#packages','#single_post'
@@ -418,9 +421,7 @@
 	woo_subs 	= $( `.woo_subscription` ),
 	woo_modules = 'woo_modules',
 	wp_modules  = 'wp_modules';
-	if ( level_type.val() == woo_modules && membership_admin.plan_cost == 'subscription' ) {
-		woo_subs.removeClass( 'd-none' ).fadeIn();
-	}
+
 
 	level_type.on(
 		'change',
@@ -433,7 +434,7 @@
 			if ( $this.val() == 'wp_modules' ) {
 				woo_subs.removeClass( 'd-none' ).fadeIn();
 				$( `.${woo_modules}` ).fadeOut();
-			} else if ( $this.val() == 'woo_modules' && membership_admin.plan_cost == 'subscription' ) {
+			} else if ( $this.val() == 'woo_modules'  ) {
 				woo_subs.removeClass( 'd-none' ).fadeIn();
 			} else if ( $this.val() == 'woo_modules' ) {
 				woo_subs.addClass( 'd-none' ).fadeOut();
