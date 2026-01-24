@@ -34,7 +34,6 @@ class Actions {
 		Helper::instance()->verify_nonce( 'ult_mem_nonce', sanitize_key( $_POST['ult_mem_nonce'] ) );
 		$post_data = filter_input_array( INPUT_POST, FILTER_SANITIZE_SPECIAL_CHARS );
 		$params    = ! empty( $post_data['params'] ) ? $post_data['params'] : array();
-
 		$message = '';
 		if ( empty( $params['status'] ) ) {
 			$params['status'] = 'no';

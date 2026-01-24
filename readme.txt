@@ -3,7 +3,7 @@ Contributors: markutos987
 Donate link: https://wpbens.com/plugins/memberhub/
 Tags: membership, Woocommerce memberships , restrict content , subscription
 Tested up to: 6.7
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -88,6 +88,9 @@ If you like Create Member Plugin, then consider checking out  other WordPress Pl
 2. screenshot-2
 
 == Changelog ==
+
+= 1.0.7 (January 27, 2027)=
+Fix:  Settings savings
 
 = 1.0.6 (January 23, 2026)=
 Tweak: Improvement Subscription Shortcode  

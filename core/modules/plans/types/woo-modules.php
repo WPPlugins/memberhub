@@ -44,6 +44,18 @@ $hide_woo_block = $level_type == 'woo_modules' ? '' : 'd-none';
 			'disable'         => Helper::is_pro_active() ? false : true,
 		);
 		membership_select_field( $args );
+		
+		$args = array(
+			'label'           => esc_html__( 'Hide Price Message', 'memberhub' ),
+			'placeholder'     => '',
+			'docs'            => esc_html__( 'Message will be display to hide price product', 'memberhub' ),
+			'field_type'      => 'text',
+			'id'              => 'hide_price_txt',
+			'condition_class' => '',
+			'value'           => $hide_price_txt,
+			'disable'         => Helper::is_pro_active() ? false : true,
+		);
+		membership_number_input_field( $args );
 
 		$args = array(
 			'label'           => esc_html__( 'Show Pages', 'memberhub' ),

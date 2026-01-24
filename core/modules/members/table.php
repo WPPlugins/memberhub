@@ -228,7 +228,7 @@ class Table extends \WP_List_Table {
 				</select>
 			</div>
 		<?php
-		submit_button( esc_html__( 'Filter By Plan', 'memberhub' ) , '', 'filter-by-plan', false, $submit );
+		submit_button( esc_html__( 'Filter By Subscription', 'memberhub' ) , '', 'filter-by-plan', false, $submit );
 		submit_button( esc_html__( 'Export CSV', 'memberhub' ) , '', 'export-members', false, array( 'id' => 'export-members' ) );
 	}
 

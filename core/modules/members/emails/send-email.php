@@ -62,10 +62,10 @@ class Send_Email extends Email {
 	 * Get template new event email
 	 */
 	public function get_template() {
-		if ( file_exists( Memberhub::modules_dir() . 'members/views/emails/all-members.php' ) ) {
+		if ( file_exists( \Memberhub::modules_dir() . 'members/views/emails/all-members.php' ) ) {
 			$member  = $this->data;
 			$message = wpautop( html_entity_decode( $this->message ) );
-			include Memberhub::modules_dir() . 'members/views/emails/all-members.php';
+			include \Memberhub::modules_dir() . 'members/views/emails/all-members.php';
 		}
 	}
 }

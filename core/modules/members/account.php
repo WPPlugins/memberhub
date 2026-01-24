@@ -1,149 +1,199 @@
-<?php 
+<?php
 
 namespace Membership\Core\Modules\Members;
 
-if ( ! defined( 'ABSPATH' ) ) exit;
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
 
 use Membership\Core\Models\Members;
-use Membership\Utils\Helper;
-use Membership\Utils\Singleton;
 use Membership\Core\Models\Plans as PlanModel;
 use Membership\Core\Modules\Members\Emails\Send_Email;
+use Membership\Utils\Helper;
+use Membership\Utils\Singleton;
 
-class Account{
+class Account {
 
     use Singleton;
 
     /**
-     * Call hooks
+     * Initialize hooks
      */
     public function init() {
-        add_action( 'init', array($this,'add_new_endpoint') );
-        add_filter( 'user_registration_account_menu_items', array($this,'ur_custom_menu_items'), 10, 1 );
-        add_filter( 'woocommerce_account_menu_items', array($this,'ur_custom_menu_items'), 10, 1 );
-        add_action( 'user_registration_memberhub-details_endpoint_content', array($this,'membership_content') );
-        add_action( 'woocommerce_account_memberhub-details_endpoint', array($this,'membership_content') );
-        add_action('wp_login', array($this,'check_membership_limit'),10,2 );
-    }
 
-    public function check_membership_limit($user_login, $user) {
-        if (empty($user)) {
-           return;
-        }
-        return self::get_plan_details( $user->ID );
+        // Register endpoint
+        add_action( 'init', [ $this, 'register_endpoint' ] );
+
+        // Add menu items
+        add_filter( 'woocommerce_account_menu_items', [ $this, 'add_menu_item' ] );
+        add_filter( 'user_registration_account_menu_items', [ $this, 'add_menu_item' ] );
+
+        // Endpoint content
+        add_action(
+            'woocommerce_account_memberhub-details_endpoint',
+            [ $this, 'membership_content' ]
+        );
+
+        add_action(
+            'user_registration_memberhub-details_endpoint_content',
+            [ $this, 'membership_content' ]
+        );
+
+        // Membership check on login
+        add_action( 'wp_login', [ $this, 'check_membership_limit' ], 10, 2 );
+
+        // Handle cancellation
+        add_action( 'template_redirect', [ $this, 'cancel_membership' ] );
     }
 
     /**
-     * Summary of member and subscription details
-     * @param mixed $id
-     * @return mixed
+     * Register My Account endpoint
      */
-    public function get_plan_details($id = null ) {
-        if (empty($id)) {
-            $user_id        = get_current_user_id(); 
-        }else{
-            $user_id        = $id; 
-        }
-        $plan_details   = get_user_meta($user_id, MH_MEM_PLAN_DETAILS ,true);
-        $plan_details   = PlanModel::instance()->plan_expire_status($plan_details);
-        if (!empty($plan_details['member_id'])) {
-            $member_details = Members::instance()->get_single_data($plan_details['member_id']);
-            return array_merge($plan_details,$member_details);
-        }else{
-            return $plan_details;
-        }
-
+    public function register_endpoint() {
+        add_rewrite_endpoint( 'memberhub-details', EP_ROOT | EP_PAGES );
     }
 
-    public function ur_custom_menu_items( $items ) {
-        if (  empty($this->get_plan_details()) ) {
+    /**
+     * Check membership on login
+     */
+    public function check_membership_limit( $user_login, $user ) {
+        if ( empty( $user ) ) {
+            return;
+        }
+
+        return $this->get_plan_details( $user->ID );
+    }
+
+    /**
+     * Get member plan details
+     */
+    public function get_plan_details( $user_id = null ) {
+
+        $user_id = $user_id ?: get_current_user_id();
+        if ( ! $user_id ) {
+            return [];
+        }
+
+        $plan_details = get_user_meta( $user_id, MH_MEM_PLAN_DETAILS, true );
+        if ( empty( $plan_details ) ) {
+            return [];
+        }
+
+        $plan_details = PlanModel::instance()->plan_expire_status( $plan_details );
+
+        if ( ! empty( $plan_details['member_id'] ) ) {
+            $member = Members::instance()->get_single_data( $plan_details['member_id'] );
+            return array_merge( $plan_details, $member );
+        }
+
+        return $plan_details;
+    }
+
+    /**
+     * Add Membership menu item
+     */
+    public function add_menu_item( $items ) {
+
+        if ( empty( $this->get_plan_details() ) ) {
             return $items;
         }
-        $new_items = array();
-        foreach( $items as $key => $item ){
-            if( 'customer-logout' == $key )
+
+        $new_items = [];
+
+        foreach ( $items as $key => $label ) {
+            if ( 'customer-logout' === $key ) {
                 $new_items['memberhub-details'] = esc_html__( 'Membership', 'memberhub' );
-            $new_items[$key] = $item;
+            }
+            $new_items[ $key ] = $label;
         }
 
         return $new_items;
     }
 
-    public function add_new_endpoint() {
-        add_rewrite_endpoint( 'memberhub-details', EP_PAGES );
-        $this->cancel_membership();
+    /**
+     * Render endpoint content
+     */
+    public function membership_content() {
+        Helper::um_get_template(
+            'modules_dir',
+            'members/views/plan-details.php'
+        );
     }
 
     /**
-     * Cancel Membership
+     * Handle membership cancellation
      */
     public function cancel_membership() {
-        if (empty($_POST) || empty($_POST['cancel_membership'])) {
+
+        if (
+            empty( $_POST['cancel_membership'] ) ||
+            ! is_user_logged_in()
+        ) {
             return;
         }
 
-        Helper::instance()->verify_nonce('um-account-nonce', sanitize_key($_POST['um-account-nonce']) );
-        $cancel = sanitize_key($_POST['cancel_membership']);
-        if ($cancel == 'cancel-membership' && !empty(get_current_user_id()) ) {
-            $user_id        = get_current_user_id(); 
-            $plan_details   = get_user_meta( $user_id, MH_MEM_PLAN_DETAILS , true );
-            if ( !empty($plan_details) ) {
-                $member_id = $plan_details['member_id'];
-                update_post_meta( $member_id , 'status' , MH_MEMBER_CANCEL_STATUS );
-                update_user_meta( $member_id , MH_NEW_MEM_MAIL_SENT , '' );
-                $this->send_cancel_email( $user_id , $plan_details['plan_id'] );
-                wp_redirect('/my-account');
-            }
+        Helper::instance()->verify_nonce(
+            'um-account-nonce',
+            sanitize_key( $_POST['um-account-nonce'] )
+        );
 
+        if ( 'cancel-membership' !== sanitize_key( $_POST['cancel_membership'] ) ) {
+            return;
         }
-    }
 
-    public function membership_content() {
-        Helper::um_get_template( 'modules_dir','members/views/plan-details.php' );
-    }
+        $user_id      = get_current_user_id();
+        $plan_details = get_user_meta( $user_id, MH_MEM_PLAN_DETAILS, true );
 
-    /**
-     * Send Membership cancellation email
-     *
-     * @param [type] $user_id
-     * @param [type] $plan_id
-     */
-    private function send_cancel_email($user_id , $plan_id ) {
-        extract(Helper::get_settings());
+        if ( empty( $plan_details['member_id'] ) ) {
+            return;
+        }
 
-        $recipient = get_userdata($user_id)->user_email;
-		$args = array(
-			'data'      => array('mail_type'=>'cancel_membership'),
-			'recipient' => $recipient,
-			'subject'   => $cancel_subject,
-			'title'     => $cancel_title,
-			'message'   => self::cancel_member_mail_body( $plan_id , $cancel_message ),
-		);
+        $member_id = $plan_details['member_id'];
 
-		$obj = new Send_Email( $args  );
+        update_post_meta( $member_id, 'status', MH_MEMBER_CANCEL_STATUS );
+        update_user_meta( $member_id, MH_NEW_MEM_MAIL_SENT, '' );
 
-		return $obj->send();
+        $this->send_cancel_email( $user_id, $plan_details['plan_id'] );
 
+        wp_safe_redirect( wc_get_account_endpoint_url( 'dashboard' ) );
+        exit;
     }
 
     /**
-     * Send Membership cancellation email body
-     * @param mixed $plan_id
-     * @param mixed $cancel_message
-     * @return string
+     * Send cancellation email
      */
-    public static function cancel_member_mail_body($plan_id , $cancel_message) {
-        $plan_name = get_post_meta(  $plan_id , 'plan_name' , true );
-        $default_body = '<p class="email-p">
-			'.esc_html__('You have cancelled membership from','memberhub').' '.$plan_name.' '.
-            esc_html__('Plan.','memberhub').'
-		</p>';
+    private function send_cancel_email( $user_id, $plan_id ) {
 
-		$mail_body = $cancel_message !== '' ? $cancel_message : $default_body;
-        $mail_body = Helper::add_template_tags($plan_name,$mail_body);
-		return '<h2 class="email-title">'.esc_html__('Membership Cancellation ','memberhub') .'</h2>
-        '.$mail_body.'';
-	}
+        extract( Helper::get_settings() );
 
+        $args = [
+            'data'      => [ 'mail_type' => 'cancel_membership' ],
+            'recipient' => get_userdata( $user_id )->user_email,
+            'subject'   => $cancel_subject,
+            'title'     => $cancel_title,
+            'message'   => self::cancel_member_mail_body( $plan_id, $cancel_message ),
+        ];
+
+        return ( new Send_Email( $args ) )->send();
+    }
+
+    /**
+     * Email body
+     */
+    public static function cancel_member_mail_body( $plan_id, $cancel_message ) {
+
+        $plan_name = get_post_meta( $plan_id, 'plan_name', true );
+
+        $default_body = sprintf(
+            '<p>%s <strong>%s</strong> %s</p>',
+            esc_html__( 'You have cancelled membership from', 'memberhub' ),
+            esc_html( $plan_name ),
+            esc_html__( 'plan.', 'memberhub' )
+        );
+
+        $body = $cancel_message ?: $default_body;
+        $body = Helper::add_template_tags( $plan_name, $body );
+
+        return '<h2>' . esc_html__( 'Membership Cancellation', 'memberhub' ) . '</h2>' . $body;
+    }
 }
-

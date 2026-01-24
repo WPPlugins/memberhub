@@ -110,7 +110,7 @@ extract( $members );
 				'value'              => $expire_date,
 			);
 			membership_number_input_field( $args );
-
+			print_r($id,true);
 			if ( $id !== '' ) {
 			?>
 				<h2 class="mt-2 mb-1"><?php esc_html_e( 'Other Information', 'memberhub' ); ?></h2>

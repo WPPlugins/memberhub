@@ -12,7 +12,7 @@ if ( empty( $plan_details ) ) {
 	return;
 }
 ?>
-<h2><?php esc_html_e( 'Membership Plan Details', 'memberhub' ); ?></h2>
+<h3><?php esc_html_e( 'Membership Plan Details', 'memberhub' ); ?></h3>
 <div class="membership-plans">
 	<div class="item">
 		<label><?php esc_html_e( 'Membership Status:', 'memberhub' ); ?></label>
@@ -48,7 +48,7 @@ if ( empty( $plan_details ) ) {
 	<?php } ?>
 </div>
 
-<h2 class="mt-3"><?php esc_html_e( 'Membership Discount', 'memberhub' ); ?></h2>
+<h3 class="mt-3"><?php esc_html_e( 'Membership Discount', 'memberhub' ); ?></h3>
 <div class="membership-plans">
 	<div class="item">
 		<label><?php esc_html_e( 'Free Shipping:', 'memberhub' ); ?></label>

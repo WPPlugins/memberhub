@@ -350,7 +350,6 @@ class Helper {
 			'cancel_subject'       => esc_html__( 'Cancelled Membership', 'memberhub' ),
 			'cancel_title'         => esc_html__( 'Cancelled Membership', 'memberhub' ),
 			'cancel_message'       => '',
-			'hide_price_txt'       => '',
 		);
 
 		return $settings_key;

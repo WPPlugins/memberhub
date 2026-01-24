@@ -31,6 +31,22 @@ $args = array(
 
 );
 membership_text_area( $args );
+
+
+$args = array(
+	'label'           => esc_html__( 'Re-Direct Page', 'memberhub' ),
+	'desc'            => esc_html__( 'Re-Direct to the Page if click to the Restrict page', 'memberhub' ),
+	'id'              => 'redirect_content',
+	'type'            => 'random',
+	'select_type'     => 'single',
+	'condition_class' => '',
+	'selected'        => $redirect_content,
+	'options'         => Helper::get_content_pages(),
+	'disable'         => Helper::is_pro_active() ? false : true,
+);
+
+membership_select_field( $args );
+
 ?>
 <h2><?php esc_html_e( 'Content Settings', 'memberhub' ); ?></h2>
 <?php

@@ -24,27 +24,51 @@
 	text-align: center;
 }
 /* membership plans start*/
-.membership-plans{
-	label{
-		font-weight: 500;
-	}
-	.item{
-		font-size: 14px;
-		display: grid;
-		grid-template-columns: 155px auto;
-		column-gap: 10px;
-		align-items: center;
-		padding: 12px 0;
-		border-bottom: 1px solid #D1D5DB;
-	}
+.membership-plans {
+    label {
+        font-weight: 500;
+    }
+
+    .item {
+        font-size: 14px;
+        display: grid;
+        grid-template-columns: 155px auto;
+        column-gap: 10px;
+        align-items: center;
+        padding: 12px 0;
+
+        &:not(:last-child) {
+            border-bottom: 1px solid #D1D5DB;
+        }
+    }
 }
-.success{
-	border: 1px solid rgb(9, 96, 9);
-	color: rgb(9, 96, 9);
+.success {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: rgb(22 101 52);
+	background-color: rgb(240, 253, 244);
+    border: 1px solid rgb(187, 247, 208);
+    border-radius: 999px; /* pill style */
+    white-space: nowrap;
 }
-.error{
-	border: 1px solid red;
-	color: red;
+.error {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: rgb(153 27 27);          /* red-800 */
+    background-color: rgb(254 242 242); /* red-50 */
+    border: 1px solid rgb(254 202 202); /* red-200 */
+    border-radius: 999px; /* pill style */
+    white-space: nowrap;
 }
 .tag{
 	display: inline;
@@ -52,15 +76,47 @@
 	border-radius: 4px;
 	padding: 6px 12px;
 }
-.cancel-membership{
-	background: var(--mem-primary-color);
-	color: var(--mem-secondary-color);
+.cancel-membership {
+    background: var(--mem-primary-color);
+    color: var(--mem-secondary-color);
+    border: none;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Hover */
+.cancel-membership:hover {
+    background: color-mix(in srgb, var(--mem-primary-color) 85%, #000);
+    transform: translateY(-1px);
+}
+
+/* Active (click) */
+.cancel-membership:active {
+    transform: translateY(0);
+}
+
+/* Focus (accessibility) */
+.cancel-membership:focus-visible {
+    outline: 2px solid var(--mem-primary-color);
+    outline-offset: 2px;
 }
 .non_member_msg{
-	line-height: 0.5;
-	font-size: 13px;
-	margin-bottom: 5px;
-	color: #1BA97F;
+    display: inline-block;
+    padding: 2px 8px;
+    margin-bottom: 5px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #065f46;
+    background-color: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 6px;       
 }
 /* membership plans end*/
 

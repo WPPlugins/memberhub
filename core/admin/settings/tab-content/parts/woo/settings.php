@@ -10,18 +10,6 @@ use Membership\Utils\Helper;
 <?php
 
 $args = array(
-	'label'           => esc_html__( 'Hide Price Message', 'memberhub' ),
-	'placeholder'     => '',
-	'docs'            => esc_html__( 'Message will be display to hide price product', 'memberhub' ),
-	'field_type'      => 'text',
-	'id'              => 'hide_price_txt',
-	'condition_class' => '',
-	'value'           => $hide_price_txt,
-	'disable'         => Helper::is_pro_active() ? false : true,
-);
-membership_number_input_field( $args );
-
-$args = array(
 	'label'   => esc_html__( 'Show Offer to Non-Member', 'memberhub' ),
 	'id'      => 'non_member_offer',
 	'checked' => $non_member_offer,
@@ -43,18 +31,4 @@ $args = array(
 );
 membership_number_input_field( $args );
 
-
-$args = array(
-	'label'           => esc_html__( 'Re-Direct Page', 'memberhub' ),
-	'desc'            => esc_html__( 'Re-Direct to the Page if click to the Restrict page', 'memberhub' ),
-	'id'              => 'redirect_content',
-	'type'            => 'random',
-	'select_type'     => 'single',
-	'condition_class' => '',
-	'selected'        => $redirect_content,
-	'options'         => Helper::get_content_pages(),
-	'disable'         => Helper::is_pro_active() ? false : true,
-);
-
-membership_select_field( $args );
 

@@ -92,6 +92,7 @@ class Plans {
 			'restrict_prices'               => array(),
 			'restrict_contents'             => array(),
 			'cart_amount'                   => '',
+			'hide_price_txt'                => '',
 			'cart_discount_type'            => 'fix',
 			'product_discount'              => 'yes',
 			'discount_label'                => array(),
@@ -133,6 +134,7 @@ class Plans {
 			$rule_arr['duration']                      = get_post_meta( $id, 'duration', true );
 			$rule_arr['period']                        = get_post_meta( $id, 'period', true );
 			$rule_arr['restrict_products']             = get_post_meta( $id, 'restrict_products', true );
+			$rule_arr['hide_price_txt']                = get_post_meta( $id, 'hide_price_txt', true );
 			$rule_arr['restrict_prices']               = get_post_meta( $id, 'restrict_prices', true );
 			$rule_arr['restrict_contents']             = get_post_meta( $id, 'restrict_contents', true );
 			$rule_arr['free_shipping']                 = get_post_meta( $id, 'free_shipping', true );
@@ -347,6 +349,7 @@ class Plans {
 						$result['cart_discount']      = get_post_meta( $plan_id, 'cart_discount', true );
 						$result['cart_discount_type'] = get_post_meta( $plan_id, 'cart_discount_type', true );
 						$result['cart_amount']        = get_post_meta( $plan_id, 'cart_amount', true );
+						$result['hide_price_txt'] 	  = get_post_meta( $plan_id, 'hide_price_txt', true );
 					}
 				} else {
 					$hide_result = $col !== '' ? self::restrict_product_by_plan( $plan_id, $col, $hide_result ) : array();
@@ -355,7 +358,6 @@ class Plans {
 		}
 
 		$result['hide_prod_ids']  = $hide_result;
-		$result['hide_price_txt'] = $hide_price_txt;
 
 		return $result;
 	}

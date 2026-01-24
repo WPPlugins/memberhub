@@ -189,6 +189,12 @@
 						}
 					);
 
+					// checkboxes (IMPORTANT)
+					$('form input[type="checkbox"]').each(function () {
+						obj[this.name] = this.checked ? 'yes' : 'no';
+					});
+					console.log(obj);
+					
 					if ( message_plan.length > 0 ) {
 						obj.message_plan = message_plan.val();
 					}
