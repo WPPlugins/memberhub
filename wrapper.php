@@ -62,8 +62,6 @@ class Wrapper {
 	 * Load License module
 	 */
 	public function init() {
-		// Libs files
-		\Membership\Libs\Libs::instance()->init();
 		// Core files
 		\Membership\Core\Core::instance()->init();
 		// Enqueue Assets

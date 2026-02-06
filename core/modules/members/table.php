@@ -164,7 +164,7 @@ class Table extends \WP_List_Table {
 			case 'next_payment':
 				$html             = '';
 				$um_subscriptions = get_user_meta( $item['member_user'], 'um_subscription', true );
-				if ( ! empty( $um_subscriptions ) ) {
+				if ( ! empty( $um_subscriptions ) && ! empty( $um_subscriptions['next_payment_date'] ) ) {
 					$html .= '<div class="center-align">' . date( 'd-m-Y', strtotime( $um_subscriptions['next_payment_date'] ) ) . '</div>';
 					$html .= '<div class="center-align"><a href="' . esc_url( admin_url() . 'admin.php?page=wc-orders&action=edit&id=' . $um_subscriptions['order_id'] ) . '" target="_blank">' . esc_html__( 'Order Details', 'memberhub' ) . '</a></div>';
 				}

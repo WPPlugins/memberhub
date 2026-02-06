@@ -17,6 +17,9 @@ class Helper {
 	 * Html markup validation
 	 */
 	public static function kses( $raw ) {
+		if ( $raw === null ) {
+			return '';
+		}
 		$allowed_tags = array(
 			'svg'                           => array(
 				'class'           => true,
@@ -333,7 +336,7 @@ class Helper {
 	 * @return array
 	 */
 	public static function get_settings_key() {
-		$non_member_text = sprintf( esc_html__( 'This content is for {package} members only.<br /><a href="%s">Join Now</a>', 'memberhub' ), '{package_url}' );
+		$non_member_text = __( 'This content is for {package} members only.', 'memberhub' ) . '<a href="{package_url}">' . __( 'Join Now', 'memberhub' ) . '</a>';
 
 		$settings_key = array(
 			'non_member_text'      => $non_member_text,

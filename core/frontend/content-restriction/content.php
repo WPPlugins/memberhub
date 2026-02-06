@@ -233,7 +233,7 @@ class Content {
      */
     public function get_no_access_message( $content, $level_ids, $level_names ) {
         extract(Helper::instance()->get_settings());
-        $message_pre    = '<div class="um-post-message">';
+        $message_pre    = '<div class="mh-non-mem-msg">';
         $message_post   = '</div>';
         $sr_search      = array( '{package}','{package_url}' );  
         $sr_replace     = array(implode(',',$level_names),$subscription_page);  
