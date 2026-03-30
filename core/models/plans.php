@@ -115,7 +115,16 @@ class Plans {
 			'_subscription_price'           => 0,
 			'_subscription_period_interval' => 1,
 			'_subscription_period'          => 'month',
-			'recurring_subscription'        => 'no',
+			'recurring_subscription'              => 'no',
+			'restriction_product_type'            => 'products',
+			'restriction_products'                => array(),
+			'restriction_categories'              => array(),
+			'restriction_type'                    => 'not_purchasable',
+			'restriction_redirect_url'            => '',
+			'restriction_redirect_button_text'    => '',
+			'restriction_hide_price'              => '',
+			'restriction_hide_description'        => '',
+			'restriction_hide_short_description'  => '',
 		);
 
 		if ( ! empty( $id ) ) {
@@ -159,7 +168,18 @@ class Plans {
 			$rule_arr['_subscription_price']           = get_post_meta( $id, '_subscription_price', true );
 			$rule_arr['_subscription_period_interval'] = get_post_meta( $id, '_subscription_period_interval', true );
 			$rule_arr['_subscription_period']          = get_post_meta( $id, '_subscription_period', true );
-			$rule_arr['recurring_subscription']        = get_post_meta( $id, 'recurring_subscription', true );
+			$rule_arr['recurring_subscription']             = get_post_meta( $id, 'recurring_subscription', true );
+			$restriction_product_type = get_post_meta( $id, 'restriction_product_type', true );
+			$rule_arr['restriction_product_type']           = ! empty( $restriction_product_type ) ? $restriction_product_type : 'products';
+			$rule_arr['restriction_products']               = get_post_meta( $id, 'restriction_products', true );
+			$rule_arr['restriction_categories']             = get_post_meta( $id, 'restriction_categories', true );
+			$restriction_type = get_post_meta( $id, 'restriction_type', true );
+			$rule_arr['restriction_type']                   = ! empty( $restriction_type ) ? $restriction_type : 'not_purchasable';
+			$rule_arr['restriction_redirect_url']           = get_post_meta( $id, 'restriction_redirect_url', true );
+			$rule_arr['restriction_redirect_button_text']   = get_post_meta( $id, 'restriction_redirect_button_text', true );
+			$rule_arr['restriction_hide_price']             = get_post_meta( $id, 'restriction_hide_price', true );
+			$rule_arr['restriction_hide_description']       = get_post_meta( $id, 'restriction_hide_description', true );
+			$rule_arr['restriction_hide_short_description'] = get_post_meta( $id, 'restriction_hide_short_description', true );
 		}
 
 		return $rule_arr;

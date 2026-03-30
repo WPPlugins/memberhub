@@ -5,9 +5,22 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 use Membership\Utils\Helper;
 
 ?>
-<h1 class="font_bold font_18"><?php echo esc_html__( 'WooCommerce Membership Settings', 'memberhub' ); ?></h1>
-<div class="documentation mb-1"><i class="doc"><?php echo esc_html__( 'Set WooCommerce Membership settings to enable offer for the members', 'memberhub' ); ?></i></div>
+<h1 class="font_bold font_18"><?php esc_html_e( 'WooCommerce Membership Settings', 'memberhub' ); ?></h1>
+<p class="block-desc mb-2"><?php esc_html_e( 'Configure WooCommerce product restrictions and membership-based settings.', 'memberhub' ); ?></p>
 <?php
+
+$args = array(
+	'label'    => esc_html__( 'Alternative Content for Restricted Product', 'memberhub' ),
+	'id'       => 'alternative_content',
+	'value'    => $alternative_content,
+	'settings' => array(
+		'textarea_name' => 'alternative_content',
+		'media_buttons' => false,
+		'teeny'         => false,
+		'quicktags'     => true,
+	),
+);
+membership_wp_editor( $args );
 
 $args = array(
 	'label'   => esc_html__( 'Show Offer to Non-Member', 'memberhub' ),

@@ -128,6 +128,38 @@
 			);
 
 			/**
+			 * Restriction product type toggle
+			 */
+			$( '#restriction_product_type' ).on(
+				'change',
+				function () {
+					const val = $( this ).val();
+					if ( val === 'products' ) {
+						$( '.restriction_products_wrap' ).removeClass( 'd-none' ).css( 'display', 'grid' );
+						$( '.restriction_categories_wrap' ).addClass( 'd-none' ).removeAttr( 'style' );
+					} else {
+						$( '.restriction_categories_wrap' ).removeClass( 'd-none' ).css( 'display', 'grid' );
+						$( '.restriction_products_wrap' ).addClass( 'd-none' ).removeAttr( 'style' );
+					}
+				}
+			);
+
+			/**
+			 * Restriction type toggle (show redirect URL only for Redirection)
+			 */
+			$( '#restriction_type' ).on(
+				'change',
+				function () {
+					const val = $( this ).val();
+					if ( val === 'redirection' ) {
+						$( '.restriction_redirect_url_wrap' ).removeClass( 'd-none' ).css( 'display', 'flex' );
+					} else {
+						$( '.restriction_redirect_url_wrap' ).addClass( 'd-none' ).removeAttr( 'style' );
+					}
+				}
+			);
+
+			/**
 			 * Select 2
 			 */
 			$('#restrict_prices').select2({
@@ -137,7 +169,8 @@
 			const ids = ['#hide_price_product','#restrict_products','#plan_product',
 			'#restrict_contents','#message_plan','#member_plan_id','#member_user','#redirect_content',
 			'#filter_by_products','#filter_by_category', '#short_code_module', '#wp_hide_pages',
-			'#post_categories','#packages','#single_post'
+			'#post_categories','#packages','#single_post',
+			'#restriction_products','#restriction_categories',
 			];
 			$.each(
 				ids,
@@ -149,12 +182,22 @@
 						{
 							placeholder: 'Select',
 							allowClear: false,
-							width: '100%',
+							width: '240px',
 							multiple: multiple,
 						}
 					);
 				}
 			);
+			// Membership plan multi-selects (category/product pages).
+			$( '#memberhub_plans, #memberhub_product_plans' ).each( function() {
+				$( this ).select2({
+					placeholder: 'Select',
+					allowClear: false,
+					width: '100%',
+					multiple: true,
+				});
+			});
+
 			let packages     = $( '#packages' );
 			let packaged_ids = packages.data( 'packages' );
 			let package_ids  = packaged_ids;
@@ -168,7 +211,8 @@
 			$( document ).on(
 				'select2:open',
 				() => {
-                document.querySelector( '.select2-search__field' ).focus();
+					const field = document.querySelector( '.select2-search__field' );
+					if ( field ) field.focus( { preventScroll: true } );
 				}
 			);
 
@@ -260,6 +304,19 @@
 					obj.wp_hide_pages          = $wp_hide_pages?.length == 0 ? '' : $wp_hide_pages;
 					obj.post_categories        = $post_categories?.length == 0 ? '' : $post_categories;
 					obj.single_post            = $single_post?.length == 0 ? '' : $single_post;
+
+					// Product Restriction Section fields.
+					let $restriction_products   = $( '#restriction_products' ).val();
+					let $restriction_categories = $( '#restriction_categories' ).val();
+					obj.restriction_product_type = $( '#restriction_product_type' ).val() || 'products';
+					obj.restriction_type         = $( '#restriction_type' ).val() || 'not_purchasable';
+					obj.restriction_products     = $restriction_products?.length == 0 ? '' : $restriction_products;
+					obj.restriction_categories   = $restriction_categories?.length == 0 ? '' : $restriction_categories;
+					obj.restriction_redirect_url         = $( '#restriction_redirect_url' ).val() || '';
+					obj.restriction_redirect_button_text = $( '#restriction_redirect_button_text' ).val() || '';
+					obj.restriction_hide_price             = $( '#restriction_hide_price' ).is( ':checked' ) == false ? 'no' : 'yes';
+					obj.restriction_hide_description       = $( '#restriction_hide_description' ).is( ':checked' ) == false ? 'no' : 'yes';
+					obj.restriction_hide_short_description = $( '#restriction_hide_short_description' ).is( ':checked' ) == false ? 'no' : 'yes';
 				}
 				return obj;
 			}

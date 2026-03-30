@@ -324,7 +324,10 @@ class Helper {
 			'memberhub_page_um-members',
 			'memberhub_page_um-license',
 			'woocommerce_page_wc-orders',
-			'memberhub_page_um-onboard'
+			'memberhub_page_um-onboard',
+			'product',
+			'edit-product_cat',
+			'product_cat',
 		);
 
 		return $admin_pages;
@@ -339,13 +342,14 @@ class Helper {
 		$non_member_text = __( 'This content is for {package} members only.', 'memberhub' ) . '<a href="{package_url}">' . __( 'Join Now', 'memberhub' ) . '</a>';
 
 		$settings_key = array(
-			'non_member_text'      => $non_member_text,
-			'subscription_page'    => '',
-			'filter_queries'       => 'no',
-			'notification_type'    => 'all_members',
-			'non_member_offer'     => '',
-			'non_member_msg'       => '',
-			'redirect_content'     => '',
+			'non_member_text'        => $non_member_text,
+			'subscription_page'      => '',
+			'filter_queries'         => 'no',
+			'notification_type'      => 'all_members',
+			'alternative_content'    => '',
+			'non_member_offer'       => '',
+			'non_member_msg'         => '',
+			'redirect_content'       => '',
 			'new_member_subject'   => esc_html__( 'New Member', 'memberhub' ),
 			'new_member_title'     => esc_html__( 'New Member', 'memberhub' ),
 			'new_member_message'   => '',
@@ -469,15 +473,8 @@ class Helper {
 			)
 		);
 
-		$is_pro_active = class_exists( 'MemberhubPro' );
-		foreach ( $products as $key => $value ) {
-			if ( $is_pro_active !== '' &&
-			( $value->get_type() !== 'variable' && $value->get_type() !== 'grouped' )
-			) {
-				$products_arr[ $value->get_id() ] = $value->get_name();
-			} elseif ( 1 == $is_pro_active ) {
-				$products_arr[ $value->get_id() ] = $value->get_name();
-			}
+		foreach ( $products as $value ) {
+			$products_arr[ $value->get_id() ] = $value->get_name();
 		}
 
 		return $products_arr;

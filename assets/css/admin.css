@@ -1,3 +1,10 @@
+#woocommerce-product-data ul.wc-tabs li.memberhub_options a::before {
+	content: "\f110";
+	font-family: 'Dashicons';
+}
+#memberhub_product_data .select2-container {
+	width: 50% !important;
+}
 .fr-icon.dashicons:before, .fr-icon .dashicons:before {
 	font-family: 'Dashicons' !important;
 	font-style: normal;
@@ -308,8 +315,10 @@ h1.font_16{
 	display: flex;
     align-items: center;
     justify-content: end;
-    width: 100%;
     gap: 5px;
+}
+.group-block .full-section{
+	width: 100%;
 }
 /**
  * Checkbox Toggle UI
@@ -392,6 +401,9 @@ option.disable,.disable {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-end;
+}
+.single-block .docs{
+	text-align: right;
 }
 .settings_tab ul {
 	display: flex;
@@ -476,6 +488,13 @@ button.button-primary:focus {
 }
 .select2-container{
 	width: 240px !important;
+}
+#memberhub_plans ~ .select2-container,
+#memberhub_product_plans ~ .select2-container,
+.form-field .select2-container,
+#memberhub_product_plans_wrapper .select2-container{
+	width: 100% !important;
+	max-width: 500px !important;
 }
 .select2-container .select2-selection--single{
 	min-height: 40px !important;
@@ -666,8 +685,9 @@ button.button-primary:focus {
 	border: 1px solid transparent !important;
 	border-radius: 4px !important;
 	color: #0D165E !important;
-	padding: 3px 5px 3px 9px !important;
+	padding: 3px 5px 3px 24px !important;
 	font-size: 13px;
+	position: relative;
 }
 
 .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
@@ -676,14 +696,15 @@ button.button-primary:focus {
 	color: #fff !important;
 	font-size: 13px !important;
 	line-height: 13px !important;
-	margin-right: 3px;
 	border: 1px solid transparent!important;
-	padding: 0 3px!important;
-	top: 5px !important;
-	left: 5px !important;
+	padding: 0 3px !important;
+	position: absolute !important;
+	left: 4px !important;
+	top: 50% !important;
+	transform: translateY(-50%);
 }
 .select2-container--default .select2-selection--multiple .select2-selection__choice__display{
-	padding-left: 18px !important;
+	padding-left: 0 !important;
 }
 /* Settings page end */
 
