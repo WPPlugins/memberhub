@@ -644,8 +644,8 @@ class Frontend {
 
 		$plan_restrictions = $this->get_plan_level_restrictions();
 
-		// If hide description is on, show nothing.
-		if ( $plan_restrictions['alternate_content_hide_description'] ) {
+		// If hide description is on for this product, show nothing.
+		if ( in_array( (int) $product_id, $plan_restrictions['alternate_content_hide_description_products'], true ) ) {
 			return '';
 		}
 
@@ -671,8 +671,8 @@ class Frontend {
 
 		$plan_restrictions = $this->get_plan_level_restrictions();
 
-		// If hide short description is on, show nothing.
-		if ( $plan_restrictions['alternate_content_hide_short_description'] ) {
+		// If hide short description is on for this product, show nothing.
+		if ( in_array( (int) $product_id, $plan_restrictions['alternate_content_hide_short_description_products'], true ) ) {
 			return '';
 		}
 
@@ -698,8 +698,8 @@ class Frontend {
 
 		$plan_restrictions = $this->get_plan_level_restrictions();
 
-		// If hide description is on, remove the description tab entirely.
-		if ( $plan_restrictions['alternate_content_hide_description'] ) {
+		// If hide description is on for this product, remove the description tab entirely.
+		if ( in_array( (int) $product_id, $plan_restrictions['alternate_content_hide_description_products'], true ) ) {
 			unset( $tabs['description'] );
 		} elseif ( isset( $tabs['description'] ) ) {
 			// Replace description tab callback with alternate content.
@@ -722,11 +722,9 @@ class Frontend {
 	 * Hide price for alternate-content restricted products.
 	 */
 	public function alternate_content_filter_price( $price, $product ) {
-		if ( $this->is_product_alternate_content_restricted( $product->get_id() ) ) {
-			$plan_restrictions = $this->get_plan_level_restrictions();
-			if ( $plan_restrictions['alternate_content_hide_price'] ) {
-				return '';
-			}
+		$plan_restrictions = $this->get_plan_level_restrictions();
+		if ( in_array( (int) $product->get_id(), $plan_restrictions['alternate_content_hide_price_products'], true ) ) {
+			return '';
 		}
 
 		return $price;
@@ -859,9 +857,10 @@ class Frontend {
 		$redirect_button_text = '';
 		$alternate_content_products    = array();
 		$alternate_content_categories = array();
-		$alternate_content_hide_price = false;
-		$alternate_content_hide_description = false;
-		$alternate_content_hide_short_description = false;
+		$alternate_content_hide_price_products = array();
+		$alternate_content_hide_description_products = array();
+		$alternate_content_hide_short_description_products = array();
+		$member_plan_products = array();
 
 		$user_id = is_user_logged_in() ? get_current_user_id() : null;
 		$plans   = PlanModel::get_all_plans( -1, false, false );
@@ -895,6 +894,19 @@ class Frontend {
 				}
 
 				if ( $is_member ) {
+					// Track products this user has membership access to, so we never hide their price.
+					$member_type = $plan['restriction_product_type'];
+					if ( $member_type === 'categories' ) {
+						$member_cats = $this->normalize_meta_to_array( $plan['restriction_categories'] );
+						if ( ! empty( $member_cats ) ) {
+							$member_plan_products = array_merge( $member_plan_products, $this->get_product_ids_from_categories( $member_cats ) );
+						}
+					} else {
+						$member_prods = $this->normalize_meta_to_array( $plan['restriction_products'] );
+						if ( ! empty( $member_prods ) ) {
+							$member_plan_products = array_merge( $member_plan_products, $member_prods );
+						}
+					}
 					continue;
 				}
 
@@ -904,15 +916,15 @@ class Frontend {
 				$is_redirection      = $plan['restriction_type'] === 'redirection';
 				$is_alternate_content = $plan['restriction_type'] === 'alternate_content';
 
+				$plan_alternate_product_ids = array();
+
 				if ( $product_type === 'categories' ) {
 					$cats = $this->normalize_meta_to_array( $plan['restriction_categories'] );
 					if ( ! empty( $cats ) ) {
 						if ( $is_alternate_content ) {
 							$alternate_content_categories = array_merge( $alternate_content_categories, $cats );
-							$alternate_content_products = array_merge(
-								$alternate_content_products,
-								$this->get_product_ids_from_categories( $cats )
-							);
+							$plan_alternate_product_ids   = $this->get_product_ids_from_categories( $cats );
+							$alternate_content_products   = array_merge( $alternate_content_products, $plan_alternate_product_ids );
 						} else {
 							$restricted_cats = array_merge( $restricted_cats, $cats );
 						}
@@ -924,6 +936,7 @@ class Frontend {
 							$redirect_products = array_merge( $redirect_products, $prods );
 						} elseif ( $is_alternate_content ) {
 							$alternate_content_products = array_merge( $alternate_content_products, $prods );
+							$plan_alternate_product_ids = $prods;
 						} else {
 							$restricted_products = array_merge( $restricted_products, $prods );
 						}
@@ -936,32 +949,34 @@ class Frontend {
 					$redirect_button_text = ! empty( $plan['restriction_redirect_button_text'] ) ? $plan['restriction_redirect_button_text'] : '';
 				}
 
-				// Capture hide settings for alternate content type.
-				if ( $is_alternate_content ) {
+				// Capture hide settings per-product for alternate content type.
+				if ( $is_alternate_content && ! empty( $plan_alternate_product_ids ) ) {
 					if ( ! empty( $plan['restriction_hide_price'] ) && $plan['restriction_hide_price'] === 'yes' ) {
-						$alternate_content_hide_price = true;
+						$alternate_content_hide_price_products = array_merge( $alternate_content_hide_price_products, $plan_alternate_product_ids );
 					}
 					if ( ! empty( $plan['restriction_hide_description'] ) && $plan['restriction_hide_description'] === 'yes' ) {
-						$alternate_content_hide_description = true;
+						$alternate_content_hide_description_products = array_merge( $alternate_content_hide_description_products, $plan_alternate_product_ids );
 					}
 					if ( ! empty( $plan['restriction_hide_short_description'] ) && $plan['restriction_hide_short_description'] === 'yes' ) {
-						$alternate_content_hide_short_description = true;
+						$alternate_content_hide_short_description_products = array_merge( $alternate_content_hide_short_description_products, $plan_alternate_product_ids );
 					}
 				}
 			}
 		}
 
+		$member_plan_products = array_unique( $member_plan_products );
+
 		$this->plan_restrictions_cache = array(
-			'categories'                            => array_unique( $restricted_cats ),
-			'products'                              => array_unique( $restricted_products ),
-			'redirect_products'                     => array_unique( $redirect_products ),
-			'redirect_url'                          => $redirect_url,
-			'redirect_button_text'                  => $redirect_button_text,
-			'alternate_content_products'             => array_unique( $alternate_content_products ),
-			'alternate_content_categories'          => array_unique( $alternate_content_categories ),
-			'alternate_content_hide_price'           => $alternate_content_hide_price,
-			'alternate_content_hide_description'     => $alternate_content_hide_description,
-			'alternate_content_hide_short_description' => $alternate_content_hide_short_description,
+			'categories'                                       => array_unique( $restricted_cats ),
+			'products'                                         => array_unique( $restricted_products ),
+			'redirect_products'                                => array_unique( $redirect_products ),
+			'redirect_url'                                     => $redirect_url,
+			'redirect_button_text'                             => $redirect_button_text,
+			'alternate_content_products'                       => array_unique( $alternate_content_products ),
+			'alternate_content_categories'                     => array_unique( $alternate_content_categories ),
+			'alternate_content_hide_price_products'            => array_values( array_diff( array_unique( $alternate_content_hide_price_products ), $member_plan_products ) ),
+			'alternate_content_hide_description_products'      => array_values( array_diff( array_unique( $alternate_content_hide_description_products ), $member_plan_products ) ),
+			'alternate_content_hide_short_description_products' => array_values( array_diff( array_unique( $alternate_content_hide_short_description_products ), $member_plan_products ) ),
 		);
 
 		return $this->plan_restrictions_cache;
