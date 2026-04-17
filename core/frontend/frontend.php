@@ -27,6 +27,9 @@ class Frontend {
 	 * @return void
 	 */
 	public function init() {
+		if ( ! class_exists( 'WooCommerce' ) ) {
+			return;
+		}
 		
 		extract( Helper::instance()->get_settings() );
 
@@ -498,7 +501,7 @@ class Frontend {
 	 * Redirect non-members away from restricted single product pages.
 	 */
 	public function redirect_restricted_product() {
-		if ( ! is_product() ) {
+		if ( ! function_exists( 'is_product' ) || ! \is_product() ) {
 			return;
 		}
 
@@ -553,7 +556,7 @@ class Frontend {
 	 * On single product page, hide Add to Cart and show redirect button for redirection-type products.
 	 */
 	public function redirect_single_product_button() {
-		if ( ! is_product() ) {
+		if ( ! function_exists( 'is_product' ) || ! \is_product() ) {
 			return;
 		}
 
@@ -581,7 +584,7 @@ class Frontend {
 	 * On single product page, hide Add to Cart and show alternate content for alternate-content-type products.
 	 */
 	public function alternate_content_single_product() {
-		if ( ! is_product() ) {
+		if ( ! function_exists( 'is_product' ) || ! \is_product() ) {
 			return;
 		}
 
@@ -632,7 +635,7 @@ class Frontend {
 	 * Replace product description with alternative content for restricted products.
 	 */
 	public function alternate_content_filter_description( $content ) {
-		if ( ! is_product() ) {
+		if ( ! function_exists( 'is_product' ) || ! \is_product() ) {
 			return $content;
 		}
 
@@ -659,7 +662,7 @@ class Frontend {
 	 * Filter short description for alternate-content restricted products.
 	 */
 	public function alternate_content_filter_short_description( $description ) {
-		if ( ! is_product() ) {
+		if ( ! function_exists( 'is_product' ) || ! \is_product() ) {
 			return $description;
 		}
 
@@ -686,7 +689,7 @@ class Frontend {
 	 * Modify product tabs for alternate-content restricted products.
 	 */
 	public function alternate_content_filter_product_tabs( $tabs ) {
-		if ( ! is_product() ) {
+		if ( ! \is_product() ) {
 			return $tabs;
 		}
 
@@ -1086,7 +1089,7 @@ class Frontend {
 	 * Redirect from a restricted product category archive page.
 	 */
 	public function redirect_restricted_category() {
-		if ( ! is_product_category() ) {
+		if ( ! \is_product_category() ) {
 			return;
 		}
 
