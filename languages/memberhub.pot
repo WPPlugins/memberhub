@@ -894,7 +894,7 @@ msgstr ""
 
 #: core/modules/plans/add-plan.php:25
 #: core/modules/plans/plans.php:8
-msgid "Add New Subscription"
+msgid "New Subscription"
 msgstr ""
 
 #: core/modules/plans/add-plan.php:29

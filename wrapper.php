@@ -66,6 +66,8 @@ class Wrapper {
 		\Membership\Core\Core::instance()->init();
 		// Enqueue Assets
 		\Membership\Base\Enqueue::instance()->init();
+		// Deactivation Feedback
+		\Membership\Core\Admin\DeactivationFeedback::instance()->init();
 	}
 
 

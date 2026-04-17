@@ -22,7 +22,7 @@ $hide_woo_modules = Helper::hide_block( 'woo_modules' );
 <div class="form-section">
 	<div class="mt-2 mb-2 content-header">
 		<?php
-			$title = $plan_id == '' ? esc_html__( 'Add New Subscription', 'memberhub' ) : esc_html__( 'Edit', 'memberhub' ) . ' ' . $plan_name;
+			$title = $plan_id == '' ? esc_html__( 'New Subscription', 'memberhub' ) : esc_html__( 'Edit', 'memberhub' ) . ' ' . $plan_name;
 		?>
 		<div class="title mr-1"><?php echo esc_html( $title ); ?></div>
 		<a href="<?php echo esc_url( admin_url() . 'admin.php?page=um-plans' ); ?>" target="_self">

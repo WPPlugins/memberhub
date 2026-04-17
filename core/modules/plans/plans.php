@@ -5,7 +5,7 @@
 	<div class="title mr-1"><?php esc_html_e( 'Subscriptions', 'memberhub' ); ?></div>
 	<div class="heading-col">
 		<a href="<?php echo esc_url( admin_url() . 'admin.php?page=um-plans&plan=new-plan' ); ?>" target="_self">
-			<button class="button button-primary add-new-plan"><?php esc_html_e( 'Add New Subscription', 'memberhub' ); ?></button>
+			<button class="button button-primary add-new-plan"><?php esc_html_e( 'New Subscription', 'memberhub' ); ?></button>
 		</a>
 		<i><?php 
 		echo '<a href='. esc_url( admin_url() . 'admin.php?page=um-settings#short-codes' ) .'>'
