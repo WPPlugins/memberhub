@@ -1526,14 +1526,319 @@ tfoot > tr
 }
 /* wp list table css end */
 
-/* Summary start here */
-.report-section{
+/* =============================================
+   Reports Page — full redesign
+   ============================================= */
+
+/* Section label */
+.rp-section-label {
+	font-size: 13px !important;
+	font-weight: 600 !important;
+	text-transform: uppercase;
+	letter-spacing: 0.07em;
+	color: #888 !important;
+	margin: 28px 0 14px !important;
+	padding: 0 !important;
+}
+
+/* --- Performance cards --- */
+.rp-summary-grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 18px;
+	margin-bottom: 8px;
+}
+
+.rp-card {
+	background: #fff;
+	border-radius: 16px;
+	box-shadow: 0 1px 4px 0 rgba(0,0,0,.06), 0 4px 16px 0 rgba(0,0,0,.04);
+	border: 1px solid #eaecf0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.rp-card:hover {
+	box-shadow: 0 4px 24px 0 rgba(0,0,0,.12);
+	transform: translateY(-2px);
+}
+
+.rp-card-body {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	padding: 22px 22px 18px;
+	gap: 14px;
+}
+
+.rp-card-left {
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+	flex: 1;
+	min-width: 0;
+}
+
+.rp-card-label {
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: #9ca3af;
+	margin-bottom: 4px;
+}
+
+.rp-card-total {
+	font-size: 36px;
+	font-weight: 600;
+	color: #111827;
+	line-height: 1.05;
+	margin-bottom: 16px;
+	font-variant-numeric: tabular-nums;
+}
+
+.rp-card-icon-wrap {
+	width: 52px;
+	height: 52px;
+	border-radius: 14px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+
+/* Stat rows */
+.rp-stats {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+
+.rp-stat-chip {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 4px 0;
+	border-bottom: 1px solid #f3f4f6;
+}
+
+.rp-stat-chip:last-child {
+	border-bottom: none;
+}
+
+.rp-stat-chip-label {
+	font-size: 12px;
+	color: #6b7280;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.rp-stat-chip-val {
+	font-size: 13px;
+	font-weight: 700;
+}
+
+.rp-card-btn {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 3px;
+	padding: 10px 18px;
+	background: var(--rp-light, #f9fafb);
+	border-top: 1px solid #f0f0f0;
+	color: var(--rp-accent, #3263f8);
+	font-size: 12.5px;
+	font-weight: 500;
+	text-decoration: none;
+	transition: filter 0.15s;
+}
+
+.rp-card-btn:hover {
+	filter: brightness(0.95);
+	color: var(--rp-accent, #3263f8);
+}
+
+/* --- States & Tables --- */
+.rp-tables-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 18px;
+	margin-bottom: 8px;
+}
+
+.rp-table-card {
+	background: #fff;
+	border-radius: 14px;
+	box-shadow: 0 2px 12px 0 rgba(0,0,0,.06);
+	border: 1px solid #eaecf0;
+	overflow: hidden;
+}
+
+.rp-table-header {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	padding: 16px 20px;
+	border-bottom: 1px solid #f0f0f0;
+	font-size: 14px;
+	font-weight: 700;
+	color: #111;
+	background: #fafbff;
+}
+
+.rp-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 13px;
+}
+
+.rp-table thead tr {
+	background: #f5f7ff;
+	height: auto !important;
+}
+
+.rp-table thead th {
+	padding: 11px 20px;
+	text-align: left;
+	font-size: 12px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: #666;
+	border-bottom: 1px solid #eaecf0;
+}
+
+.rp-table tbody tr {
+	border-bottom: 1px solid #f3f4f6;
+	transition: background 0.1s;
+}
+
+.rp-table tbody tr:last-child {
+	border-bottom: none;
+}
+
+.rp-table tbody tr:hover {
+	background: #fafbff;
+}
+
+.rp-table tbody td {
+	padding: 14px 20px;
+	color: #333 !important;
+	vertical-align: middle;
+}
+
+/* Period badges */
+.rp-badge {
+	display: inline-block;
+	padding: 3px 10px;
+	border-radius: 20px;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.rp-badge-today {
+	background: #e8f4fd;
+	color: #0d6efd;
+}
+
+.rp-badge-month {
+	background: #e8f7ed;
+	color: #01AF28;
+}
+
+.rp-badge-year {
+	background: #f3e8ff;
+	color: #AD00FF;
+}
+
+/* Zero / money values */
+.rp-zero {
+	color: #bbb;
+	font-size: 13px;
+}
+
+.rp-money {
+	color: #01AF28;
+}
+
+/* --- Charts --- */
+.rp-charts-grid {
+	display: grid;
+	grid-template-columns: 2fr 3fr;
+	gap: 18px;
+	margin-bottom: 32px;
+	align-items: stretch;
+}
+
+.rp-chart-card {
+	background: #fff;
+	border-radius: 14px;
+	box-shadow: 0 1px 4px 0 rgba(0,0,0,.06), 0 4px 16px 0 rgba(0,0,0,.04);
+	border: 1px solid #eaecf0;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+}
+
+.rp-chart-body {
+	padding: 16px 20px 20px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: 1;
+}
+
+.rp-chart-doughnut {
+	padding: 16px 24px 20px;
+}
+
+.rp-chart-doughnut canvas {
+	max-height: 300px !important;
+	max-width: 300px !important;
+}
+
+/* Custom chart legends */
+.rp-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	justify-content: center;
+	padding: 12px 16px 16px;
+	border-top: 1px solid #f3f4f6;
+}
+
+.rp-legend-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	background: #f8fafc;
+	border: 1px solid #e9ecef;
+	border-radius: 20px;
+	padding: 4px 10px 4px 6px;
+	font-size: 12px;
+	font-weight: 500;
+	color: #374151;
+	white-space: nowrap;
+}
+
+.rp-legend-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	flex-shrink: 0;
+}
+
+/* Legacy .report-section / .box kept for other pages */
+.report-section {
 	margin-top: 2%;
 	display: flex;
 	justify-content: start;
 	align-items: center;
 }
-.box{
+.box {
 	display: flex;
 	flex-direction: column;
 	flex-grow: 1;
@@ -1543,55 +1848,16 @@ tfoot > tr
 	background-color: #fff;
 	justify-content: space-between;
 }
-.report-section .item{
-	display: flex;
-	flex-grow: 1;
-	justify-content: space-between;
-	margin-right: 2%;
-	padding: 20px;
-	border-radius: 8px;
-	background-color: #fff;
-	.details{
-		text-decoration: none;
-		cursor: pointer;
-		background: #fff;
-		padding: 7px 25px;
-	}
-	.details-0{
-		color: var(--details-color,#24A4EC);
-		border: 1px solid var(--details-color,#24A4EC);
-	}
-	.details-1{
-		color: var(--details-color,#01AF28);
-		border: 1px solid var(--details-color,#01AF28);
-	}
-	.details-2{
-		color: var(--details-color,#AD00FF);
-		border: 1px solid var(--details-color,#AD00FF);
-	}
+
+/* Responsive */
+@media (max-width: 1100px) {
+	.rp-summary-grid { grid-template-columns: 1fr 1fr; }
+	.rp-charts-grid  { grid-template-columns: 1fr; }
 }
-.summary .item p {
-	font-size: 16px;
-	font-weight: 400;
-	color: #87888b;
-	margin: 0 0 10px;
-}
-.summary .item .content h3 {
-	margin: 0;
-	font-size: 30px;
-	font-weight: 700;
-	color: #000;
-	line-height: 0.8;
-}
-.summary .content{
-	padding-left: 25px;
-}
-.summary-list div{
-	display: flex;
-	text-align: center;
-	justify-content: space-between;
-	column-gap: 5px;
-	font-size: 13px;
+@media (max-width: 700px) {
+	.rp-summary-grid  { grid-template-columns: 1fr; }
+	.rp-tables-grid   { grid-template-columns: 1fr; }
+	.rp-charts-grid   { grid-template-columns: 1fr; }
 }
 /* Summary end here */
 

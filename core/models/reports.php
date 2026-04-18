@@ -12,6 +12,17 @@ class Reports {
 
 	use Singleton;
 
+	private static function is_wc_active() {
+		return function_exists( 'wc_price' );
+	}
+
+	private static function format_price( $amount ) {
+		if ( self::is_wc_active() ) {
+			return \wc_price( $amount );
+		}
+		return number_format( (float) $amount, 2 );
+	}
+
 	/**
 	 * Membership Summary
 	 */
@@ -58,55 +69,57 @@ class Reports {
 		);
 
 		$subscription_report = self::subscription_report();
-		$members             = self::get_format_member_ids();
-		$today_sales_report  = self::get_orders_sum_amount_for( $members, 'today' );
-		$month_sales_report  = self::get_orders_sum_amount_for( $members, '1 month' );
-		$year_sales_report   = self::get_orders_sum_amount_for( $members, '1 year' );
-		$sales_report        = array(
+
+		// Load all members once — derive IDs and total count from a single query.
+		$all_members = (array) MembersModel::instance()->get_all_data( -1, false );
+		$total_members = count( $all_members );
+		$member_ids    = array();
+		foreach ( $all_members as $m ) {
+			if ( ! empty( $m['member_user'] ) ) {
+				$member_ids[] = intval( $m['member_user'] );
+			}
+		}
+		unset( $all_members );
+
+		$today_sales_report  = self::aggregate_orders_for_members( $member_ids, 'today' );
+		$month_sales_report  = self::aggregate_orders_for_members( $member_ids, '1 month' );
+		$year_sales_report   = self::aggregate_orders_for_members( $member_ids, '1 year' );
+		$all_time_report     = self::aggregate_orders_for_members( $member_ids );
+
+		$sales_report = array(
 			array(
 				'label'   => esc_html__( 'Today', 'memberhub' ),
 				'sales'   => $today_sales_report['orders_count'],
-				'revenue' => wc_price( $today_sales_report['revenue'] ),
-				'refund'  => wc_price( $today_sales_report['refund_amount'] ),
+				'revenue' => self::format_price( $today_sales_report['revenue'] ),
+				'refund'  => self::format_price( $today_sales_report['refund_amount'] ),
 			),
 			array(
 				'label'   => esc_html__( 'This Month', 'memberhub' ),
 				'sales'   => $month_sales_report['orders_count'],
-				'revenue' => wc_price( $month_sales_report['revenue'] ),
-				'refund'  => wc_price( $month_sales_report['refund_amount'] ),
+				'revenue' => self::format_price( $month_sales_report['revenue'] ),
+				'refund'  => self::format_price( $month_sales_report['refund_amount'] ),
 			),
 			array(
 				'label'   => esc_html__( 'This Year', 'memberhub' ),
 				'sales'   => $year_sales_report['orders_count'],
-				'revenue' => wc_price( $year_sales_report['revenue'] ),
-				'refund'  => wc_price( $year_sales_report['refund_amount'] ),
+				'revenue' => self::format_price( $year_sales_report['revenue'] ),
+				'refund'  => self::format_price( $year_sales_report['refund_amount'] ),
 			),
 		);
 
-		$members_per_level = array(
-			'level'          => array(),
-			'active_members' => array(),
-		);
-		$plans_by_month    = array(
-			'key'     => 'status',
-			'value'   => 'yes',
-			'compare' => '=',
-		);
-		$members_level     = PlanModel::get_all_plans( -1, false, false, $plans_by_month );
-
-		foreach ( $members_level as $key => $value ) {
-			array_push( $members_per_level['level'], $value['plan_name'] . '(' . $value['active_members'] . ')' );
-			array_push( $members_per_level['active_members'], $value['active_members'] );
+		$members_per_level = array( 'level' => array(), 'active_members' => array() );
+		$plans_by_month    = array( 'key' => 'status', 'value' => 'yes', 'compare' => '=' );
+		foreach ( (array) PlanModel::get_all_plans( -1, false, false, $plans_by_month ) as $value ) {
+			$members_per_level['level'][]          = $value['plan_name'] . '(' . $value['active_members'] . ')';
+			$members_per_level['active_members'][] = $value['active_members'];
 		}
-
-		$get_data = MembersModel::instance()->get_all_data( -1, 'report' );
 
 		$summary = array(
 			'total_plan'          => count( (array) PlanModel::get_all_plans( -1, false ) ),
-			'total_members'       => count( (array) MembersModel::instance()->get_all_data( -1, false ) ),
-			'orders_count'        => $get_data['orders_count'],
-			'total_sales'         => wc_price( $get_data['revenue'] ),
-			'total_refunds'       => wc_price( $get_data['refund_amount'] ),
+			'total_members'       => $total_members,
+			'orders_count'        => $all_time_report['orders_count'],
+			'total_sales'         => self::format_price( $all_time_report['revenue'] ),
+			'total_refunds'       => self::format_price( $all_time_report['refund_amount'] ),
 			'active_plan'         => count( $active_plan ),
 			'inactive_plan'       => count( $inactive_plan ),
 			'active_members'      => count( $active_members ),
@@ -114,7 +127,7 @@ class Reports {
 			'subscription_report' => $subscription_report,
 			'sales_report'        => $sales_report,
 			'members_per_level'   => $members_per_level,
-			'bar_lines'           => self::get_month_wise_revenue_refund(),
+			'bar_lines'           => self::get_month_wise_revenue_refund( $member_ids ),
 		);
 
 		return $summary;
@@ -232,6 +245,15 @@ class Reports {
 	}
 
 	public static function get_orders_sum_amount_for( $user_id, $period = '', $status = array( 'wc-completed', 'wc-processing' ) ) {
+		if ( ! self::is_wc_active() ) {
+			return array(
+				'total_refund'  => 0,
+				'refund_amount' => 0,
+				'revenue'       => 0,
+				'orders_count'  => 0,
+			);
+		}
+
 		global $wpdb;
 
 		// Ensure user_id is valid
@@ -295,13 +317,92 @@ class Reports {
 	public static function get_members_id() {
 		$ids     = array();
 		$members = MembersModel::instance()->get_all_data( -1, false );
-		foreach ( $members as $key => $value ) {
-			array_push( $ids, $value['member_user'] );
+		if ( ! empty( $members ) ) {
+			foreach ( $members as $value ) {
+				$ids[] = intval( $value['member_user'] );
+			}
 		}
-
 		return $ids;
 	}
-	public static function get_month_wise_revenue_refund() {
+
+	/**
+	 * Aggregate orders for a set of member user IDs in a single SQL query.
+	 *
+	 * @param array  $user_ids
+	 * @param string $period  '' | 'today' | '1 month' | '1 year'
+	 * @param array  $status
+	 * @return array
+	 */
+	public static function aggregate_orders_for_members( $user_ids = array(), $period = '', $status = array( 'wc-completed', 'wc-processing' ) ) {
+		$empty = array( 'total_refund' => 0, 'refund_amount' => 0, 'revenue' => 0, 'orders_count' => 0 );
+
+		if ( ! self::is_wc_active() ) {
+			return $empty;
+		}
+
+		$user_ids = array_filter( array_map( 'intval', (array) $user_ids ) );
+		if ( empty( $user_ids ) ) {
+			return $empty;
+		}
+
+		global $wpdb;
+
+		$id_placeholders     = implode( ',', array_fill( 0, count( $user_ids ), '%d' ) );
+		$status_placeholders = implode( "','", array_map( 'esc_sql', $status ) );
+
+		$date = '';
+		if ( $period !== '' ) {
+			$date = $period === 'today'
+				? date( 'Y-m-d 00:00:00' )
+				: date( 'Y-m-d H:i:s', strtotime( '-' . $period ) );
+		}
+
+		$date_clause        = $date ? $wpdb->prepare( " AND o.date_created_gmt >= %s", $date ) : '';
+		$date_clause_simple = $date ? $wpdb->prepare( " AND date_created_gmt >= %s", $date ) : '';
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$orders_sql = $wpdb->prepare(
+			"SELECT SUM(total_amount) AS revenue, COUNT(total_amount) AS orders_count
+			 FROM {$wpdb->prefix}wc_orders
+			 WHERE status IN ('{$status_placeholders}')
+			   AND customer_id IN ($id_placeholders)" . $date_clause_simple,
+			$user_ids
+		);
+
+		$refund_sql = $wpdb->prepare(
+			"SELECT SUM(r.total_amount) AS refund_amount, COUNT(r.total_amount) AS total_refund
+			 FROM {$wpdb->prefix}wc_orders r
+			 LEFT JOIN {$wpdb->prefix}wc_orders o ON r.parent_order_id = o.id
+			 WHERE r.type = 'shop_order_refund'
+			   AND r.status IN ('{$status_placeholders}')
+			   AND o.customer_id IN ($id_placeholders)" . $date_clause,
+			$user_ids
+		);
+		// phpcs:enable
+
+		$orders = $wpdb->get_row( $orders_sql, ARRAY_A );
+		$refund = $wpdb->get_row( $refund_sql, ARRAY_A );
+
+		return array(
+			'total_refund'  => ! empty( $refund['total_refund'] )   ? abs( $refund['total_refund'] )   : 0,
+			'refund_amount' => ! empty( $refund['refund_amount'] )  ? abs( $refund['refund_amount'] )  : 0,
+			'revenue'       => ! empty( $orders['revenue'] )        ? $orders['revenue']               : 0,
+			'orders_count'  => ! empty( $orders['orders_count'] )   ? $orders['orders_count']          : 0,
+		);
+	}
+
+	public static function get_month_wise_revenue_refund( $user_ids = array() ) {
+		$month_keys = array( 'January','February','March','April','May','June','July','August','September','October','November','December' );
+
+		if ( ! self::is_wc_active() ) {
+			return array( 'month' => $month_keys, 'revenue' => array_fill( 0, 12, 0 ), 'refund' => array_fill( 0, 12, 0 ) );
+		}
+
+		$user_ids = array_filter( array_map( 'intval', (array) $user_ids ) );
+		if ( empty( $user_ids ) ) {
+			return array( 'month' => $month_keys, 'revenue' => array_fill( 0, 12, 0 ), 'refund' => array_fill( 0, 12, 0 ) );
+		}
+
 		$months       = array(
 			'January'   => esc_html__( 'January', 'memberhub' ),
 			'February'  => esc_html__( 'February', 'memberhub' ),
@@ -316,49 +417,41 @@ class Reports {
 			'November'  => esc_html__( 'November', 'memberhub' ),
 			'December'  => esc_html__( 'December', 'memberhub' ),
 		);
-		$results      = array(
-			'month'   => array_keys( $months ),
-			'revenue' => array(),
-			'refund'  => array(),
-		);
+		$results      = array( 'month' => array_keys( $months ), 'revenue' => array(), 'refund' => array() );
 		$order_month  = array();
 		$refund_month = array();
 
 		global $wpdb;
-		$members = self::get_format_member_ids();
 
+		$id_placeholders = implode( ',', array_fill( 0, count( $user_ids ), '%d' ) );
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$orders = $wpdb->get_results(
 			$wpdb->prepare(
-				"
-        SELECT 
-        MONTHNAME(date_created_gmt) AS month,
-        SUM(total_amount) AS revenue
-        FROM {$wpdb->prefix}wc_orders
-        WHERE status IN ('wc-completed','wc-processing') 
-        AND customer_id IN (%d) 
-        GROUP BY month
-        ",
-				$members
+				"SELECT MONTHNAME(date_created_gmt) AS month, SUM(total_amount) AS revenue
+				 FROM {$wpdb->prefix}wc_orders
+				 WHERE status IN ('wc-completed','wc-processing')
+				   AND customer_id IN ($id_placeholders)
+				 GROUP BY month",
+				$user_ids
 			),
 			ARRAY_A
 		);
 
 		$refunds = $wpdb->get_results(
 			$wpdb->prepare(
-				"
-        SELECT 
-        MONTHNAME(r.date_created_gmt) AS month,
-        SUM(r.total_amount) AS refund_amount
-        FROM {$wpdb->prefix}wc_orders r
-        LEFT JOIN {$wpdb->prefix}wc_orders o ON r.parent_order_id = o.id
-        WHERE r.type = 'shop_order_refund' AND r.status IN ('wc-completed','wc-processing')
-        AND o.customer_id IN (%d) 
-        GROUP BY month
-        ",
-				$members
+				"SELECT MONTHNAME(r.date_created_gmt) AS month, SUM(r.total_amount) AS refund_amount
+				 FROM {$wpdb->prefix}wc_orders r
+				 LEFT JOIN {$wpdb->prefix}wc_orders o ON r.parent_order_id = o.id
+				 WHERE r.type = 'shop_order_refund'
+				   AND r.status IN ('wc-completed','wc-processing')
+				   AND o.customer_id IN ($id_placeholders)
+				 GROUP BY month",
+				$user_ids
 			),
 			ARRAY_A
 		);
+		// phpcs:enable
 
 		foreach ( $orders as $value ) {
 			$order_month[ $value['month'] ] = $value['revenue'];

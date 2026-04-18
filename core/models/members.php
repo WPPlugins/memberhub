@@ -111,7 +111,12 @@ class Members {
 
 	public static function get_user_orders( $user_id ) {
 		$result = array(
-			'orders_details' => array(),
+			'orders_details' => array(
+				'orders_count'  => 0,
+				'revenue'       => 0,
+				'refund_amount' => 0,
+				'total_refund'  => 0,
+			),
 			'orders_count'   => 0,
 			'revenue'        => 0,
 			'total_refund'   => 0,
@@ -120,12 +125,12 @@ class Members {
 		if ( ! class_exists( 'WooCommerce' ) ) {
 			return $result;
 		}
-		$result['orders_details'] = Reports::get_orders_sum_amount_for( $user_id, '' );
-		extract( Reports::get_orders_sum_amount_for( $user_id, '' ) );
-		$result['orders_count']  = $orders_count;
-		$result['revenue']       = wc_price( $revenue );
-		$result['total_refund']  = $total_refund;
-		$result['refund_amount'] = wc_price( $refund_amount );
+		$order_data              = Reports::get_orders_sum_amount_for( $user_id, '' );
+		$result['orders_details'] = $order_data;
+		$result['orders_count']  = $order_data['orders_count'];
+		$result['revenue']       = \wc_price( $order_data['revenue'] );
+		$result['total_refund']  = $order_data['total_refund'];
+		$result['refund_amount'] = \wc_price( $order_data['refund_amount'] );
 
 		return $result;
 	}
