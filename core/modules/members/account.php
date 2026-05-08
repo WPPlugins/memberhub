@@ -65,7 +65,9 @@ class Account {
     }
 
     /**
-     * Get member plan details
+     * Get member plan details.
+     * Prefers the most recently created ACTIVE membership record for the user.
+     * Falls back to stored meta only when no better record is found.
      */
     public function get_plan_details( $user_id = null ) {
 
@@ -74,19 +76,119 @@ class Account {
             return [];
         }
 
-        $plan_details = get_user_meta( $user_id, MH_MEM_PLAN_DETAILS, true );
-        if ( empty( $plan_details ) ) {
-            return [];
+        // Recover any mh_plan orders that never got a member record (runs once per hour).
+        $cache_key = 'mh_recovery_done_' . $user_id;
+        if ( ! get_transient( $cache_key ) ) {
+            self::recover_missing_member_records( $user_id );
+            set_transient( $cache_key, 1, HOUR_IN_SECONDS );
         }
 
+        // Query all membership records for this user, newest first.
+        $member_posts = get_posts( array(
+            'post_type'      => MH_MEMBERSHIP_MEMBER,
+            'post_status'    => 'publish',
+            'posts_per_page' => -1,
+            'orderby'        => 'date',
+            'order'          => 'DESC',
+            'meta_query'     => array(
+                array(
+                    'key'     => 'member_user',
+                    'value'   => $user_id,
+                    'compare' => '=',
+                ),
+            ),
+        ) );
+
+        if ( empty( $member_posts ) ) {
+            // Nothing found in posts — fall back to stored meta.
+            $plan_details = get_user_meta( $user_id, MH_MEM_PLAN_DETAILS, true );
+            if ( empty( $plan_details ) ) {
+                return [];
+            }
+            $plan_details = PlanModel::instance()->plan_expire_status( $plan_details );
+            if ( ! empty( $plan_details['member_id'] ) ) {
+                $member = Members::instance()->get_single_data( $plan_details['member_id'] );
+                return array_merge( $plan_details, $member );
+            }
+            return $plan_details;
+        }
+
+        // Find the best record: prefer active ('yes'), then most recent anything.
+        $best_id = null;
+        foreach ( $member_posts as $post ) {
+            $status = Members::membership_status( $post->ID );
+            if ( $status === 'yes' ) {
+                $best_id = $post->ID;
+                break;
+            }
+        }
+        // No active record — use the most recent one.
+        if ( ! $best_id ) {
+            $best_id = $member_posts[0]->ID;
+        }
+
+        $member       = Members::instance()->get_single_data( $best_id );
+        $plan_id      = $member['member_plan_id'] ?? '';
+        $plan_details = array( 'plan_id' => $plan_id, 'member_id' => $best_id );
         $plan_details = PlanModel::instance()->plan_expire_status( $plan_details );
 
-        if ( ! empty( $plan_details['member_id'] ) ) {
-            $member = Members::instance()->get_single_data( $plan_details['member_id'] );
-            return array_merge( $plan_details, $member );
+        // Keep the stored meta in sync so other parts of the plugin stay consistent.
+        update_user_meta( $user_id, MH_MEM_PLAN_DETAILS, array(
+            'plan_id'   => $plan_id,
+            'member_id' => $best_id,
+        ) );
+
+        return array_merge( $plan_details, $member );
+    }
+
+    /**
+     * Scan the user's completed WC orders for mh_plan products that have no
+     * MH_MEMBERSHIP_MEMBER record yet, and create one for each missing entry.
+     * Fixes orders placed before _package_id was saved to the order item.
+     */
+    public static function recover_missing_member_records( $user_id ) {
+        if ( ! function_exists( 'wc_get_orders' ) ) {
+            return;
         }
 
-        return $plan_details;
+        $orders = wc_get_orders( array(
+            'customer' => $user_id,
+            'status'   => array( 'wc-completed', 'wc-processing' ),
+            'limit'    => -1,
+        ) );
+
+        foreach ( $orders as $order ) {
+            foreach ( $order->get_items() as $item ) {
+                $product = $item->get_product();
+                if ( ! $product || $product->get_type() !== 'mh_plan' ) {
+                    continue;
+                }
+                $plan_id = $product->get_id();
+
+                // Check if a member record for this user + plan already exists.
+                $existing = get_posts( array(
+                    'post_type'      => MH_MEMBERSHIP_MEMBER,
+                    'post_status'    => 'publish',
+                    'posts_per_page' => 1,
+                    'meta_query'     => array(
+                        'relation' => 'AND',
+                        array( 'key' => 'member_user',    'value' => $user_id, 'compare' => '=' ),
+                        array( 'key' => 'member_plan_id', 'value' => $plan_id, 'compare' => '=' ),
+                    ),
+                ) );
+
+                if ( ! empty( $existing ) ) {
+                    continue; // Record already exists.
+                }
+
+                // Create the missing member record.
+                \Membership\Base\Actions::instance()->save_member( array(
+                    'member_user'    => $user_id,
+                    'member_plan_id' => $plan_id,
+                    'status'         => 'yes',
+                ), false );
+            }
+        }
     }
 
     /**

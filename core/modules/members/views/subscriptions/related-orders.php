@@ -7,139 +7,147 @@ if ( empty( $user_id ) ) {
 	return;
 }
 
-$related_orders = get_user_meta( $user_id, MH_UM_ORDERS, true );
 $um_subscription = get_user_meta( $user_id, 'um_subscription', true );
+$related_orders  = get_user_meta( $user_id, MH_UM_ORDERS, true );
 
-// Build subscription detail rows to check if there's anything to show.
-$has_subscription_details = false;
-$billing_period   = '';
-$billing_interval = 0;
-$next_payment     = '';
-$sign_up_fee      = 0;
-$trial_length     = 0;
-$trial_period     = '';
+// ── Subscription details ──────────────────────────────────────────────────
+$billing_period   = ! empty( $um_subscription['billing_period'] )   ? $um_subscription['billing_period']        : '';
+$billing_interval = ! empty( $um_subscription['billing_interval'] ) ? (int) $um_subscription['billing_interval'] : 1;
+$next_payment     = ! empty( $um_subscription['next_payment_date'] ) ? $um_subscription['next_payment_date']      : '';
+$sign_up_fee      = ! empty( $um_subscription['sign_up_fees'] ) && is_numeric( $um_subscription['sign_up_fees'] )
+	? (float) $um_subscription['sign_up_fees'] : 0;
+$trial_length     = ! empty( $um_subscription['trial_length'] ) ? (int) $um_subscription['trial_length'] : 0;
+$trial_period     = ! empty( $um_subscription['trial_period'] ) ? $um_subscription['trial_period']        : '';
 
-if ( ! empty( $um_subscription ) && is_array( $um_subscription ) ) {
-	$billing_period   = ! empty( $um_subscription['billing_period'] ) ? $um_subscription['billing_period'] : '';
-	$billing_interval = ! empty( $um_subscription['billing_interval'] ) ? (int) $um_subscription['billing_interval'] : 0;
-	$next_payment     = ! empty( $um_subscription['next_payment_date'] ) ? $um_subscription['next_payment_date'] : '';
-	$sign_up_fee      = ! empty( $um_subscription['sign_up_fees'] ) && is_numeric( $um_subscription['sign_up_fees'] ) ? (float) $um_subscription['sign_up_fees'] : 0;
-	$trial_length     = ! empty( $um_subscription['trial_length'] ) ? (int) $um_subscription['trial_length'] : 0;
-	$trial_period     = ! empty( $um_subscription['trial_period'] ) ? $um_subscription['trial_period'] : '';
+$next_payment_ts = $next_payment ? strtotime( $next_payment ) : 0;
+// Only show if in the future
+$next_date_fmt   = ( $next_payment_ts && $next_payment_ts > time() )
+	? date_i18n( get_option( 'date_format' ), $next_payment_ts )
+	: '';
 
-	if ( ( $billing_interval && $billing_period ) || $next_payment || $sign_up_fee > 0 || ( $trial_length > 0 && $trial_period ) ) {
-		$has_subscription_details = true;
-	}
+$period_str = '';
+if ( $billing_period ) {
+	$period_str = function_exists( 'um_get_subscription_period_strings' )
+		? um_get_subscription_period_strings( $billing_interval, $billing_period )
+		: ( $billing_interval > 1 ? $billing_interval . ' ' . $billing_period . 's' : $billing_period );
 }
 
-// Build valid related orders list.
+$has_sub_details = $billing_period || $next_date_fmt || $sign_up_fee > 0 || ( $trial_length > 0 && $trial_period );
+
+// ── Valid orders ──────────────────────────────────────────────────────────
 $valid_orders = array();
 if ( ! empty( $related_orders ) && is_array( $related_orders ) ) {
-	foreach ( $related_orders as $value ) {
-		$order = wc_get_order( $value['order_id'] );
+	foreach ( $related_orders as $entry ) {
+		$order = wc_get_order( $entry['order_id'] );
 		if ( $order ) {
-			$valid_orders[] = array(
-				'order'        => $order,
-				'relationship' => $value['relationship'],
-			);
+			$valid_orders[] = array( 'order' => $order, 'relationship' => $entry['relationship'] );
 		}
 	}
 }
 
-// Nothing to show — exit early.
-if ( ! $has_subscription_details && empty( $valid_orders ) ) {
+if ( empty( $valid_orders ) ) {
 	return;
 }
+
+// ── Renew button ──────────────────────────────────────────────────────────
+$plan_details = get_user_meta( $user_id, MH_MEM_PLAN_DETAILS, true );
+$plan_id      = ! empty( $plan_details['plan_id'] ) ? (int) $plan_details['plan_id'] : 0;
+$renew_link = '';
+if ( $plan_id && get_post_meta( $plan_id, 'recurring_subscription', true ) === 'yes' ) {
+	$renew_link = esc_url( add_query_arg( array( 'mh_renew' => 1, 'plan_id' => $plan_id ), wc_get_checkout_url() ) );
+}
 ?>
-<h3 class="mt-3"><?php esc_html_e( 'Related orders', 'memberhub' ); ?></h3>
 
-<?php if ( $has_subscription_details ) : ?>
-<div class="subscription-details" style="margin-bottom: 20px;">
-	<table class="shop_table shop_table_responsive">
-		<tbody>
-			<?php if ( $billing_interval && $billing_period ) :
-				$period_string = function_exists( 'um_get_subscription_period_strings' )
-					? um_get_subscription_period_strings( $billing_interval, $billing_period )
-					: ( $billing_interval > 1 ? $billing_interval . ' ' . $billing_period . 's' : $billing_period );
-			?>
-			<tr>
-				<th><?php esc_html_e( 'Billing period', 'memberhub' ); ?></th>
-				<td><?php echo esc_html( __( 'Every', 'memberhub' ) . ' ' . $period_string ); ?></td>
-			</tr>
-			<?php endif; ?>
+<div class="mh-related-wrap">
 
-			<?php if ( $next_payment ) :
-				$next_date_formatted = date_i18n( get_option( 'date_format' ), strtotime( $next_payment ) );
-			?>
-			<tr>
-				<th><?php esc_html_e( 'Next payment date', 'memberhub' ); ?></th>
-				<td><?php echo esc_html( $next_date_formatted ); ?></td>
-			</tr>
-			<?php endif; ?>
-
-			<?php if ( $sign_up_fee > 0 ) : ?>
-			<tr>
-				<th><?php esc_html_e( 'Sign up fee', 'memberhub' ); ?></th>
-				<td><?php echo wc_price( $sign_up_fee ); ?></td>
-			</tr>
-			<?php endif; ?>
-
-			<?php if ( $trial_length > 0 && $trial_period ) :
-				$trial_string = function_exists( 'um_get_subscription_trial_period_strings' )
-					? um_get_subscription_trial_period_strings( $trial_length, $trial_period )
-					: $trial_length . ' ' . $trial_period . ( $trial_length > 1 ? 's' : '' );
-			?>
-			<tr>
-				<th><?php esc_html_e( 'Free trial', 'memberhub' ); ?></th>
-				<td><?php echo esc_html( $trial_string ); ?></td>
-			</tr>
-			<?php endif; ?>
-		</tbody>
-	</table>
-</div>
-<?php endif; ?>
-
-<?php if ( ! empty( $valid_orders ) ) : ?>
-<div class="related-orders">
-	<table class="shop_table shop_table_responsive">
-		<thead>
-			<tr>
-				<?php if ( ! empty( $um_view_type ) && $um_view_type == 'order' ) : ?>
-					<th><?php esc_html_e( 'Relation', 'memberhub' ); ?></th>
-				<?php endif; ?>
-				<th><?php esc_html_e( 'Order', 'memberhub' ); ?></th>
-				<th><?php esc_html_e( 'Date', 'memberhub' ); ?></th>
-				<th><?php esc_html_e( 'Status', 'memberhub' ); ?></th>
-				<th><?php esc_html_e( 'Total', 'memberhub' ); ?></th>
-			</tr>
-		</thead>
-		<tbody>
+	<?php if ( ! empty( $valid_orders ) ) : ?>
+	<!-- ── Order history ── -->
+	<div class="mh-related-section">
+		<div class="mh-related-section__title"><?php esc_html_e( 'Order History', 'memberhub' ); ?></div>
+		<div class="mh-order-list">
 			<?php foreach ( $valid_orders as $entry ) :
-				$order = $entry['order'];
+				$order        = $entry['order'];
+				$is_parent    = ( $entry['relationship'] === 'parent_order' );
+				$status       = $order->get_status();
+				$status_label = wc_get_order_status_name( $status );
+				$is_paid      = in_array( $status, array( 'completed', 'processing' ), true );
 			?>
-			<tr>
-				<?php if ( ! empty( $um_view_type ) && $um_view_type == 'order' ) : ?>
-					<td data-title="<?php esc_attr_e( 'Relation', 'memberhub' ); ?>">
-						<?php echo $entry['relationship'] == 'parent_order' ? esc_html__( 'Parent', 'memberhub' ) : esc_html__( 'Renewal', 'memberhub' ); ?>
-					</td>
-				<?php endif; ?>
-				<td data-title="<?php esc_attr_e( 'Order', 'memberhub' ); ?>">
-					<a href="<?php echo esc_url( $order->get_view_order_url() ); ?>">
+			<div class="mh-order-row">
+				<div class="mh-order-row__left">
+					<a class="mh-order-row__id" href="<?php echo esc_url( $order->get_view_order_url() ); ?>">
 						#<?php echo intval( $order->get_id() ); ?>
 					</a>
-				</td>
-				<td data-title="<?php esc_attr_e( 'Date', 'memberhub' ); ?>">
-					<?php echo esc_html( date_i18n( get_option( 'date_format' ), strtotime( $order->get_date_created() ) ) ); ?>
-				</td>
-				<td data-title="<?php esc_attr_e( 'Status', 'memberhub' ); ?>">
-					<?php echo esc_html( wc_get_order_status_name( $order->get_status() ) ); ?>
-				</td>
-				<td data-title="<?php esc_attr_e( 'Total', 'memberhub' ); ?>">
-					<?php echo wc_price( $order->get_total() ); ?>
-				</td>
-			</tr>
+					<span class="mh-order-row__type">
+						<?php echo $is_parent ? esc_html__( 'Initial', 'memberhub' ) : esc_html__( 'Renewal', 'memberhub' ); ?>
+					</span>
+					<span class="mh-order-row__date">
+						<?php echo esc_html( date_i18n( get_option( 'date_format' ), strtotime( $order->get_date_created() ) ) ); ?>
+					</span>
+				</div>
+				<div class="mh-order-row__right">
+					<span class="mh-order-row__status mh-order-row__status--<?php echo esc_attr( $status ); ?>">
+						<?php echo esc_html( $status_label ); ?>
+					</span>
+					<span class="mh-order-row__total">
+						<?php echo wp_kses_post( wc_price( $order->get_total() ) ); ?>
+					</span>
+				</div>
+			</div>
 			<?php endforeach; ?>
-		</tbody>
-	</table>
+		</div>
+	</div>
+	<?php endif; ?>
+
 </div>
-<?php endif; ?>
+
+<style>
+.mh-related-wrap { max-width: 680px; margin-top: 24px; }
+.mh-related-section { margin-bottom: 20px; }
+.mh-related-section__title {
+	font-size: 11px; font-weight: 700; letter-spacing: 0.7px;
+	text-transform: uppercase; color: #9ca3af; margin-bottom: 10px;
+}
+
+/* Subscription detail card */
+.mh-sub-detail-card {
+	border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; background: #fff;
+}
+.mh-sub-detail-row {
+	display: flex; justify-content: space-between; align-items: center;
+	padding: 12px 18px; border-bottom: 1px solid #f3f4f6; gap: 12px;
+}
+.mh-sub-detail-row:last-child { border-bottom: none; }
+.mh-sub-detail-row--action { background: #f9fafb; justify-content: flex-end; }
+.mh-sub-detail-row__label { font-size: 13px; color: #6b7280; font-weight: 500; }
+.mh-sub-detail-row__value { font-size: 14px; font-weight: 600; color: #111827; text-align: right; }
+.mh-sub-detail-row__value--accent { color: #1164cb; }
+.mh-sub-detail-row__value--green  { color: #16a34a; }
+
+/* Order list */
+.mh-order-list { display: flex; flex-direction: column; gap: 8px; }
+.mh-order-row {
+	display: flex; justify-content: space-between; align-items: center;
+	padding: 12px 16px; background: #f9fafb;
+	border: 1px solid #e5e7eb; border-radius: 10px; gap: 12px; flex-wrap: wrap;
+}
+.mh-order-row__left  { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mh-order-row__right { display: flex; align-items: center; gap: 12px; }
+.mh-order-row__id { font-size: 14px; font-weight: 700; color: #1164cb; text-decoration: none; }
+.mh-order-row__id:hover { text-decoration: underline; }
+.mh-order-row__type {
+	font-size: 11px; font-weight: 600; padding: 2px 8px;
+	background: #eff6ff; color: #1164cb; border-radius: 999px;
+}
+.mh-order-row__date { font-size: 12px; color: #9ca3af; }
+.mh-order-row__status {
+	font-size: 12px; font-weight: 600; padding: 3px 10px;
+	border-radius: 999px; background: #f3f4f6; color: #6b7280;
+}
+.mh-order-row__status--completed,
+.mh-order-row__status--processing { background: #dcfce7; color: #15803d; }
+.mh-order-row__status--pending,
+.mh-order-row__status--on-hold    { background: #fef9c3; color: #854d0e; }
+.mh-order-row__status--cancelled,
+.mh-order-row__status--failed     { background: #fee2e2; color: #dc2626; }
+.mh-order-row__total { font-size: 14px; font-weight: 700; color: #111827; }
+</style>
