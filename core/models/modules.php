@@ -13,11 +13,9 @@ class Modules {
 
 	public function init() {
 		add_action( 'init', array( $this, 'save_modules' ) );
+		add_action( 'wp_ajax_mh_save_module', array( $this, 'ajax_save_module' ) );
 	}
 
-	/**
-	 * Undocumented function
-	 */
 	public function save_modules() {
 		if ( ! empty( $_POST['save_modules'] ) && 'um-modules' == $_POST['save_modules'] ) {
 			$modules                = Helper::get_modules_key();
@@ -25,5 +23,26 @@ class Modules {
 			$modules['woo_modules'] = ! empty( $_POST['woo_modules'] ) ? sanitize_text_field( $_POST['woo_modules'] ) : 'no';
 			update_option( MH_MODULES_SAVINGS, $modules );
 		}
+	}
+
+	public function ajax_save_module() {
+		check_ajax_referer( 'mh_modules_nonce', 'nonce' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => 'Unauthorized' ) );
+		}
+
+		$key   = sanitize_key( $_POST['module_key'] ?? '' );
+		$value = sanitize_text_field( $_POST['value'] ?? 'no' );
+
+		if ( ! in_array( $key, array( 'wp_modules', 'woo_modules' ), true ) ) {
+			wp_send_json_error( array( 'message' => 'Invalid module' ) );
+		}
+
+		$modules         = array_merge( Helper::get_modules_key(), Helper::get_modules() );
+		$modules[ $key ] = ( $value === 'yes' ) ? 'yes' : 'no';
+
+		update_option( MH_MODULES_SAVINGS, $modules );
+		wp_send_json_success( array( 'module' => $key, 'value' => $modules[ $key ] ) );
 	}
 }

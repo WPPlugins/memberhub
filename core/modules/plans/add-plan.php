@@ -31,14 +31,20 @@ $hide_woo_modules = Helper::hide_block( 'woo_modules' );
 	</div>
 	<form id="membership-settings" class="membership-plan new-plan">
 		<?php
-			$args = array(
-				'label'    => esc_html__( 'Create Subscription Level for', 'memberhub' ),
-				'id'       => 'level_type',
-				'type'     => 'random',
-				'options'  => Helper::membership_modules(),
-				'selected' => $level_type,
-			);
-			membership_select_field( $args );
+			$active_modules = Helper::membership_modules();
+			if ( count( $active_modules ) === 1 ) {
+				$auto_key = array_key_first( $active_modules );
+				echo '<input type="hidden" name="level_type" id="level_type" value="' . esc_attr( $auto_key ) . '">';
+			} else {
+				$args = array(
+					'label'    => esc_html__( 'Create Subscription Level for', 'memberhub' ),
+					'id'       => 'level_type',
+					'type'     => 'random',
+					'options'  => $active_modules,
+					'selected' => $level_type,
+				);
+				membership_select_field( $args );
+			}
 
 			$args = array(
 				'label'   => esc_html__( 'Status', 'memberhub' ),

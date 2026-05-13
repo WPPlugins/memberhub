@@ -23,8 +23,11 @@
 		'settings' => esc_html__( 'General Settings', 'memberhub' ),
 	);
 
-	if (class_exists('MemberhubPro')) {
+	$_modules = \Membership\Utils\Helper::get_modules();
+	if ( class_exists( 'MemberhubPro' ) && ( $_modules['woo_modules'] ?? 'yes' ) === 'yes' ) {
 		$tabs['product-membership'] = esc_html__( 'WooCommerce Membership', 'memberhub' );
+	}
+	if ( class_exists( 'MemberhubPro' ) && ( $_modules['wp_modules'] ?? 'yes' ) === 'yes' ) {
 		$tabs['content'] = esc_html__( 'Content Settings', 'memberhub' );
 	}
 	

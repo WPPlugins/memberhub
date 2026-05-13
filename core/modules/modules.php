@@ -1,268 +1,351 @@
 <?php
 
-    defined( 'ABSPATH' ) || exit;
+	defined( 'ABSPATH' ) || exit;
 
-    use Membership\Utils\Helper;
+	use Membership\Utils\Helper;
 
-    extract( Helper::get_modules() );
+	extract( Helper::get_modules() );
 
-    $main_modules = array(
-        array(
-            'icon'          => '<svg xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 48 48" width="64px" height="64px"><path fill="#a64a7b" d="M43,11H5c-2.209,0-4,1.791-4,4v16c0,2.209,1.791,4,4,4h19l8,4l-2-4h13c2.209,0,4-1.791,4-4V15 C47,12.791,45.209,11,43,11z"/><path fill="#fff" d="M40.443 19c.041 0 .132.005.277.038.342.077.559.198.82.686C41.85 20.283 42 21.007 42 21.939c0 1.398-.317 2.639-.973 3.802C40.321 27 39.805 27 39.557 27c-.041 0-.132-.005-.277-.038-.342-.077-.559-.198-.809-.666C38.158 25.722 38 24.963 38 24.043c0-1.399.314-2.63.963-3.765C39.691 19 40.218 19 40.443 19M40.443 16c-1.67 0-3.026.931-4.087 2.793C35.452 20.375 35 22.125 35 24.043c0 1.434.278 2.662.835 3.686.626 1.173 1.548 1.88 2.783 2.16C38.948 29.963 39.261 30 39.557 30c1.687 0 3.043-.931 4.087-2.793C44.548 25.606 45 23.856 45 21.939c0-1.452-.278-2.662-.835-3.668-.626-1.173-1.548-1.88-2.783-2.16C41.052 16.037 40.739 16 40.443 16L40.443 16zM28.443 19c.041 0 .132.005.268.036.333.076.571.207.829.689C29.85 20.283 30 21.007 30 21.939c0 1.398-.317 2.639-.973 3.802C28.321 27 27.805 27 27.557 27c-.041 0-.132-.005-.277-.038-.342-.077-.559-.198-.809-.666C26.158 25.722 26 24.963 26 24.043c0-1.399.314-2.63.963-3.765C27.691 19 28.218 19 28.443 19M28.443 16c-1.67 0-3.026.931-4.087 2.793C23.452 20.375 23 22.125 23 24.043c0 1.434.278 2.662.835 3.686.626 1.173 1.548 1.88 2.783 2.16C26.948 29.963 27.261 30 27.557 30c1.687 0 3.043-.931 4.087-2.793C32.548 25.606 33 23.856 33 21.939c0-1.452-.278-2.662-.835-3.668-.626-1.173-1.565-1.88-2.783-2.16C29.052 16.037 28.739 16 28.443 16L28.443 16zM18.5 32c-.421 0-.832-.178-1.123-.505-2.196-2.479-3.545-5.735-4.34-8.343-1.144 2.42-2.688 5.515-4.251 8.119-.309.515-.894.792-1.491.715-.596-.083-1.085-.513-1.242-1.093-2.212-8.127-3.007-13.95-3.039-14.194-.11-.82.466-1.575 1.286-1.686.831-.108 1.576.465 1.687 1.286.007.049.571 4.177 2.033 10.199 2.218-4.208 4.078-8.535 4.102-8.59.267-.62.919-.989 1.58-.895.668.09 1.194.615 1.285 1.283.007.052.542 3.825 2.245 7.451.719-7.166 2.873-10.839 2.982-11.021.427-.711 1.35-.941 2.058-.515.711.426.941 1.348.515 2.058C22.762 16.313 20 21.115 20 30.5c0 .623-.386 1.182-.968 1.402C18.858 31.968 18.679 32 18.5 32z"/></svg>',
-            'title'         => esc_html__( 'WooCommerce Membership', 'memberhub' ),
-            'desc'          => esc_html__( 'Offer discount to Capture and keep users engaged with your business.', 'memberhub' ),
-            'go_to_pro'     => 'https://wpbens.com/plugins/memberhub',
-            'go_to_pro_txt' => esc_html__( 'Go to Pro', 'memberhub' ),
-            'note'          => esc_html__( 'Note: Please Active WooCommerce to work properly', 'memberhub' ),
-            'id'            => 'woo_modules',
-            'value'         => $woo_modules,
-            'free'          => true,
-        ),
-        array(
-            'icon'          => '<svg xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 48 48" width="64px" height="64px"><path fill="#fff" d="M24 4.050000000000001A19.95 19.95 0 1 0 24 43.95A19.95 19.95 0 1 0 24 4.050000000000001Z"/><path fill="#01579b" d="M8.001,24c0,6.336,3.68,11.806,9.018,14.4L9.385,17.488C8.498,19.479,8.001,21.676,8.001,24z M34.804,23.194c0-1.977-1.063-3.35-1.67-4.412c-0.813-1.329-1.576-2.437-1.576-3.752c0-1.465,1.471-2.84,3.041-2.84 c0.071,0,0.135,0.006,0.206,0.008C31.961,9.584,28.168,8,24.001,8c-5.389,0-10.153,2.666-13.052,6.749 c0.228,0.074,0.307,0.039,0.611,0.039c1.669,0,4.264-0.2,4.264-0.2c0.86-0.057,0.965,1.212,0.099,1.316c0,0-0.864,0.105-1.828,0.152 l5.931,17.778l3.5-10.501l-2.603-7.248c-0.861-0.046-1.679-0.152-1.679-0.152c-0.862-0.056-0.762-1.375,0.098-1.316 c0,0,2.648,0.2,4.217,0.2c1.675,0,4.264-0.2,4.264-0.2c0.861-0.057,0.965,1.212,0.104,1.316c0,0-0.87,0.105-1.832,0.152l5.891,17.61 l1.599-5.326C34.399,26.289,34.804,24.569,34.804,23.194z M24.281,25.396l-4.8,13.952c1.436,0.426,2.95,0.652,4.52,0.652 c1.861,0,3.649-0.324,5.316-0.907c-0.04-0.071-0.085-0.143-0.118-0.22L24.281,25.396z M38.043,16.318 c0.071,0.51,0.108,1.059,0.108,1.645c0,1.628-0.306,3.451-1.219,5.737l-4.885,14.135C36.805,35.063,40,29.902,40,24 C40,21.219,39.289,18.604,38.043,16.318z"/><path fill="#01579b" d="M4,24c0,11.024,8.97,20,19.999,20C35.03,44,44,35.024,44,24S35.03,4,24,4S4,12.976,4,24z M5.995,24 c0-9.924,8.074-17.999,18.004-17.999S42.005,14.076,42.005,24S33.929,42.001,24,42.001C14.072,42.001,5.995,33.924,5.995,24z"/></svg>',
-            'title'         => esc_html__( 'WordPress Membership', 'memberhub' ),
-            'desc'          => esc_html__( 'Robust content restriction tools and a powerful WordPress membership site, all in one easy to manage plugin.', 'memberhub' ),
-            'go_to_pro'     => 'https://wpbens.com/plugins/memberhub',
-            'go_to_pro_txt' => esc_html__( 'Go to Pro', 'memberhub' ),
-            'id'            => 'wp_modules',
-            'value'         => $wp_modules,
-            'note'          => '',
-            'free'          => false,
-        ),
-    );
-    $woo_features = array(
-        array(
-            'icon' =>'<span class="fr-icon dashicons dashicons-admin-users"></span>',
-            'desc'   =>'',
-            'title'  => esc_html__('Membership Management with Rules/Labels','memberhub')
-        ),
-        array(
-            'icon'  => '<span class="fr-icon dashicons dashicons-no"></span>',
-            'desc'   =>'',
-            'title' => esc_html__('Cancel Memberships Anytime','memberhub')
-        ),
-        array(
-            'icon' =>'<span class="fr-icon dashicons dashicons-lock"></span>',
-            'desc'   =>'',
-            'title' => esc_html__('Restrict Pages to Members','memberhub')
-        ),
-        array(
-            'icon' => '<span class="fr-icon dashicons dashicons-update"></span>',
-            'desc'   =>'',
-            'title' => esc_html__('Recurring Subscriptions','memberhub')
-        ),
-        array(
-            'icon' =>'<span class="fr-icon dashicons dashicons-email"></span>',
-            'desc'   =>'',
-            'title' =>esc_html__('Custom Emails to All Members','memberhub')
-        ),
-        array(
-            'icon' =>'<span class="fr-icon dashicons dashicons-chart-bar"></span>',
-            'desc'   =>'',
-            'title' =>esc_html__('Membership Reports','memberhub')
-        ),
-        array(
-            'icon' =>'<span class="fr-icon dashicons dashicons-products"></span>',
-            'desc'   =>'',
-            'title' =>esc_html__('WooCommerce Product Subscription','memberhub')
-        ),
-        array(
-            'icon' =>'<span class="fr-icon dashicons dashicons-cart"></span>',
-            'desc'   =>'',
-            'title' =>esc_html__('Discount on Add to Cart','memberhub')
-        ),
-        array(
-            'icon' =>'<span class="fr-icon dashicons dashicons-admin-site"></span>',
-            'desc'   =>'',
-            'title' =>esc_html__('Free Shipping to Members','memberhub')
-        ),
-        array(
-            'icon' =>'<span class="fr-icon dashicons dashicons-money"></span>',
-            'desc'   =>'',
-            'title' =>esc_html__('Members-Only Pricing','memberhub')
-        ),
-        array(
-            'icon' =>'<span class="fr-icon dashicons dashicons-admin-generic"></span>',
-            'desc'   =>'',
-            'title' =>esc_html__('Restrict Product to Members','memberhub')
-        ),
-        array(
-            'icon' =>'<span class="fr-icon dashicons dashicons-admin-generic"></span>',
-            'desc'   =>'',
-            'title' =>esc_html__('Restrict Product to Members','memberhub')
-        ),
-        array(
-            'icon' =>'<span class="fr-icon dashicons dashicons-tag"></span>',
-            'desc'   =>'',
-            'title' =>esc_html__('Offer Prices to Non-Members','memberhub')
-        ),
-        array(
-            'icon' =>'<span class="fr-icon dashicons dashicons-tickets-alt"></span>',
-            'desc'   =>' ',
-            'title' =>esc_html__('Fixed/Percentage Discounts','memberhub')
-        ),
-    );
-    $wp_features = array(
-        array(
-            'icon' =>'<span class="fr-icon dashicons dashicons-lock"></span>',
-            'desc'   =>' ',
-            'title'  => esc_html__('Restrict Content','memberhub'),
-            'related_icon' => '<span class="related-icon dashicons dashicons-lock"></span>'
-        ),
-        array(
-            'icon'  => '<span class="fr-icon dashicons dashicons-star-filled"></span>',
-            'desc'   =>' ',
-            'title' => esc_html__('Paid Membership','memberhub'),
-            'related_icon' => '<span class="related-icon dashicons dashicons-awards"></span>'
-        ),
-        array(
-            'icon' =>'<span class="fr-icon dashicons dashicons-calendar"></span>',
-            'desc'   =>' ',
-            'title' => esc_html__('Drip Content','memberhub'),
-            'related_icon' => '<span class="related-icon dashicons dashicons-schedule"></span>'
-        ),
-        array(
-            'icon' => '<span class="fr-icon dashicons dashicons-admin-page"></span>',
-            'desc'   =>' ',
-            'title' => esc_html__('Directories & Profiles','memberhub'),
-            'related_icon' => '<span class="related-icon dashicons dashicons-id-alt"></span>'
-        )
-    );
-    $more_products = array(
-        array(
-            'icon' =>'<span class="fr-icon dashicons dashicons-controls-repeat"></span>',
-            'url_demo' => 'https://www.wpbens.com/plugins/discountify/',
-            'url_free' => 'https://downloads.wordpress.org/plugin/discountify.latest-stable.zip',
-            'title' =>esc_html__('Discount and Coupon Management','memberhub'),
-            'logo'   => 'Discountify.png',
-            'desc'   => esc_html__('Transform Discounts into Profits','memberhub'),
-            'cta_free' =>esc_html__('Free Version','memberhub'),
-            'cta_demo' =>esc_html__('Premium Version','memberhub')
-        ),
-        array(
-            'icon'          =>'<span class="fr-icon dashicons dashicons-controls-repeat"></span>',
-            'url_demo'      => 'https://www.wpbens.com/plugins/filter-plus/',
-            'url_free'      => 'https://downloads.wordpress.org/plugin/filter-plus.latest-stable.zip',
-            'title'         => esc_html__('Advanced Filter for Wordpress and WooCommerce','memberhub'),
-            'logo'          => 'filter-plus.png',
-            'desc'          => esc_html__('Allow users to filter and shortlist easily.','memberhub'),
-            'cta_free'      => esc_html__('Free Version','memberhub'),
-            'cta_demo'      => esc_html__('Premium Version','memberhub')
-        ),
-        array(
-            'icon' =>'<span class="fr-icon dashicons dashicons-controls-repeat"></span>',
-            'url_demo' => 'https://www.wpbens.com/plugins/quicker/',
-            'url_free' => 'https://downloads.wordpress.org/plugin/quicker.latest-stable.zip',
-            'title' =>esc_html__('Quick Checkout Plugin','memberhub'),
-            'logo'   => 'quicker.png',
-            'desc'   => esc_html__('Checkout in Seconds, Save Precious Time','memberhub'),
-            'cta_free' =>esc_html__('Free Version','memberhub'),
-            'cta_demo' =>esc_html__('Premium Version','memberhub')
-        ),
-    );
+	$wp_feat_cards = array(
+		array(
+			'bg'     => '#f3f0ff',
+			'stroke' => '#7c3aed',
+			'accent' => '#7c3aed',
+			'icon'   => '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+			'name'   => esc_html__( 'Restrict Content', 'memberhub' ),
+			'desc'   => esc_html__( 'Lock pages and posts to members only with rule-based access control.', 'memberhub' ),
+		),
+		array(
+			'bg'     => '#fff7ed',
+			'stroke' => '#ea580c',
+			'accent' => '#ea580c',
+			'icon'   => '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+			'name'   => esc_html__( 'Paid Membership', 'memberhub' ),
+			'desc'   => esc_html__( 'Sell plans with one-time or recurring payments directly through WordPress.', 'memberhub' ),
+		),
+		array(
+			'bg'     => '#f0fdf4',
+			'stroke' => '#15803d',
+			'accent' => '#15803d',
+			'icon'   => '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><polyline points="8 14 10 16 14 12"/>',
+			'name'   => esc_html__( 'Drip Content', 'memberhub' ),
+			'desc'   => esc_html__( 'Release content on a schedule — unlock lessons and resources over time.', 'memberhub' ),
+		),
+		array(
+			'bg'     => '#fdf4ff',
+			'stroke' => '#a21caf',
+			'accent' => '#a21caf',
+			'icon'   => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+			'name'   => esc_html__( 'Directories & Profiles', 'memberhub' ),
+			'desc'   => esc_html__( 'Create searchable member directories and customizable public profiles.', 'memberhub' ),
+		),
+	);
+
+	$woo_feat_cards = array(
+		array(
+			'bg'     => '#eff6ff',
+			'stroke' => '#2563eb',
+			'accent' => '#2563eb',
+			'icon'   => '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>',
+			'name'   => esc_html__( 'WooCommerce Product Subscription', 'memberhub' ),
+			'desc'   => esc_html__( 'Sell any WooCommerce product as a recurring subscription with auto-renewal.', 'memberhub' ),
+		),
+		array(
+			'bg'     => '#f0fdf4',
+			'stroke' => '#16a34a',
+			'accent' => '#16a34a',
+			'icon'   => '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
+			'name'   => esc_html__( 'Cart Discounts', 'memberhub' ),
+			'desc'   => esc_html__( 'Auto-apply exclusive member discounts when items are added to the cart.', 'memberhub' ),
+		),
+		array(
+			'bg'     => '#f0fdfa',
+			'stroke' => '#0d9488',
+			'accent' => '#0d9488',
+			'icon'   => '<rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+			'name'   => esc_html__( 'Free Shipping', 'memberhub' ),
+			'desc'   => esc_html__( 'Waive shipping costs for all active members — a powerful retention perk.', 'memberhub' ),
+		),
+		array(
+			'bg'     => '#fffbeb',
+			'stroke' => '#d97706',
+			'accent' => '#d97706',
+			'icon'   => '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+			'name'   => esc_html__( 'Members-Only Pricing', 'memberhub' ),
+			'desc'   => esc_html__( 'Show special prices to logged-in members; non-members see standard rates.', 'memberhub' ),
+		),
+	);
+
+	$more_products = array(
+		array(
+			'icon'     => 'plugin-logo-discountify.gif',
+			'title'    => esc_html__( 'Discountify', 'memberhub' ),
+			'desc'     => esc_html__( 'Dynamic pricing and discount rules for WooCommerce — percentage, fixed, BOGO, and conditional discounts.', 'memberhub' ),
+			'url_free' => 'https://wordpress.org/plugins/discountify/',
+			'url_pro'  => 'https://wpbens.com/plugins/discountify/',
+		),
+		array(
+			'icon'     => 'plugin-logo-filter-plus.gif',
+			'title'    => esc_html__( 'Filter Plus', 'memberhub' ),
+			'desc'     => esc_html__( 'Advanced product & content filtering for WooCommerce and WordPress — by price, rating, category, and more.', 'memberhub' ),
+			'url_free' => 'https://wordpress.org/plugins/filter-plus/',
+			'url_pro'  => 'https://wpbens.com/plugins/filter-plus/',
+		),
+		array(
+			'icon'     => 'plugin-logo-quicker.gif',
+			'title'    => esc_html__( 'Quicker', 'memberhub' ),
+			'desc'     => esc_html__( 'Speed up conversions and reduce cart abandonment with fast checkout, order bumps, and upsells.', 'memberhub' ),
+			'url_free' => 'https://wordpress.org/plugins/quicker/',
+			'url_pro'  => 'https://wpbens.com/plugins/quicker/',
+		),
+		array(
+			'icon'     => 'plugin-logo-mailerhub.png',
+			'title'    => esc_html__( 'MailerHub', 'memberhub' ),
+			'desc'     => esc_html__( 'All-in-one Email Marketing & CRM — send campaigns, automate sequences, and grow your list.', 'memberhub' ),
+			'url_free' => 'https://wordpress.org/plugins/bens-email-marketing-automation/',
+			'url_pro'  => 'https://wpbens.com/plugins/mailerhub/',
+		),
+	);
+
+	$wp_on  = ( $wp_modules  !== 'no' );
+	$woo_on = ( $woo_modules !== 'no' );
 ?>
-<div class="section-wrap mt-5 w-50">
-    <h1 class="main-header"><?php esc_html_e( 'Setup Unlimited Membership to Increase your business revenue', 'memberhub' ); ?></h1>
-    <p><?php esc_html_e( 'Restrict content, manage member subscriptions, Offer discount to Capture and keep users engaged with your business.', 'memberhub' ); ?></p>
+
+<div class="mh-modules-wrap">
+
+	<!-- WordPress Membership -->
+		<div class="mh-pg-section">
+			<div class="mh-pg-section-head">
+				<h2><?php esc_html_e( 'WordPress Membership', 'memberhub' ); ?></h2>
+				<div class="mh-ln"></div>
+			</div>
+			<div class="mh-feat-block<?php echo ! $wp_on ? ' off' : ''; ?>" id="mh-wp-block">
+				<div class="mh-feat-head">
+					<div class="mh-feat-head-info">
+						<div class="mh-feat-label mh-feat-label--wp">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+							<?php esc_html_e( 'WordPress Module', 'memberhub' ); ?>
+						</div>
+						<div class="mh-feat-title"><?php esc_html_e( 'WordPress Membership Features', 'memberhub' ); ?></div>
+						<div class="mh-feat-sub"><?php esc_html_e( 'Powerful content restriction and membership tools for any WordPress site — no WooCommerce required.', 'memberhub' ); ?></div>
+					</div>
+					<?php if ( class_exists( 'MemberhubPro' ) ) : ?>
+					<div class="mh-mtog-wrap">
+						<span class="mh-mtog-lbl<?php echo $wp_on ? ' on' : ''; ?>" id="mh-wp-lbl">
+							<?php echo $wp_on ? esc_html__( 'Enabled', 'memberhub' ) : esc_html__( 'Disabled', 'memberhub' ); ?>
+						</span>
+						<div class="mh-mtog<?php echo $wp_on ? ' on' : ''; ?>" id="mh-wp-mtog" onclick="mhModuleToggle('wp')"></div>
+						</div>
+					<?php endif; ?>
+				</div>
+				<div class="mh-feat-divider"></div>
+				<div class="mh-feat-body<?php echo ! $wp_on ? ' collapsed' : ''; ?>" id="mh-wp-body">
+					<div class="mh-feat-grid">
+						<?php foreach ( $wp_feat_cards as $i => $card ) : ?>
+						<div class="mh-feat-card" style="--mh-accent:<?php echo esc_attr( $card['accent'] ); ?>;animation-delay:<?php echo ( $i * 0.04 + 0.04 ); ?>s">
+							<div class="mh-feat-icon" style="background:<?php echo esc_attr( $card['bg'] ); ?>">
+								<svg viewBox="0 0 24 24" fill="none" stroke="<?php echo esc_attr( $card['stroke'] ); ?>" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+									<?php echo $card['icon']; ?>
+								</svg>
+							</div>
+							<div class="mh-feat-name"><?php echo esc_html( $card['name'] ); ?></div>
+							<div class="mh-feat-desc"><?php echo esc_html( $card['desc'] ); ?></div>
+						</div>
+						<?php endforeach; ?>
+					</div>
+					<div class="mh-feat-divider"></div>
+					<div class="mh-feat-grid mh-feat-grid--extra">
+						<div class="mh-feat-card" style="--mh-accent:#0d9488">
+							<div class="mh-feat-icon" style="background:#f0fdfa">
+								<svg viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+							</div>
+							<div class="mh-feat-name"><?php esc_html_e( 'Restrict Pages to Members', 'memberhub' ); ?></div>
+							<div class="mh-feat-desc"><?php esc_html_e( 'Gate any page or post behind a membership plan.', 'memberhub' ); ?></div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- WooCommerce Membership -->
+		<div class="mh-pg-section">
+			<div class="mh-pg-section-head">
+				<h2><?php esc_html_e( 'WooCommerce Membership', 'memberhub' ); ?></h2>
+				<div class="mh-ln"></div>
+			</div>
+			<div class="mh-feat-block<?php echo ! $woo_on ? ' off' : ''; ?>" id="mh-woo-block">
+				<div class="mh-feat-head">
+					<div class="mh-feat-head-info">
+						<div class="mh-feat-label mh-feat-label--wc">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+							<?php esc_html_e( 'WooCommerce Module', 'memberhub' ); ?>
+						</div>
+						<div class="mh-feat-title"><?php esc_html_e( 'WooCommerce Membership Features', 'memberhub' ); ?></div>
+						<div class="mh-feat-sub"><?php esc_html_e( 'Supercharge your WooCommerce store with membership-aware pricing, shipping, and product access control.', 'memberhub' ); ?></div>
+						<p class="mh-feat-note"><?php esc_html_e( 'Requires WooCommerce to be active.', 'memberhub' ); ?></p>
+					</div>
+					<?php if ( class_exists( 'MemberhubPro' ) ) : ?>
+					<div class="mh-mtog-wrap">
+						<span class="mh-mtog-lbl<?php echo $woo_on ? ' on' : ''; ?>" id="mh-woo-lbl">
+							<?php echo $woo_on ? esc_html__( 'Enabled', 'memberhub' ) : esc_html__( 'Disabled', 'memberhub' ); ?>
+						</span>
+						<div class="mh-mtog<?php echo $woo_on ? ' on' : ''; ?>" id="mh-woo-mtog" onclick="mhModuleToggle('woo')"></div>
+						</div>
+					<?php endif; ?>
+				</div>
+				<div class="mh-feat-divider"></div>
+				<div class="mh-feat-body<?php echo ! $woo_on ? ' collapsed' : ''; ?>" id="mh-woo-body">
+					<div class="mh-feat-grid">
+						<?php foreach ( $woo_feat_cards as $i => $card ) : ?>
+						<div class="mh-feat-card" style="--mh-accent:<?php echo esc_attr( $card['accent'] ); ?>;animation-delay:<?php echo ( $i * 0.04 + 0.04 ); ?>s">
+							<div class="mh-feat-icon" style="background:<?php echo esc_attr( $card['bg'] ); ?>">
+								<svg viewBox="0 0 24 24" fill="none" stroke="<?php echo esc_attr( $card['stroke'] ); ?>" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+									<?php echo $card['icon']; ?>
+								</svg>
+							</div>
+							<div class="mh-feat-name"><?php echo esc_html( $card['name'] ); ?></div>
+							<div class="mh-feat-desc"><?php echo esc_html( $card['desc'] ); ?></div>
+						</div>
+						<?php endforeach; ?>
+					</div>
+					<div class="mh-feat-divider"></div>
+					<div class="mh-feat-grid mh-feat-grid--extra">
+						<div class="mh-feat-card" style="--mh-accent:#d97706">
+							<div class="mh-feat-icon" style="background:#fffbeb">
+								<svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+							</div>
+							<div class="mh-feat-name"><?php esc_html_e( 'Restrict Products to Members', 'memberhub' ); ?></div>
+							<div class="mh-feat-desc"><?php esc_html_e( 'Hide WooCommerce products from non-members.', 'memberhub' ); ?></div>
+						</div>
+						<div class="mh-feat-card" style="--mh-accent:#c026d3">
+							<div class="mh-feat-icon" style="background:#fdf4ff">
+								<svg viewBox="0 0 24 24" fill="none" stroke="#c026d3" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="23" y1="11" x2="17" y2="11"/><line x1="20" y1="8" x2="20" y2="14"/></svg>
+							</div>
+							<div class="mh-feat-name"><?php esc_html_e( 'Offer Prices to Non-Members', 'memberhub' ); ?></div>
+							<div class="mh-feat-desc"><?php esc_html_e( 'Special rates to encourage sign-ups.', 'memberhub' ); ?></div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	<!-- Shared Features -->
+	<div class="mh-pg-section">
+		<div class="mh-pg-section-head">
+			<h2><?php esc_html_e( 'Shared Features', 'memberhub' ); ?></h2>
+			<div class="mh-ln"></div>
+		</div>
+		<div class="mh-common-block">
+
+			<!-- Membership Core -->
+			<div class="mh-grp">
+				<div class="mh-grp-head">
+					<div class="mh-grp-left">
+						<div class="mh-grp-icon" style="background:#f3f0ff">
+							<svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+						</div>
+						<div>
+							<div class="mh-grp-title"><?php esc_html_e( 'Membership Core', 'memberhub' ); ?></div>
+							<div class="mh-grp-sub"><?php esc_html_e( 'Available in both WP and WooCommerce modules', 'memberhub' ); ?></div>
+						</div>
+					</div>
+					<div class="mh-grp-count">5</div>
+				</div>
+				<div class="mh-mod-grid">
+					<div class="mh-mod-card">
+						<div class="mh-mod-icon" style="background:#f3f0ff"><svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+						<div><div class="mh-mod-name"><?php esc_html_e( 'Membership Management', 'memberhub' ); ?></div><div class="mh-mod-desc"><?php esc_html_e( 'Rules, labels & member lifecycle control', 'memberhub' ); ?></div></div>
+					</div>
+					<div class="mh-mod-card">
+						<div class="mh-mod-icon" style="background:#fff1f2"><svg viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+						<div><div class="mh-mod-name"><?php esc_html_e( 'Cancel Memberships Anytime', 'memberhub' ); ?></div><div class="mh-mod-desc"><?php esc_html_e( 'Let members self-cancel with one click', 'memberhub' ); ?></div></div>
+					</div>
+					<div class="mh-mod-card">
+						<div class="mh-mod-icon" style="background:#eef2ff"><svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div>
+						<div><div class="mh-mod-name"><?php esc_html_e( 'Recurring Subscriptions', 'memberhub' ); ?></div><div class="mh-mod-desc"><?php esc_html_e( 'Auto-renew billing on a set schedule', 'memberhub' ); ?></div></div>
+					</div>
+					<div class="mh-mod-card">
+						<div class="mh-mod-icon" style="background:#eff6ff"><svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+						<div><div class="mh-mod-name"><?php esc_html_e( 'Membership Reports', 'memberhub' ); ?></div><div class="mh-mod-desc"><?php esc_html_e( 'Analytics on growth, churn & revenue', 'memberhub' ); ?></div></div>
+					</div>
+					<div class="mh-mod-card">
+						<div class="mh-mod-icon" style="background:#f3f0ff"><svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+						<div><div class="mh-mod-name"><?php esc_html_e( 'Custom Emails to All Members', 'memberhub' ); ?></div><div class="mh-mod-desc"><?php esc_html_e( 'Broadcast targeted emails to your members', 'memberhub' ); ?></div></div>
+					</div>
+				</div>
+			</div>
+
+		</div>
+	</div>
+
+	<!-- More Plugins -->
+	<div class="mh-pg-section">
+		<div class="mh-pg-section-head">
+			<h2><?php esc_html_e( 'More Plugins', 'memberhub' ); ?></h2>
+			<div class="mh-ln"></div>
+		</div>
+		<div class="mh-more-block">
+			<div class="mh-more-eyebrow"><?php esc_html_e( 'By the same team', 'memberhub' ); ?></div>
+			<div class="mh-more-title"><?php esc_html_e( 'More Plugins to Grow Your Store', 'memberhub' ); ?></div>
+			<div class="mh-more-sub"><?php esc_html_e( 'Powerful WooCommerce and WordPress solutions built by the same team.', 'memberhub' ); ?></div>
+			<div class="mh-plugins-grid">
+				<?php foreach ( $more_products as $plugin ) : ?>
+				<div class="mh-plugin-card">
+					<img class="mh-plugin-img" src="<?php echo esc_url( \Memberhub::assets_url() . 'images/' . $plugin['icon'] ); ?>" alt="<?php echo esc_attr( $plugin['title'] ); ?>">
+					<div class="mh-plugin-name"><?php echo esc_html( $plugin['title'] ); ?></div>
+					<div class="mh-plugin-desc"><?php echo esc_html( $plugin['desc'] ); ?></div>
+					<div class="mh-plugin-btns">
+						<a class="mh-btn-free" href="<?php echo esc_url( $plugin['url_free'] ); ?>" target="_blank"><?php esc_html_e( 'Free', 'memberhub' ); ?></a>
+						<a class="mh-btn-premium" href="<?php echo esc_url( $plugin['url_pro'] ); ?>" target="_blank"><?php esc_html_e( 'Premium', 'memberhub' ); ?></a>
+					</div>
+				</div>
+				<?php endforeach; ?>
+			</div>
+		</div>
+	</div>
+
 </div>
 
-<form class="module-section" method="POST">
-    <h1 class="module-header"><?php esc_html_e( 'Modules', 'memberhub' ); ?></h1>
-    <div class="module-wrap">
-        <?php foreach ( $main_modules as $key => $value ) { ?>
-            <div class="card-block">
-                <div class="mod-icon"><?php echo Helper::kses( $value['icon'] ); ?></div>
-                <div class="mod-description">
-                    <div class="desc">
-                        <h1 class="mod-title"><?php echo esc_html( $value['title'] ); ?></h1>
-                        <p><?php echo esc_html( $value['desc'] ); ?></p>
-                        <p class="note"><?php echo esc_html( $value['note'] ); ?></p>
-                        <?php if ( ! $value['free'] && ! class_exists( 'MemberhubPro' ) ) : ?>
-                        <div class="mod-link">
-                            <a href="<?php echo esc_url( $value['go_to_pro'] ); ?>" target="_blank"><?php echo esc_html( $value['go_to_pro_txt'] ); ?></a>  
-                        </div>
-                        <?php endif; ?>
-                    </div>
-                    <?php if ( class_exists( 'MemberhubPro' ) ) : ?>
-                        <div class="action-block">
-                            <label class="module-switcher custom-switcher">
-                                <input type="checkbox" name="<?php echo esc_attr( $value['id'] ); ?>"
-                                id="<?php echo esc_attr( $value['id'] ); ?>"
-                                value="<?php echo esc_attr( $value['value'] ); ?>" class="switcher-ui-toggle" 
-                                <?php echo esc_attr( $value['value'] == 'yes' ? 'checked' : '' ); ?>
-                                />
-                                <span class="slider round"></span>
-                            </label>
-                        </div>
-                    <?php endif; ?>
-                </div>
-            </div>
-        <?php } ?>
-    </div>
-    <?php if ( class_exists( 'MemberhubPro' ) ) : ?>
-    <input type="hidden" name="save_modules" value="um-modules"/>
-    <button type="submit" class="button button-primary modules-btn mt-3"><?php esc_html_e( 'Save Changes', 'memberhub' ); ?></button>
-    <?php endif; ?>
-</form>
+<script>
+var mhModulesNonce = '<?php echo esc_js( wp_create_nonce( 'mh_modules_nonce' ) ); ?>';
+var mhKeyMap = { wp: 'wp_modules', woo: 'woo_modules' };
 
-<div class="feature-wrapper">
-    <h1 class="module-header"><?php esc_html_e( 'WooCommerce Membership Features', 'memberhub' ); ?></h1>
-    <div class="features-section">
-        <div class="block-wrapper mb-5">
-            <?php foreach ( $woo_features as $key => $value ) { ?>
-                <div class="single-item">
-                        <?php echo Helper::kses($value['icon']); ?>  
-                        <h3><?php echo esc_html( $value['title'] ); ?></h3>   
-                        <p><?php echo esc_html( $value['desc'] ); ?></p>   
-                </div>
-            <?php } ?>
-        </div>
-    </div>
-    <h1 class="module-header"><?php esc_html_e( 'Wordpress Membership Features', 'memberhub' ); ?></h1>
-    <div class="features-section">
-        <div class="block-wrapper mb-5">
-            <?php foreach ( $wp_features as $key => $value ) { ?>
-                <div class="single-item">
-                        <?php echo Helper::kses($value['icon']); ?>  
-                        <h3><?php echo esc_html( $value['title'] ); ?></h3>   
-                        <p><?php echo esc_html( $value['desc'] ); ?></p>   
-                </div>
-            <?php } ?>
-        </div>
-    </div>
-    <div class="block cta-block p-7 mb-5 mt-5">
-        <div class="heading-block">
-            <h1 class="cta-block-header"><?php esc_html_e('Explore the premium version to experience our countless advanced features.','memberhub');?></h1>
-        </div>
-        <div class="cta-action">
-            <a target="_blank" href="https://www.wpbens.com/plugins/memberhub/">
-                <button class="btn feature-cta"><?php esc_html_e('Look Into Pro','memberhub');?></button>
-            </a>
-        </div>
-    </div>
-    <div class="more-products-section">
-        <div class="more-product-header text-center pt-5 pb-2">
-            <div class="block-header"><?php esc_html_e('More Plugins By The Same Team','filter-plus');?></div>
-            <p><?php esc_html_e('We also have other solutions for growing your store conversion.','filter-plus');?></p>
-        </div>
-        <div class="card-wrapper mb-5">
-            <?php foreach ($more_products as $key => $value) {
-                ?>
-                <div class="product-card-block card-block">
-                    <img src="<?php echo esc_url(Memberhub::assets_url().'images/'.$value['logo']); ?> " 
-                    alt="<?php echo esc_html($value['title']);?>"/>
-                    <div class="description">
-                        <div class="desc">
-                            <a href="<?php echo esc_url($value['url_demo']); ?>" target="_blank"><h3><?php esc_html_e($value['title'],'filter-plus'); ?></h3></a>
-                            <p><?php echo esc_html($value['desc']); ?></p>  
-                        </div>
-                        <div class="explore-plugin">
-                            <a class="btn free-button" href="<?php echo esc_url($value['url_free']); ?>"  target="_blank"><?php esc_html_e($value['cta_free'],'filter-plus'); ?></a>  
-                            <a class="btn pro-button" href="<?php echo esc_url($value['url_demo']); ?>"  target="_blank"><?php esc_html_e($value['cta_demo'],'filter-plus'); ?></a>  
-                        </div>
-                    </div>
-                </div>
-            <?php } ?>
-        </div>
-    </div>
-</div>
+function mhModuleToggle(id) {
+	var block = document.getElementById('mh-' + id + '-block');
+	var body  = document.getElementById('mh-' + id + '-body');
+	var mtog  = document.getElementById('mh-' + id + '-mtog');
+	var lbl   = document.getElementById('mh-' + id + '-lbl');
+	if (mtog.classList.contains('saving')) return;
+
+	var isOn     = mtog.classList.contains('on');
+	var newValue = isOn ? 'no' : 'yes';
+
+	mtog.classList.toggle('on', !isOn);
+	lbl.classList.toggle('on', !isOn);
+	lbl.textContent = isOn ? '<?php echo esc_js( __( 'Disabled', 'memberhub' ) ); ?>' : '<?php echo esc_js( __( 'Enabled', 'memberhub' ) ); ?>';
+	body.classList.toggle('collapsed', isOn);
+	block.classList.toggle('off', isOn);
+
+	mtog.classList.add('saving');
+
+	var fd = new FormData();
+	fd.append('action',     'mh_save_module');
+	fd.append('nonce',      mhModulesNonce);
+	fd.append('module_key', mhKeyMap[id]);
+	fd.append('value',      newValue);
+
+	fetch(ajaxurl, { method: 'POST', body: fd })
+		.then(function(r){ return r.json(); })
+		.then(function(r){
+			mtog.classList.remove('saving');
+			if (!r.success) {
+				mtog.classList.toggle('on', isOn);
+				lbl.classList.toggle('on', isOn);
+				lbl.textContent = isOn ? '<?php echo esc_js( __( 'Enabled', 'memberhub' ) ); ?>' : '<?php echo esc_js( __( 'Disabled', 'memberhub' ) ); ?>';
+				body.classList.toggle('collapsed', !isOn);
+				block.classList.toggle('off', !isOn);
+			}
+		})
+		.catch(function(){ mtog.classList.remove('saving'); });
+}
+</script>
