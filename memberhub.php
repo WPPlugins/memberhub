@@ -3,7 +3,7 @@
  * Plugin Name:       MemberHub
  * Plugin URI:        https://wpbens.com/plugin/memberhub
  * Description:       Restrict content, manage member subscriptions, Offer discount to Capture and keep users engaged with your business.
- * Version:           1.0.16
+ * Version:           1.0.17
  * Requires PHP:      7.4
  * Author:            Wpbens
  * Author URI:        https://wpbens.com/

@@ -411,6 +411,15 @@ class Helper {
 	}
 
 	/**
+	 * Check whether a module is enabled.
+	 */
+	public static function is_module_enabled( $module_key ) {
+		$modules = self::get_modules();
+
+		return ! empty( $modules[ $module_key ] ) && 'no' !== $modules[ $module_key ];
+	}
+
+	/**
 	 * Get categories
 	 *
 	 * @return array

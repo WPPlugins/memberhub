@@ -25,7 +25,7 @@ class Core {
 	 * @return void
 	 */
 	public function init() {
-		if ( class_exists( 'WooCommerce' ) ) {
+		if ( class_exists( 'WooCommerce' ) && \Membership\Utils\Helper::is_module_enabled( 'woo_modules' ) ) {
 			if ( file_exists(\Memberhub::core_dir() . '/package/subscription-data-store.php' ) ) {
 				include_once \Memberhub::core_dir() . '/package/subscription-data-store.php'; 
 			}	

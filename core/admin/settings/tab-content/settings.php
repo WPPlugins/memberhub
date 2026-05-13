@@ -13,6 +13,7 @@ use Membership\Utils\Helper;
             <?php echo esc_html__('Create Subscription Level', 'memberhub'); ?>
         </a>
     </li>
+    <?php if ( Helper::is_module_enabled( 'woo_modules' ) ) : ?>
     <li>
         <strong><?php echo esc_html__('WooCommerce Subscription Product', 'memberhub'); ?>:</strong>
         <?php echo esc_html__('Visit', 'memberhub'); ?>
@@ -21,5 +22,5 @@ use Membership\Utils\Helper;
         </a>
         <?php echo esc_html__('to create WooCommerce Subscription with recurring payment', 'memberhub'); ?>
     </li>
+    <?php endif; ?>
 </ul>
-

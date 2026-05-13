@@ -27,7 +27,7 @@ class Frontend {
 	 * @return void
 	 */
 	public function init() {
-		if ( ! class_exists( 'WooCommerce' ) ) {
+		if ( ! class_exists( 'WooCommerce' ) || ! Helper::is_module_enabled( 'woo_modules' ) ) {
 			return;
 		}
 		

@@ -22,8 +22,20 @@ class Enqueue {
 	public function init() {
 		// backend asset
 		add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_assets' ) );
+		add_filter( 'admin_body_class', array( $this, 'admin_body_class' ) );
 		// frontend asset
 		add_action( 'wp_enqueue_scripts', array( $this, 'frontend_enqueue_assets' ) );
+	}
+
+	/**
+	 * Add module state classes to MemberHub/WooCommerce admin screens.
+	 */
+	public function admin_body_class( $classes ) {
+		if ( ! Helper::is_module_enabled( 'woo_modules' ) ) {
+			$classes .= ' memberhub-woo-module-disabled';
+		}
+
+		return $classes;
 	}
 
 
@@ -111,6 +123,7 @@ class Enqueue {
 			$form_data['ajax_url']          = admin_url( 'admin-ajax.php' );
 			$form_data['currency']          = class_exists( 'WooCommerce' ) ? get_woocommerce_currency_symbol() : '';
 			$form_data['is_pro_active']     = class_exists( 'MemberhubPro' ) ? true : false;
+			$form_data['woo_module_enabled'] = Helper::is_module_enabled( 'woo_modules' );
 			$form_data['ult_mem_nonce']     = wp_create_nonce( 'ult_mem_nonce' );
 			$form_data['subscription_page'] = MH_SUBSCRIPTION_PAGE;
 			$form_data['MH_MEMBER_PAGE']       = MH_MEMBER_PAGE;

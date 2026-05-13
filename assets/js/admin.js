@@ -41,6 +41,28 @@
 				}
 			}
 
+			if ( typeof membership_admin !== 'undefined' && membership_admin.woo_module_enabled === false ) {
+				hideWooSubscriptionProductFeatures();
+			}
+
+			function hideWooSubscriptionProductFeatures() {
+				const subscriptionTypes = [ 'mh_plan', 'subscription', 'variable-subscription' ];
+				const $productType = $( '#product-type' );
+
+				if ( $productType.length ) {
+					if ( subscriptionTypes.indexOf( $productType.val() ) !== -1 ) {
+						$productType.val( 'simple' ).trigger( 'change' );
+					}
+
+					subscriptionTypes.forEach( function( type ) {
+						$productType.find( 'option[value="' + type + '"]' ).remove();
+					} );
+				}
+
+				$( '.show_if_mh_plan, .show_if_subscription, .show_if_variable-subscription, .show_if_subscription_variation, .options_group.subscription_pricing, .subscription_pricing' ).hide();
+				$( '#woocommerce-product-data ul.wc-tabs li.subscription_options, #woocommerce-product-data ul.wc-tabs li.variable_subscription_options' ).hide();
+			}
+
 			/**
 			 * Block show / hide
 			 */

@@ -21,16 +21,18 @@ class Hooks {
 		add_action( 'created_category', array( $this, 'save_custom_fields' ) );
 		add_action( 'created_post_tag', array( $this, 'save_custom_fields' ) );
 
-		// WooCommerce Product Category membership plans.
-		add_action( 'product_cat_edit_form_fields', array( $this, 'woo_membership_plans_field' ), 10, 1 );
-		add_action( 'product_cat_add_form_fields', array( $this, 'woo_membership_plans_field' ), 10, 1 );
-		add_action( 'edited_product_cat', array( $this, 'save_woo_membership_plans' ) );
-		add_action( 'created_product_cat', array( $this, 'save_woo_membership_plans' ) );
+		if ( class_exists( 'WooCommerce' ) && Helper::is_module_enabled( 'woo_modules' ) ) {
+			// WooCommerce Product Category membership plans.
+			add_action( 'product_cat_edit_form_fields', array( $this, 'woo_membership_plans_field' ), 10, 1 );
+			add_action( 'product_cat_add_form_fields', array( $this, 'woo_membership_plans_field' ), 10, 1 );
+			add_action( 'edited_product_cat', array( $this, 'save_woo_membership_plans' ) );
+			add_action( 'created_product_cat', array( $this, 'save_woo_membership_plans' ) );
 
-		// WooCommerce Product data tab for membership plans.
-		add_filter( 'woocommerce_product_data_tabs', array( $this, 'add_memberhub_product_tab' ) );
-		add_action( 'woocommerce_product_data_panels', array( $this, 'render_memberhub_product_panel' ) );
-		add_action( 'woocommerce_process_product_meta', array( $this, 'save_product_membership_plans' ) );
+			// WooCommerce Product data tab for membership plans.
+			add_filter( 'woocommerce_product_data_tabs', array( $this, 'add_memberhub_product_tab' ) );
+			add_action( 'woocommerce_product_data_panels', array( $this, 'render_memberhub_product_panel' ) );
+			add_action( 'woocommerce_process_product_meta', array( $this, 'save_product_membership_plans' ) );
+		}
 	}
 
 	/**
