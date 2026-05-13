@@ -69,6 +69,7 @@ class Reports {
 		);
 
 		$subscription_report = self::subscription_report();
+		$course_report       = self::course_summary();
 
 		// Load all members once — derive IDs and total count from a single query.
 		$all_members = (array) MembersModel::instance()->get_all_data( -1, false );
@@ -124,6 +125,7 @@ class Reports {
 			'inactive_plan'       => count( $inactive_plan ),
 			'active_members'      => count( $active_members ),
 			'inactive_members'    => count( $inactive_members ),
+			'course_report'       => $course_report,
 			'subscription_report' => $subscription_report,
 			'sales_report'        => $sales_report,
 			'members_per_level'   => $members_per_level,
@@ -131,6 +133,50 @@ class Reports {
 		);
 
 		return $summary;
+	}
+
+	public static function course_summary() {
+		$course_post_types = apply_filters(
+			'memberhub/reports/course_post_types',
+			array( 'memberhub_course', 'course', 'courses', 'lp_course', 'tutor_course', 'sfwd-courses' )
+		);
+
+		$course_post_type = '';
+		foreach ( (array) $course_post_types as $post_type ) {
+			if ( post_type_exists( $post_type ) ) {
+				$course_post_type = $post_type;
+				break;
+			}
+		}
+
+		if ( empty( $course_post_type ) ) {
+			return array(
+				'total'      => 0,
+				'published'  => 0,
+				'draft'      => 0,
+				'post_type'  => '',
+				'admin_link' => '',
+			);
+		}
+
+		$counts = wp_count_posts( $course_post_type );
+		$total  = 0;
+
+		foreach ( (array) $counts as $status => $count ) {
+			if ( in_array( $status, array( 'trash', 'auto-draft', 'inherit' ), true ) ) {
+				continue;
+			}
+
+			$total += (int) $count;
+		}
+
+		return array(
+			'total'      => $total,
+			'published'  => isset( $counts->publish ) ? (int) $counts->publish : 0,
+			'draft'      => isset( $counts->draft ) ? (int) $counts->draft : 0,
+			'post_type'  => $course_post_type,
+			'admin_link' => admin_url( 'edit.php?post_type=' . $course_post_type ),
+		);
 	}
 
 	public static function get_format_member_ids() {

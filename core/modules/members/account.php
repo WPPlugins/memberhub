@@ -51,6 +51,11 @@ class Account {
      */
     public function register_endpoint() {
         add_rewrite_endpoint( 'memberhub-details', EP_ROOT | EP_PAGES );
+
+        if ( 'yes' !== get_option( 'memberhub_memberhub_details_endpoint_flushed' ) ) {
+            flush_rewrite_rules( false );
+            update_option( 'memberhub_memberhub_details_endpoint_flushed', 'yes', false );
+        }
     }
 
     /**
