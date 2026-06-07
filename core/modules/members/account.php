@@ -16,6 +16,9 @@ class Account {
 
     use Singleton;
 
+    /** Whether the dashboard two-column wrapper was opened. */
+    private $dashboard_open = false;
+
     /**
      * Initialize hooks
      */
@@ -28,15 +31,34 @@ class Account {
         add_filter( 'woocommerce_account_menu_items', [ $this, 'add_menu_item' ] );
         add_filter( 'user_registration_account_menu_items', [ $this, 'add_menu_item' ] );
 
+        // Inject styled nav into the WooCommerce account nav slot
+        add_action( 'woocommerce_before_account_navigation', [ $this, 'render_styled_woo_nav' ], 5 );
+
+        // Dashboard layout wrappers (sidebar + main)
+        add_action( 'woocommerce_account_memberhub-details_endpoint',          [ $this, 'output_dashboard_open' ],  5  );
+        add_action( 'woocommerce_account_memberhub-details_endpoint',          [ $this, 'output_dashboard_close' ], 35 );
+        add_action( 'user_registration_memberhub-details_endpoint_content',    [ $this, 'output_dashboard_open' ],  5  );
+        add_action( 'user_registration_memberhub-details_endpoint_content',    [ $this, 'output_dashboard_close' ], 35 );
+
         // Endpoint content
         add_action(
             'woocommerce_account_memberhub-details_endpoint',
             [ $this, 'membership_content' ]
         );
+        add_action(
+            'woocommerce_account_memberhub-details_endpoint',
+            [ $this, 'membership_details_style_overrides' ],
+            30
+        );
 
         add_action(
             'user_registration_memberhub-details_endpoint_content',
             [ $this, 'membership_content' ]
+        );
+        add_action(
+            'user_registration_memberhub-details_endpoint_content',
+            [ $this, 'membership_details_style_overrides' ],
+            30
         );
 
         // Membership check on login
@@ -218,6 +240,108 @@ class Account {
     }
 
     /**
+     * Render the styled navigation into the WooCommerce account nav slot.
+     * Uses the actual WooCommerce menu items so all endpoints are represented.
+     */
+    public function render_styled_woo_nav() {
+        if ( ! function_exists( 'wc_get_account_menu_items' ) ) {
+            return;
+        }
+
+        $user         = wp_get_current_user();
+        $user_id      = $user->ID;
+        $plan_details = $this->get_plan_details( $user_id );
+
+        $plan_id   = isset( $plan_details['plan_id'] ) ? (int) $plan_details['plan_id'] : 0;
+        $plan_name = '';
+        if ( $plan_id ) {
+            $plan_name = (string) get_post_meta( $plan_id, 'plan_name', true );
+            if ( ! $plan_name ) {
+                $plan_name = (string) get_the_title( $plan_id );
+            }
+        }
+
+        $member_role = ! empty( $plan_details )
+            ? ( $plan_name ? $plan_name . ' ' . __( 'Member', 'memberhub' ) : __( 'Member', 'memberhub' ) )
+            : '';
+
+        $nav_icons = [
+            'dashboard'          => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
+            'orders'             => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+            'downloads'          => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+            'edit-address'       => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+            'edit-account'       => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+            'memberhub-details'  => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>',
+            'customer-logout'    => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
+        ];
+
+        $default_icon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+
+        ?>
+        <div class="mhp-nav">
+            <div class="mhp-nav__profile">
+                <div class="mhp-nav__avatar-wrap">
+                    <?php echo get_avatar( $user->ID, 44, '', '', [ 'class' => 'mhp-nav__avatar' ] ); ?>
+                    <span class="mhp-nav__online"></span>
+                </div>
+                <div class="mhp-nav__profile-text">
+                    <p class="mhp-nav__name"><?php echo esc_html( $user->display_name ); ?></p>
+                    <?php if ( $member_role ) : ?>
+                        <span class="mhp-nav__role"><?php echo esc_html( $member_role ); ?></span>
+                    <?php endif; ?>
+                </div>
+            </div>
+            <nav class="mhp-nav__menu">
+                <?php foreach ( wc_get_account_menu_items() as $endpoint => $label ) :
+                    $classes   = wc_get_account_menu_item_classes( $endpoint );
+                    $is_active = false !== strpos( $classes, 'is-active' );
+                    $icon      = $nav_icons[ $endpoint ] ?? $default_icon;
+                    $url       = 'customer-logout' === $endpoint
+                        ? wc_logout_url( wc_get_page_permalink( 'myaccount' ) )
+                        : wc_get_account_endpoint_url( $endpoint );
+                ?>
+                    <a href="<?php echo esc_url( $url ); ?>" class="mhp-nav__item<?php echo $is_active ? ' is-active' : ''; ?>">
+                        <?php echo $icon; ?>
+                        <?php echo esc_html( $label ); ?>
+                    </a>
+                <?php endforeach; ?>
+            </nav>
+        </div>
+        <?php
+    }
+
+    /**
+     * Open the dashboard content wrapper.
+     */
+    public function output_dashboard_open() {
+        $user_id      = get_current_user_id();
+        $plan_details = $this->get_plan_details( $user_id );
+        if ( empty( $plan_details ) ) {
+            return;
+        }
+
+        $this->dashboard_open = true;
+        ?>
+        <div class="mh-dashboard">
+            <div class="mh-main">
+        <?php
+    }
+
+    /**
+     * Close the two-column dashboard layout.
+     */
+    public function output_dashboard_close() {
+        if ( ! $this->dashboard_open ) {
+            return;
+        }
+        $this->dashboard_open = false;
+        ?>
+            </div><!-- /.mh-main -->
+        </div><!-- /.mh-dashboard -->
+        <?php
+    }
+
+    /**
      * Render endpoint content
      */
     public function membership_content() {
@@ -225,6 +349,39 @@ class Account {
             'modules_dir',
             'members/views/plan-details.php'
         );
+    }
+
+    /**
+     * Late account-page overrides for content rendered by add-ons on this endpoint.
+     */
+    public function membership_details_style_overrides() {
+        ?>
+        <style>
+            .mh-stat-card__label,
+            .mh-history__date {
+                font-size: 12px !important;
+            }
+            .mh-stat-card__value,
+            .mh-history__plan {
+                font-size: 13px !important;
+            }
+            .mh-course-report-head h3 {
+                font-size: 20px !important;
+            }
+            .mh-account-courses {
+                margin-top: 0 !important;
+            }
+            .mh-course-badge,
+            .course-badge,
+            .mh-course-progress,
+            .course-progress,
+            .progressbar,
+            .progress-bar,
+            progress {
+                display: none !important;
+            }
+        </style>
+        <?php
     }
 
     /**

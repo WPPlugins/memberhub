@@ -5,8 +5,10 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 use Membership\Utils\Helper;
 
 ?>
-<h1 class="font_bold font_18"><?php esc_html_e( 'WooCommerce Membership Settings', 'memberhub' ); ?></h1>
-<p class="block-desc mb-2"><?php esc_html_e( 'Configure WooCommerce product restrictions and membership-based settings.', 'memberhub' ); ?></p>
+<div class="mh-section-header mb-2">
+	<h1 class="font_bold"><?php esc_html_e( 'WooCommerce Membership Settings', 'memberhub' ); ?></h1>
+	<p class="block-desc"><?php esc_html_e( 'Configure WooCommerce product restrictions and membership-based settings.', 'memberhub' ); ?></p>
+</div>
 <?php
 
 $args = array(

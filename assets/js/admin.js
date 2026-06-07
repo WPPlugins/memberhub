@@ -210,6 +210,14 @@
 					);
 				}
 			);
+			// Post/page subscription package select — width controlled by wrapper div.
+			$( '#post_packages' ).select2({
+				placeholder: 'Select',
+				allowClear: false,
+				width: 'style',
+				multiple: true,
+			});
+
 			// Membership plan multi-selects (category/product pages).
 			$( '#memberhub_plans, #memberhub_product_plans' ).each( function() {
 				$( this ).select2({
@@ -229,6 +237,17 @@
 			}
 
 			packages.val( package_ids ).trigger( 'change' );
+
+			let post_packages     = $( '#post_packages' );
+			let post_packaged_ids = post_packages.data( 'packages' );
+
+			if ( post_packaged_ids ) {
+				let post_package_ids = post_packaged_ids;
+				if ( ! $.isNumeric( post_package_ids ) && post_packaged_ids.indexOf( ',' ) > -1 ) {
+					post_package_ids = post_packaged_ids.split( ',' );
+				}
+				post_packages.val( post_package_ids ).trigger( 'change' );
+			}
 
 			$( document ).on(
 				'select2:open',

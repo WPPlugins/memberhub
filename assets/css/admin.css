@@ -415,7 +415,7 @@ option.disable,.disable {
 	background: #fff;
 	cursor: pointer;
 	font-weight: 500;
-	font-size: 16px;
+	font-size: 14px;
 	margin: 0 30px 0 0;
 	transition: all 0.5s ease-in-out;
 	position: relative;
@@ -488,10 +488,15 @@ button.button-primary:focus {
 }
 #memberhub_plans ~ .select2-container,
 #memberhub_product_plans ~ .select2-container,
-.form-field .select2-container,
 #memberhub_product_plans_wrapper .select2-container{
 	width: 100% !important;
 	max-width: 500px !important;
+}
+#packages ~ .select2-container {
+	width: 95% !important;
+}
+#post_packages ~ .select2-container {
+	width: 100% !important;
 }
 .select2-container .select2-selection--single{
 	min-height: 40px !important;
@@ -1234,11 +1239,31 @@ a.pro-link:focus{
 	line-height: 16.94px;
 }
 .content-wrapper{
+	font-size: 14px;
 	.shortcode-block .title1{
 		font-size: 18px;
 		font-weight: 700;
 		line-height: 25.52px;
 	}
+}
+.tab-wrapper h1,
+.tab-wrapper h2 {
+	font-size: 14px !important;
+	font-weight: 600 !important;
+	padding-bottom: 0 !important;
+}
+.mh-section-header h1,
+.mh-section-header h2 {
+	margin-bottom: 2px !important;
+}
+.mh-section-header .block-desc {
+	margin: 0;
+	color: #6b7280;
+	font-size: 13px;
+}
+.view-plans,
+.form-section {
+	font-size: 14px;
 }
 .accordion-list{
 	width: 100%;

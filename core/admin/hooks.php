@@ -20,6 +20,8 @@ class Hooks {
 		add_action( 'edited_post_tag', array( $this, 'save_custom_fields' ) );
 		add_action( 'created_category', array( $this, 'save_custom_fields' ) );
 		add_action( 'created_post_tag', array( $this, 'save_custom_fields' ) );
+		add_action( 'add_meta_boxes', array( $this, 'add_post_subscription_meta_box' ) );
+		add_action( 'save_post', array( $this, 'save_post_subscription_packages' ) );
 
 		if ( class_exists( 'WooCommerce' ) && Helper::is_module_enabled( 'woo_modules' ) ) {
 			// WooCommerce Product Category membership plans.
@@ -43,29 +45,42 @@ class Hooks {
 		if ( ! empty( $tag->term_id ) ) {
 			$package_id = get_term_meta( $tag->term_id, 'membership_packages', true );
 		}
-		$ids = is_array( $package_id ) ? implode( ',', $package_id ) : $package_id;
-		?> 
-		<tr class="form-field">
-			<th scope="row" valign="top"><label for="packages"><?php esc_html_e( 'Membership Package', 'memberhub' ); ?></label></th>
-			<td>
-				<select name="membership_packages[]" id="packages" 
-				data-packages="<?php echo esc_attr( $ids ); ?>">
-					<?php
-						$packages = Plans::packages_by_modules( 'wp_modules' );
-						$disabled = Helper::is_pro_active() == '' ? 'disabled' : '';
-					foreach ( $packages as $key => $value ) {
-						?>
+		$ids      = is_array( $package_id ) ? implode( ',', $package_id ) : $package_id;
+		$is_edit  = is_object( $tag );
+		$packages = Plans::packages_by_modules( 'wp_modules' );
+		$disabled = Helper::is_pro_active() == '' ? 'disabled' : '';
+
+		if ( $is_edit ) {
+			?>
+			<tr class="form-field">
+				<th scope="row" valign="top"><label for="packages"><?php esc_html_e( 'Membership Package', 'memberhub' ); ?></label></th>
+				<td>
+					<select name="membership_packages[]" id="packages"
+					data-packages="<?php echo esc_attr( $ids ); ?>">
+						<?php foreach ( $packages as $key => $value ) : ?>
 							<option <?php echo esc_attr( $disabled ); ?>
 							value="<?php echo esc_html( $key ); ?>"><?php echo Helper::kses( $value ) . Helper::pro_text(); ?></option>
-							<?php
-					}
-					?>
+						<?php endforeach; ?>
+					</select>
+					<p class="desc"><?php esc_html_e( 'Select Membership Package', 'memberhub' ); ?></p>
+				</td>
+			</tr>
+			<?php
+		} else {
+			?>
+			<div class="form-field">
+				<label for="packages"><?php esc_html_e( 'Membership Package', 'memberhub' ); ?></label>
+				<select name="membership_packages[]" id="packages" style="width:95%"
+				data-packages="<?php echo esc_attr( $ids ); ?>">
+					<?php foreach ( $packages as $key => $value ) : ?>
+						<option <?php echo esc_attr( $disabled ); ?>
+						value="<?php echo esc_html( $key ); ?>"><?php echo Helper::kses( $value ) . Helper::pro_text(); ?></option>
+					<?php endforeach; ?>
 				</select>
-  
-				<div class="desc"><?php esc_html_e( 'Select Membership Package', 'memberhub' ); ?></div>
-			</td>
-		</tr>
-		<?php
+				<p class="desc"><?php esc_html_e( 'Select Membership Package', 'memberhub' ); ?></p>
+			</div>
+			<?php
+		}
 	}
 
 	/**
@@ -195,5 +210,77 @@ class Hooks {
 		}
 		$plans = isset( $_POST['memberhub_plans'] ) ? array_map( 'intval', $_POST['memberhub_plans'] ) : array();
 		update_post_meta( $post_id, '_memberhub_plans', $plans );
+	}
+
+	/**
+	 * Register meta box on post and page edit screens.
+	 */
+	public function add_post_subscription_meta_box() {
+		add_meta_box(
+			'memberhub_subscription_packages',
+			esc_html__( 'MemberHub: Subscription Package', 'memberhub' ),
+			array( $this, 'render_post_subscription_meta_box' ),
+			array( 'post', 'page' ),
+			'normal',
+			'default'
+		);
+	}
+
+	/**
+	 * Render the Subscription Package meta box.
+	 */
+	public function render_post_subscription_meta_box( $post ) {
+		$saved   = get_post_meta( $post->ID, '_membership_packages', true );
+		$saved   = is_array( $saved ) ? $saved : array();
+		$ids_str = implode( ',', $saved );
+
+		$packages = Plans::get_all_plans( -1, false, true );
+
+		$disabled = Helper::is_pro_active() == '' ? 'disabled' : '';
+		wp_nonce_field( 'memberhub_post_packages', 'memberhub_post_packages_nonce' );
+		?>
+		<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+			<label for="post_packages" style="font-weight:600;white-space:nowrap;margin:0;">
+				<?php esc_html_e( 'Select Package:', 'memberhub' ); ?>
+			</label>
+			<div style="width:280px;max-width:calc(100% - 110px);">
+			<select name="post_membership_packages[]" id="post_packages" multiple style="width:100%"
+				data-packages="<?php echo esc_attr( $ids_str ); ?>">
+				<?php foreach ( $packages as $key => $value ) : ?>
+					<option <?php echo esc_attr( $disabled ); ?>
+						value="<?php echo esc_attr( $key ); ?>"
+						<?php echo in_array( (string) $key, array_map( 'strval', $saved ), true ) ? 'selected' : ''; ?>>
+						<?php echo esc_html( $value ) . Helper::pro_text(); ?>
+					</option>
+				<?php endforeach; ?>
+			</select>
+			</div>
+		</div>
+		<p class="description" style="margin-top:6px;font-size:12px;">
+			<?php esc_html_e( 'Restrict this content to members with the selected subscription package. Leave empty for no restriction.', 'memberhub' ); ?>
+		</p>
+		<?php
+	}
+
+	/**
+	 * Save the Subscription Package meta box value.
+	 */
+	public function save_post_subscription_packages( $post_id ) {
+		if ( ! isset( $_POST['memberhub_post_packages_nonce'] ) ||
+			! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['memberhub_post_packages_nonce'] ) ), 'memberhub_post_packages' ) ) {
+			return;
+		}
+		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+			return;
+		}
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+		$packages = isset( $_POST['post_membership_packages'] ) ? array_filter( array_map( 'intval', (array) $_POST['post_membership_packages'] ) ) : array();
+		if ( empty( $packages ) ) {
+			delete_post_meta( $post_id, '_membership_packages' );
+		} else {
+			update_post_meta( $post_id, '_membership_packages', array_values( $packages ) );
+		}
 	}
 }

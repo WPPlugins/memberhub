@@ -137,10 +137,11 @@ class Enqueue {
 	 * all js files function
 	 */
 	public function frontend_get_scripts() {
+		$public_js = \Memberhub::assets_dir() . 'js/public.js';
         $script_arr =  array(
 			'member_hub-public-js'    => array(
                 'src'     => \Memberhub::assets_url() . 'js/public.js',
-                'version' => \Memberhub::get_version(),
+                'version' => file_exists( $public_js ) ? filemtime( $public_js ) : \Memberhub::get_version(),
                 'deps'    => ['jquery'],
             ),
 		);
@@ -152,10 +153,11 @@ class Enqueue {
 	 * all css files function
 	 */
 	public function frontend_get_styles() {
+		$public_css = \Memberhub::assets_dir() . 'css/public.css';
 		$enqueue = array(
 			'ultimate-member-public' => array(
 				'src'     => \Memberhub::assets_url() . 'css/public.css',
-				'version' => \Memberhub::get_version(),
+				'version' => file_exists( $public_css ) ? filemtime( $public_css ) : \Memberhub::get_version(),
 			),
 		);
 

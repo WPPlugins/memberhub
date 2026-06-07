@@ -213,14 +213,11 @@ class Content {
             extract($this->has_membership_access(NULL, NULL, true));
         }
         if( $has_access ) {
-            //all good, return content
             return $content;
-        }else{
-            $content = "";
-            $content = $this->get_no_access_message( $content, $level_ids, $level_names );
         }
 
-        echo $content;
+        $content = $this->get_no_access_message( '', $level_ids, $level_names );
+        return $content;
     }
 
     /**
@@ -350,7 +347,17 @@ class Content {
          * Restrict Post categories,tags end
          */
 
-
+        // Check post-level subscription package meta.
+        $post_packages = get_post_meta( $my_post->ID, '_membership_packages', true );
+        if ( ! empty( $post_packages ) && is_array( $post_packages ) ) {
+            foreach ( $post_packages as $pkg_id ) {
+                $pkg_id = absint( $pkg_id );
+                if ( $pkg_id && ! in_array( $pkg_id, $result['level_ids'] ) ) {
+                    array_push( $result['level_ids'], $pkg_id );
+                    array_push( $result['level_names'], get_post_meta( $pkg_id, 'plan_name', true ) );
+                }
+            }
+        }
 
         return $this->check_membership_access($my_user,$result);
     }
@@ -360,6 +367,18 @@ class Content {
         if ( ! empty( $pages['level_ids'] ) ) {
             $result['level_names']  = $pages['level_names'];
             $result['level_ids']    = $pages['level_ids'];
+        }
+
+        // Check page-level subscription package meta.
+        $page_packages = get_post_meta( absint( $id ), '_membership_packages', true );
+        if ( ! empty( $page_packages ) && is_array( $page_packages ) ) {
+            foreach ( $page_packages as $pkg_id ) {
+                $pkg_id = absint( $pkg_id );
+                if ( $pkg_id && ! in_array( $pkg_id, $result['level_ids'] ) ) {
+                    array_push( $result['level_ids'], $pkg_id );
+                    array_push( $result['level_names'], get_post_meta( $pkg_id, 'plan_name', true ) );
+                }
+            }
         }
 
         return $this->check_membership_access($my_user,$result);

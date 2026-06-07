@@ -426,7 +426,8 @@ class Plans {
 		$meta = array();
 		$data = array();
 
-		if ( ! class_exists( 'WooCommerce' ) ) {
+		// WooCommerce is only required for woo_modules plans, not wp_modules
+		if ( $modules !== 'wp_modules' && ! class_exists( 'WooCommerce' ) ) {
 			return $data;
 		}
 		if ( $modules !== '' ) {
@@ -475,7 +476,7 @@ class Plans {
 
 	public static function get_all_packages( $ids = '' , $type = 'select' ) {
 		$data = array();
-        $packages = Plans::get_all_plans( -1 , false , false , array() , explode( ',', $ids ) );
+        $packages = Plans::get_all_plans( -1 , false , false , array() , array_filter( explode( ',', $ids ) ) );
 
 		if ( empty( $packages ) ) {
 			return $data;

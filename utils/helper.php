@@ -328,6 +328,8 @@ class Helper {
 			'product',
 			'edit-product_cat',
 			'product_cat',
+			'post',
+			'page',
 		);
 
 		return $admin_pages;

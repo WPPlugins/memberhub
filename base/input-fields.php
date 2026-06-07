@@ -84,7 +84,7 @@ if ( ! function_exists( 'membership_wp_editor' ) ) {
 		$value           = ! empty( $args['value'] ) ? $args['value'] : '';
 		?>
 		<div class="single-block <?php echo esc_attr( $condition_class ); ?>">
-			<div class="<?php echo esc_attr( $label_class ); ?>"><?php echo esc_html( $label ); ?></div>	
+			<div class="<?php echo esc_attr( $label_class ); ?>"><?php echo esc_html( $label ); ?></div>
 			<?php wp_editor( $value, $id, $settings ); ?>
 		</div>
 		<?php
