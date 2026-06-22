@@ -47,7 +47,13 @@ abstract class Email {
 	 * Get email header
 	 */
 	public function get_headers() {
-		$headers = array( 'Content-Type: text/html; charset=UTF-8', 'From: ' . ' <' . get_option( 'admin_email' ) . '>' );
+		$settings   = Helper::get_settings();
+		$from_name  = ! empty( $settings['from_name'] ) ? $settings['from_name'] : get_bloginfo( 'name' );
+		$from_email = ! empty( $settings['from_email'] ) ? $settings['from_email'] : get_option( 'admin_email' );
+		$headers    = array(
+			'Content-Type: text/html; charset=UTF-8',
+			'From: ' . $from_name . ' <' . $from_email . '>',
+		);
 
 		return $headers;
 	}
@@ -94,7 +100,9 @@ abstract class Email {
 	 */
 	public function get_template_content() {
 		ob_start();
+		$this->add_email_header();
 		$this->add_email_body();
+		$this->add_email_footer();
 		$template = ob_get_clean();
 
 		return $template;

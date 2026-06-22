@@ -33,12 +33,7 @@
 
 			hide_submit_btn( `#${active_tab}` );
 			function hide_submit_btn(index) {
-				let $admin_button = $( '.admin-button' );
-				if ( index == '#short-codes' ) {
-					$admin_button.hide();
-				} else {
-					$admin_button.show();
-				}
+				$( '.admin-button' ).show();
 			}
 
 			if ( typeof membership_admin !== 'undefined' && membership_admin.woo_module_enabled === false ) {
@@ -189,16 +184,19 @@
 			});
 
 			const ids = ['#hide_price_product','#restrict_products','#plan_product',
-			'#restrict_contents','#message_plan','#member_plan_id','#member_user','#redirect_content',
+			'#restrict_contents','#member_plan_id','#member_user','#redirect_content',
 			'#filter_by_products','#filter_by_category', '#short_code_module', '#wp_hide_pages',
 			'#post_categories','#packages','#single_post',
 			'#restriction_products','#restriction_categories',
+			'#membership_page',
 			];
+			// #message_plan uses full width in the bulk-meta-row flex layout.
+			$( '#message_plan' ).select2({ placeholder: 'Select plan', allowClear: false, width: '100%', multiple: true });
 			$.each(
 				ids,
 				function (index, value) {
 					let  single_selects = [ '#member_user' , '#member_plan_id',
-					'#redirect_content', '#plan_product' ];
+					'#redirect_content', '#plan_product', '#membership_page' ];
 					let multiple        = ( $.inArray( value, single_selects ) !== -1  ) ? false : true;
 					$( value ).select2(
 						{
@@ -256,6 +254,319 @@
 					if ( field ) field.focus( { preventScroll: true } );
 				}
 			);
+
+			// Toggle subscription plan list when membership_page is selected.
+			$( '#membership_page' ).on( 'change', function () {
+				const list = $( '#mh-subscription-plan-list' );
+				if ( $( this ).val() ) {
+					list.addClass( 'is-visible' );
+				} else {
+					list.removeClass( 'is-visible' );
+				}
+			} );
+
+			// Block editor for email templates.
+			const mhEmailTypes = {
+				new_member:      { label: mh_i18n.welcome,       subject: 'new_member_subject', title: 'new_member_title', message: 'new_member_message', hasMeta: true  },
+				expiry_reminder: { label: mh_i18n.expiry,        subject: 'expiry_reminder_subject', title: 'expiry_reminder_title', message: 'expiry_reminder_message', hasMeta: true  },
+				cancel_member:   { label: mh_i18n.cancellation,  subject: 'cancel_subject',     title: 'cancel_title',     message: 'cancel_message',     hasMeta: true  },
+			};
+			let mhCurrentType  = 'new_member';
+			let mhEditorSetters = {};
+
+			function mhSaveCurrentType() {
+				const cfg = mhEmailTypes[ mhCurrentType ];
+				if ( cfg.subject ) $( '#store_' + cfg.subject ).val( $( '#mh_active_subject' ).val() );
+				if ( cfg.title )   $( '#store_' + cfg.title ).val( $( '#mh_active_title' ).val() );
+			}
+
+			function mhLoadType( type ) {
+				const cfg = mhEmailTypes[ type ];
+				$( '#mh-active-type-label' ).text( cfg.label );
+				if ( cfg.subject ) $( '#mh_active_subject' ).val( $( '#store_' + cfg.subject ).val() );
+				if ( cfg.title )   $( '#mh_active_title' ).val( $( '#store_' + cfg.title ).val() );
+				$( '#mh-meta-fields' ).toggle( cfg.hasMeta );
+				$( '#mh-editor-wrap' ).toggle( cfg.hasMeta );
+				$( '.mh-template-editor' ).hide().removeClass( 'active' );
+				$( '.mh-template-editor[data-type="' + type + '"]' ).show().addClass( 'active' );
+				mhMountTemplateEditor( type );
+			}
+
+			// Fallback textarea when block editor unavailable.
+			function mhFallbackTextarea( container, hiddenSelector, setterRef ) {
+				if ( container.dataset.mhMounted ) return;
+				container.dataset.mhMounted = '1';
+				const ta = document.createElement( 'textarea' );
+				ta.style.cssText = 'width:100%;min-height:180px;padding:12px;font-size:13px;box-sizing:border-box;border:none;outline:none;resize:vertical;';
+				ta.value = container.dataset.initial ? JSON.parse( container.dataset.initial ) : '';
+				ta.addEventListener( 'input', function () { $( hiddenSelector ).val( ta.value ); } );
+				$( hiddenSelector ).val( ta.value );
+				container.appendChild( ta );
+				if ( setterRef ) setterRef( function ( c ) { ta.value = c; $( hiddenSelector ).val( c ); } );
+			}
+
+			// Mount a WP block editor; retries up to maxTries if blocks aren't registered yet.
+			function mhMountBlockEditor( containerId, hiddenSelector, setterRef, attempt ) {
+				attempt = attempt || 0;
+				const container = document.getElementById( containerId );
+				if ( ! container || container.dataset.mhMounted ) return;
+
+				const hasPackages = window.wp
+					&& wp.blocks && wp.element && wp.blockEditor
+					&& wp.blockEditor.BlockEditorProvider
+					&& wp.blockEditor.BlockList;
+
+				if ( ! hasPackages ) {
+					mhFallbackTextarea( container, hiddenSelector, setterRef );
+					return;
+				}
+
+				// Wait until at least one block type is registered (max 10 retries × 200 ms).
+				const blockTypes = wp.blocks.getBlockTypes();
+				if ( blockTypes.length === 0 ) {
+					if ( attempt < 10 ) {
+						setTimeout( function () { mhMountBlockEditor( containerId, hiddenSelector, setterRef, attempt + 1 ); }, 200 );
+					} else {
+						mhFallbackTextarea( container, hiddenSelector, setterRef );
+					}
+					return;
+				}
+
+				container.dataset.mhMounted = '1';
+
+				const { createElement, useState, useCallback } = wp.element;
+				const {
+					BlockEditorProvider,
+					BlockList,
+					BlockToolbar,
+					BlockTools,
+					BlockInspector,
+					Inserter,
+					ObserveTyping,
+					WritingFlow,
+				} = wp.blockEditor;
+				const { parse, serialize, createBlock } = wp.blocks;
+
+				// Safe block creation — never throws.
+				function toBlocks( html ) {
+					if ( ! html || ! html.trim() ) {
+						try { return [ createBlock( 'core/paragraph' ) ]; } catch ( _ ) { return []; }
+					}
+					try { return parse( html ); } catch ( _ ) {
+						try { return [ createBlock( 'core/paragraph', { content: html } ) ]; } catch ( __ ) { return []; }
+					}
+				}
+
+				function MHEmailEditor( { init, onChange, onReady } ) {
+					const [ blocks, setBlocks ] = useState( function () { return toBlocks( init ); } );
+					const editorSettings = {
+						hasFixedToolbar: true,
+						disableCustomColors: false,
+						disableCustomGradients: false,
+						enableCustomUnits: [ 'px', 'em', 'rem', '%' ],
+						colors: [
+							{ name: 'Black', slug: 'black', color: '#000000' },
+							{ name: 'White', slug: 'white', color: '#ffffff' },
+							{ name: 'Accent', slug: 'accent', color: '#2563eb' },
+							{ name: 'Dark', slug: 'dark', color: '#111827' },
+							{ name: 'Muted', slug: 'muted', color: '#6b7280' },
+						],
+						gradients: [
+							{ name: 'Blue to Purple', slug: 'blue-purple', gradient: 'linear-gradient(135deg, #2563eb 0%, #7c3aed 100%)' },
+							{ name: 'Dark to Blue', slug: 'dark-blue', gradient: 'linear-gradient(135deg, #111827 0%, #2563eb 100%)' },
+						],
+						__experimentalFeatures: {
+							color: {
+								background: true,
+								button: true,
+								custom: true,
+								customDuotone: true,
+								customGradient: true,
+								defaultDuotone: true,
+								defaultGradients: true,
+								defaultPalette: true,
+								duotone: true,
+								gradients: true,
+								link: true,
+								palette: {
+									default: [
+										{ name: 'Black', slug: 'black', color: '#000000' },
+										{ name: 'White', slug: 'white', color: '#ffffff' },
+										{ name: 'Accent', slug: 'accent', color: '#2563eb' },
+										{ name: 'Dark', slug: 'dark', color: '#111827' },
+										{ name: 'Muted', slug: 'muted', color: '#6b7280' },
+									],
+									theme: [],
+								},
+								text: true,
+							},
+							border: {
+								color: true,
+								radius: true,
+								style: true,
+								width: true,
+							},
+							spacing: {
+								margin: true,
+								padding: true,
+								units: [ 'px', 'em', 'rem', '%' ],
+							},
+							typography: {
+								fontSize: true,
+								lineHeight: true,
+							},
+						},
+					};
+
+					if ( onReady ) onReady( function ( newContent ) { setBlocks( toBlocks( newContent ) ); } );
+
+					const update = useCallback( function ( b ) {
+						setBlocks( b );
+						try { onChange( serialize( b ) ); } catch ( _ ) {}
+					}, [] );
+
+					const blockList = createElement( 'div',
+						{ className: 'mh-block-editor-body editor-styles-wrapper' },
+						WritingFlow
+							? createElement( WritingFlow, null, ObserveTyping ? createElement( ObserveTyping, null, createElement( BlockList, null ) ) : createElement( BlockList, null ) )
+							: createElement( BlockList, null )
+					);
+
+					const editorContent = BlockTools
+						? createElement( BlockTools, null, blockList )
+						: blockList;
+					const editorLayout = createElement( 'div',
+						{ className: 'mh-block-editor-layout' },
+						createElement( 'div', { className: 'mh-block-editor-main' }, editorContent ),
+						BlockInspector ? createElement( 'aside', { className: 'mh-block-editor-sidebar' }, createElement( BlockInspector, null ) ) : null
+					);
+
+					return createElement( BlockEditorProvider,
+						{ value: blocks, onChange: update, onInput: update, settings: editorSettings },
+						createElement( 'div',
+							{ className: 'mh-block-editor-toolbar' },
+							Inserter ? createElement( Inserter, {
+								renderToggle: function ( props ) {
+									return createElement( 'button', {
+										type: 'button',
+										className: 'button button-small mh-block-editor-inserter',
+										disabled: props.disabled,
+										onClick: props.onToggle,
+									}, '+ Add block' );
+								},
+							} ) : null,
+							BlockToolbar ? createElement( BlockToolbar, { hideDragHandle: true } ) : null
+						),
+						editorLayout
+					);
+				}
+
+				try {
+					const init = container.dataset.initial ? JSON.parse( container.dataset.initial ) : '';
+					$( hiddenSelector ).val( init );
+					const onC  = function ( c ) { $( hiddenSelector ).val( c ); };
+					const onR  = setterRef ? function ( fn ) { setterRef( fn ); } : null;
+					const el   = createElement( MHEmailEditor, { init: init, onChange: onC, onReady: onR } );
+					if ( wp.element.createRoot ) {
+						wp.element.createRoot( container ).render( el );
+					} else {
+						wp.element.render( el, container );
+					}
+				} catch ( e ) {
+					console.error( 'MH block editor error:', e );
+					container.dataset.mhMounted = '';
+					mhFallbackTextarea( container, hiddenSelector, setterRef );
+				}
+			}
+
+			function mhMountTemplateEditor( type ) {
+				const cfg = mhEmailTypes[ type ];
+				if ( ! cfg || ! cfg.message ) return;
+
+				mhMountBlockEditor(
+					'mh-email-block-editor-' + type,
+					'#store_' + cfg.message,
+					function ( s ) { mhEditorSetters[ type ] = s; }
+				);
+			}
+
+			setTimeout( function () {
+				// Register core blocks — only happens automatically on the post editor screen.
+				if ( window.wp && wp.blocks && wp.blocks.getBlockTypes().length === 0 ) {
+					try {
+						if ( wp.blockLibrary && typeof wp.blockLibrary.registerCoreBlocks === 'function' ) {
+							wp.blockLibrary.registerCoreBlocks();
+						}
+					} catch ( e ) {
+						console.warn( 'MH registerCoreBlocks failed:', e );
+					}
+				}
+
+				mhMountTemplateEditor( mhCurrentType );
+				mhMountBlockEditor( 'mh-bulk-block-editor',  '#mh_bulk_message', null );
+			}, 0 );
+
+			// Notification checkbox → email tab visibility.
+			const mhNotifMap = {
+				email_welcome:         'new_member',
+				email_expiry_reminder: 'expiry_reminder',
+				email_cancellation:    'cancel_member',
+			};
+
+			function mhSyncEmailTab( checkboxId, checked ) {
+				const type = mhNotifMap[ checkboxId ];
+				const tab  = $( '.mh-email-type-tab[data-type="' + type + '"]' );
+				if ( checked ) {
+					tab.show();
+				} else {
+					tab.hide();
+					// If this tab was active, switch to first visible tab.
+					if ( mhCurrentType === type ) {
+						const firstVisible = $( '.mh-email-type-tab:visible' ).first();
+						if ( firstVisible.length ) {
+							firstVisible.trigger( 'click' );
+						}
+					}
+				}
+			}
+
+			function mhActivateEmailType( newType, skipSave ) {
+				if ( ! mhEmailTypes[ newType ] ) return;
+				if ( ! skipSave && newType === mhCurrentType ) return;
+				if ( ! skipSave ) {
+					try { mhSaveCurrentType(); } catch ( e ) {}
+				}
+				mhCurrentType = newType;
+				$( '.mh-email-type-tab' ).removeClass( 'active' );
+				$( '.mh-email-type-tab[data-type="' + newType + '"]' ).addClass( 'active' );
+				mhLoadType( newType );
+			}
+
+			$( '.mh-email-type-tab' ).on( 'click', function () {
+				mhActivateEmailType( $( this ).data( 'type' ), false );
+			} );
+
+			// Apply on checkbox change.
+			Object.keys( mhNotifMap ).forEach( function ( id ) {
+				$( '#' + id ).on( 'change', function () {
+					mhSyncEmailTab( id, this.checked );
+				} );
+				// Apply current state on load.
+				mhSyncEmailTab( id, $( '#' + id ).is( ':checked' ) );
+			} );
+
+			// Init first visible tab.
+			const initialTab = $( '.mh-email-type-tab.active:visible' ).first().length
+				? $( '.mh-email-type-tab.active:visible' ).first()
+				: $( '.mh-email-type-tab:visible' ).first();
+			if ( initialTab.length ) {
+				mhActivateEmailType( initialTab.data( 'type' ), true );
+			}
+
+			// Flush active type values to hidden stores before submit.
+			$( '#membership-settings' ).on( 'submit', function () {
+				mhSaveCurrentType();
+			} );
 
 			/**
 			 * Save settings / Add plans

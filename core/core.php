@@ -36,6 +36,7 @@ class Core {
 		}
 		
 		if ( is_admin() ) {
+			add_action( 'admin_init', array( '\Membership\Utils\Helper', 'migrate_email_templates' ) );
 			\Membership\Core\Admin\Hooks::instance()->init();
 			\Membership\Core\Models\Modules::instance()->init();
 

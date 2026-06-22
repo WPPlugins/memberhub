@@ -52,7 +52,7 @@ class Enqueue {
 			'um-admin-js'             => array(
 				'src'     => \Memberhub::assets_url() . 'js/admin.js',
 				'version' => \Memberhub::get_version(),
-				'deps'    => array( 'jquery', 'ultimate-member-select2', 'um-flat-picker', 'um-chart' ),
+				'deps'    => array( 'jquery', 'ultimate-member-select2', 'um-flat-picker', 'um-chart', 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-data', 'wp-block-library', 'wp-format-library', 'wp-editor', 'wp-i18n' ),
 			),
 			'ultimate-member-select2' => array(
 				'src'     => \Memberhub::assets_url() . 'js/select2.js',
@@ -110,12 +110,21 @@ class Enqueue {
 			}
 
 			// css
-
 			foreach ( $this->admin_get_styles() as $key => $value ) {
 				$deps    = isset( $value['deps'] ) ? $value['deps'] : false;
 				$version = ! empty( $value['version'] ) ? $value['version'] : false;
 				wp_enqueue_style( $key, $value['src'], $deps, $version, 'all' );
 			}
+
+			// Block editor styles (already registered by WordPress core).
+			wp_enqueue_style( 'wp-block-editor' );
+			wp_enqueue_style( 'wp-edit-blocks' );
+			wp_enqueue_style( 'wp-block-library' );
+			wp_enqueue_style( 'wp-block-library-theme' );
+			wp_enqueue_style( 'wp-components' );
+			wp_enqueue_script( 'wp-block-library' );
+			wp_enqueue_script( 'wp-format-library' );
+			wp_enqueue_script( 'wp-editor' );
 
 			extract( Helper::instance()->get_settings() );
 			// localize for admin
@@ -126,8 +135,15 @@ class Enqueue {
 			$form_data['woo_module_enabled'] = Helper::is_module_enabled( 'woo_modules' );
 			$form_data['ult_mem_nonce']     = wp_create_nonce( 'ult_mem_nonce' );
 			$form_data['subscription_page'] = MH_SUBSCRIPTION_PAGE;
-			$form_data['MH_MEMBER_PAGE']       = MH_MEMBER_PAGE;
+			$form_data['MH_MEMBER_PAGE']    = MH_MEMBER_PAGE;
 			wp_localize_script( 'um-admin-js', 'membership_admin', $form_data );
+			wp_localize_script( 'um-admin-js', 'mh_i18n', array(
+				'enabled'       => __( 'Enabled', 'memberhub' ),
+				'disabled'      => __( 'Disabled', 'memberhub' ),
+				'welcome'       => __( 'Welcome Email', 'memberhub' ),
+				'expiry'        => __( 'Expiry Reminder', 'memberhub' ),
+				'cancellation'  => __( 'Cancellation Email', 'memberhub' ),
+			) );
 		}
 	}
 

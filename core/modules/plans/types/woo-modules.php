@@ -6,193 +6,204 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use Membership\Utils\Helper;
 
-$hide_woo_block = $level_type == 'woo_modules' ? '' : 'd-none';
+$is_pro = Helper::is_pro_active();
 ?>
-<div class="woo_modules <?php echo esc_attr( $hide_woo_block ); ?>">
+<div class="woo_modules mh-access-section">
+
 	<?php if ( ! class_exists( 'WooCommerce' ) ) : ?>
-		<p class="block-desc"><?php esc_html_e( 'WooCommerce is required for these features. Please install and activate WooCommerce.', 'memberhub' ); ?></p>
+	<p class="mh-field-hint" style="color:#c0392b"><?php esc_html_e( 'WooCommerce is required for these features.', 'memberhub' ); ?></p>
 	<?php else : ?>
-	<?php if(class_exists('MemberhubPro')): ?>
-	<h2 class="mt-2 mb-0"><?php esc_html_e( 'Product Discount Section:', 'memberhub' ); ?></h2>
-	<p class="block-desc mb-2"><?php esc_html_e( 'Offer Discount to specific product or categories into Membership Plan', 'memberhub' ); ?></p>
-	<?php
-	if ( file_exists( \Memberhub::modules_dir() . 'plans/discounts.php' ) ) {
+
+	<?php if ( $is_pro && file_exists( \Memberhub::modules_dir() . 'plans/discounts.php' ) ) :
 		include_once \Memberhub::modules_dir() . 'plans/discounts.php';
-	}
-	?>
-	<?php endif; ?>
-	<h2 class="mt-2 mb-0"><?php esc_html_e( 'Product Restriction Section:', 'memberhub' ); ?></h2>
-	<p class="block-desc mb-2"><?php esc_html_e( 'Control product access, price, and description visibility for non-members.', 'memberhub' ); ?></p>
+	endif; ?>
+
+	<!-- Product Restriction Section -->
+	<div class="mh-access-section-header">
+		<span class="mh-access-section-title"><?php esc_html_e( 'WooCommerce Restrictions', 'memberhub' ); ?></span>
+		<span class="mh-access-section-desc"><?php esc_html_e( 'Control product access for non-members.', 'memberhub' ); ?></span>
+	</div>
+
 	<?php
-		$args = array(
-			'label'           => esc_html__( 'Product Type', 'memberhub' ),
-			'docs'            => esc_html__( 'Select "Products" to restrict individual products, or "Categories" to restrict all products in selected categories.', 'memberhub' ),
-			'id'              => 'restriction_product_type',
-			'type'            => 'random',
-			'selected'        => $restriction_product_type,
-			'select_type'     => 'single',
-			'condition_class' => '',
-			'options'         => array(
-				'products'   => esc_html__( 'Products', 'memberhub' ),
-				'categories' => esc_html__( 'Categories', 'memberhub' ),
-			),
-			'disable'         => Helper::is_pro_active() ? false : true,
-		);
-		membership_select_field( $args );
+	$restriction_products_hidden   = ( $restriction_product_type === 'categories' ) ? 'd-none' : '';
+	$restriction_categories_hidden = ( $restriction_product_type === 'categories' ) ? '' : 'd-none';
+	$restriction_redirect_hidden   = ( $restriction_type === 'redirection' ) ? '' : 'd-none';
+	?>
 
-		$restriction_products_hidden   = ( $restriction_product_type === 'categories' ) ? 'd-none' : '';
-		$restriction_categories_hidden = ( $restriction_product_type === 'categories' ) ? '' : 'd-none';
+	<!-- Product Type -->
+	<div class="mh-field-group">
+		<label class="mh-label" for="restriction_product_type">
+			<?php esc_html_e( 'Restrict By', 'memberhub' ); ?>
+			<?php if ( ! $is_pro ) : ?><span class="mh-pro-badge">Pro</span><?php endif; ?>
+		</label>
+		<select id="restriction_product_type" name="restriction_product_type"
+			class="mh-select<?php echo ! $is_pro ? ' mh-select--disabled' : ''; ?>"
+			<?php echo ! $is_pro ? 'disabled' : ''; ?>>
+			<option value="products"   <?php selected( $restriction_product_type, 'products' ); ?>><?php esc_html_e( 'Products', 'memberhub' ); ?></option>
+			<option value="categories" <?php selected( $restriction_product_type, 'categories' ); ?>><?php esc_html_e( 'Categories', 'memberhub' ); ?></option>
+		</select>
+		<span class="mh-field-hint"><?php esc_html_e( 'Restrict individual products or all products in selected categories.', 'memberhub' ); ?></span>
+	</div>
 
-		$args = array(
-			'label'           => esc_html__( 'Select Products', 'memberhub' ),
-			'docs'            => esc_html__( 'Select the products to restrict. Leave empty to apply to all products.', 'memberhub' ),
-			'id'              => 'restriction_products',
-			'type'            => 'random',
-			'selected'        => $restriction_products,
-			'select_type'     => 'multiple',
-			'condition_class' => 'restriction_products_wrap ' . $restriction_products_hidden,
-			'options'         => Helper::get_products(),
-			'disable'         => Helper::is_pro_active() ? false : true,
-		);
-		membership_select_field( $args );
+	<!-- Select Products -->
+	<div class="mh-field-group restriction_products_wrap <?php echo esc_attr( $restriction_products_hidden ); ?>">
+		<label class="mh-label" for="restriction_products">
+			<?php esc_html_e( 'Select Products', 'memberhub' ); ?>
+			<?php if ( ! $is_pro ) : ?><span class="mh-pro-badge">Pro</span><?php endif; ?>
+		</label>
+		<select id="restriction_products" name="restriction_products"
+			class="mh-select<?php echo ! $is_pro ? ' mh-select--disabled' : ''; ?>"
+			multiple <?php echo ! $is_pro ? 'disabled' : ''; ?>>
+			<?php foreach ( Helper::get_products() as $key => $label ) :
+				$sel = is_array( $restriction_products ) ? in_array( $key, $restriction_products ) : $key == $restriction_products;
+			?>
+			<option value="<?php echo esc_attr( $key ); ?>" <?php echo $sel ? 'selected' : ''; ?>><?php echo esc_html( $label ); ?></option>
+			<?php endforeach; ?>
+		</select>
+	</div>
 
-		$args = array(
-			'label'           => esc_html__( 'Select Categories', 'memberhub' ),
-			'docs'            => esc_html__( 'Select the product categories to restrict. Leave empty to apply to all categories.', 'memberhub' ),
-			'id'              => 'restriction_categories',
-			'type'            => 'random',
-			'selected'        => $restriction_categories,
-			'select_type'     => 'multiple',
-			'condition_class' => 'restriction_categories_wrap ' . $restriction_categories_hidden,
-			'options'         => Helper::get_categories(),
-			'disable'         => Helper::is_pro_active() ? false : true,
-		);
-		membership_select_field( $args );
+	<!-- Select Categories -->
+	<div class="mh-field-group restriction_categories_wrap <?php echo esc_attr( $restriction_categories_hidden ); ?>">
+		<label class="mh-label" for="restriction_categories">
+			<?php esc_html_e( 'Select Categories', 'memberhub' ); ?>
+			<?php if ( ! $is_pro ) : ?><span class="mh-pro-badge">Pro</span><?php endif; ?>
+		</label>
+		<select id="restriction_categories" name="restriction_categories"
+			class="mh-select<?php echo ! $is_pro ? ' mh-select--disabled' : ''; ?>"
+			multiple <?php echo ! $is_pro ? 'disabled' : ''; ?>>
+			<?php foreach ( Helper::get_categories() as $key => $label ) :
+				$sel = is_array( $restriction_categories ) ? in_array( $key, $restriction_categories ) : $key == $restriction_categories;
+			?>
+			<option value="<?php echo esc_attr( $key ); ?>" <?php echo $sel ? 'selected' : ''; ?>><?php echo esc_html( $label ); ?></option>
+			<?php endforeach; ?>
+		</select>
+	</div>
 
-		$args = array(
-			'label'           => esc_html__( 'Restriction Type', 'memberhub' ),
-			'docs'            => sprintf( __( 'Not Purchasable: hides Add to Cart. Alternate Content: hides Add to Cart and shows custom content — <a href="%s" target="_blank">add Alternative Content</a>. Redirection: redirects non-members to a different URL.', 'memberhub' ), esc_url( admin_url( 'admin.php?page=um-settings#product-membership' ) ) ),
-			'id'              => 'restriction_type',
-			'type'            => 'random',
-			'selected'        => $restriction_type,
-			'select_type'     => 'single',
-			'condition_class' => '',
-			'options'         => array(
-				'not_purchasable'   => esc_html__( 'Not Purchasable', 'memberhub' ),
-				'alternate_content' => esc_html__( 'Alternate Content', 'memberhub' ),
-				'redirection'       => esc_html__( 'Redirection', 'memberhub' ),
-			),
-			'disable'         => Helper::is_pro_active() ? false : true,
-		);
-		membership_select_field( $args );
+	<!-- Restriction Type -->
+	<div class="mh-field-group">
+		<label class="mh-label" for="restriction_type">
+			<?php esc_html_e( 'Restriction Type', 'memberhub' ); ?>
+			<?php if ( ! $is_pro ) : ?><span class="mh-pro-badge">Pro</span><?php endif; ?>
+		</label>
+		<select id="restriction_type" name="restriction_type"
+			class="mh-select<?php echo ! $is_pro ? ' mh-select--disabled' : ''; ?>"
+			<?php echo ! $is_pro ? 'disabled' : ''; ?>>
+			<option value="not_purchasable"   <?php selected( $restriction_type, 'not_purchasable' ); ?>><?php esc_html_e( 'Not Purchasable', 'memberhub' ); ?></option>
+			<option value="alternate_content" <?php selected( $restriction_type, 'alternate_content' ); ?>><?php esc_html_e( 'Alternate Content', 'memberhub' ); ?></option>
+			<option value="redirection"       <?php selected( $restriction_type, 'redirection' ); ?>><?php esc_html_e( 'Redirection', 'memberhub' ); ?></option>
+		</select>
+	</div>
 
-		$restriction_redirect_hidden = ( $restriction_type === 'redirection' ) ? '' : 'd-none';
-		?>
-		<div class="single-block restriction_redirect_url_wrap <?php echo esc_attr( $restriction_redirect_hidden ); ?>">
-			<label class="form-label" for="restriction_redirect_url"><?php esc_html_e( 'Redirection URL', 'memberhub' ); ?></label>
-			<div class="input-wrap" style="flex:1;margin-left:20px;">
-				<div class="full-section" style="width:100%;">
-					<input type="text" name="restriction_redirect_url" id="restriction_redirect_url"
-						value="<?php echo esc_attr( $restriction_redirect_url ); ?>"
-						placeholder="https://"
-						<?php echo Helper::is_pro_active() ? '' : 'disabled'; ?> />
+	<!-- Redirection URL (shown when restriction_type = redirection) -->
+	<div class="mh-field-group restriction_redirect_url_wrap <?php echo esc_attr( $restriction_redirect_hidden ); ?>">
+		<label class="mh-label" for="restriction_redirect_url"><?php esc_html_e( 'Redirection URL', 'memberhub' ); ?></label>
+		<input type="text" id="restriction_redirect_url" name="restriction_redirect_url"
+			value="<?php echo esc_attr( $restriction_redirect_url ); ?>"
+			placeholder="https://"
+			class="mh-input"
+			<?php echo ! $is_pro ? 'disabled' : ''; ?>>
+		<span class="mh-field-hint"><?php esc_html_e( 'Redirect non-members to this URL.', 'memberhub' ); ?></span>
+	</div>
+
+	<!-- Button Text (shown when redirection) -->
+	<div class="mh-field-group restriction_redirect_url_wrap <?php echo esc_attr( $restriction_redirect_hidden ); ?>">
+		<label class="mh-label" for="restriction_redirect_button_text"><?php esc_html_e( 'Button Text', 'memberhub' ); ?></label>
+		<input type="text" id="restriction_redirect_button_text" name="restriction_redirect_button_text"
+			value="<?php echo esc_attr( $restriction_redirect_button_text ); ?>"
+			placeholder="<?php esc_attr_e( 'View Product', 'memberhub' ); ?>"
+			class="mh-input"
+			<?php echo ! $is_pro ? 'disabled' : ''; ?>>
+	</div>
+
+	<!-- Visibility toggles -->
+	<div class="mh-toggle-row">
+		<div class="mh-toggle-item">
+			<label class="input-section custom-switcher">
+				<input type="checkbox" id="restriction_hide_price" name="restriction_hide_price"
+					value="restriction_hide_price" class="switcher-ui-toggle"
+					<?php checked( $restriction_hide_price, 'yes' ); ?>
+					<?php echo ! $is_pro ? 'disabled' : ''; ?>>
+				<span class="slider round"></span>
+			</label>
+			<div class="mh-toggle-label">
+				<div class="mh-toggle-title">
+					<strong><?php esc_html_e( 'Hide Price', 'memberhub' ); ?></strong>
+					<?php if ( ! $is_pro ) : ?><span class="mh-pro-badge">Pro</span><?php endif; ?>
 				</div>
-				<div class="docs"><?php esc_html_e( 'Enter the URL to redirect non-members who visit the restricted product page.', 'memberhub' ); ?></div>
+				<span class="mh-field-hint"><?php esc_html_e( 'Hide product price from non-members.', 'memberhub' ); ?></span>
 			</div>
 		</div>
-		<?php
-		$args = array(
-			'label'           => esc_html__( 'Button Text', 'memberhub' ),
-			'docs'            => esc_html__( 'Label shown on the redirect button. Defaults to "View Product" if left empty.', 'memberhub' ),
-			'field_type'      => 'text',
-			'id'              => 'restriction_redirect_button_text',
-			'condition_class' => 'restriction_redirect_url_wrap ' . $restriction_redirect_hidden,
-			'value'           => $restriction_redirect_button_text,
-			'placeholder'     => esc_html__( 'View Product', 'memberhub' ),
-			'disable'         => Helper::is_pro_active() ? false : true,
-		);
-		membership_number_input_field( $args );
-
-		$args = array(
-			'label'   => esc_html__( 'Hide Price', 'memberhub' ),
-			'docs'    => esc_html__( 'Enable to hide the product price from non-members.', 'memberhub' ),
-			'id'      => 'restriction_hide_price',
-			'checked' => $restriction_hide_price,
-			'disable' => Helper::is_pro_active() ? false : true,
-		);
-		membership_checkbox_field( $args );
-
-		$args = array(
-			'label'   => esc_html__( 'Hide Description', 'memberhub' ),
-			'docs'    => esc_html__( 'Enable to hide the product description from non-members.', 'memberhub' ),
-			'id'      => 'restriction_hide_description',
-			'checked' => $restriction_hide_description,
-			'disable' => Helper::is_pro_active() ? false : true,
-		);
-		membership_checkbox_field( $args );
-
-		$args = array(
-			'label'   => esc_html__( 'Hide Short Description', 'memberhub' ),
-			'docs'    => esc_html__( 'Enable to hide the product short description from non-members.', 'memberhub' ),
-			'id'      => 'restriction_hide_short_description',
-			'checked' => $restriction_hide_short_description,
-			'disable' => Helper::is_pro_active() ? false : true,
-		);
-		membership_checkbox_field( $args );
-	?>
-	<h2 class="mt-2 mb-0"><?php esc_html_e( 'Cart/Shipping Discount Section:', 'memberhub' ); ?></h2>
-	<p class="block-desc mb-2"><?php esc_html_e( 'Offer Discount on total spend into specific Membership Plan', 'memberhub' ); ?></p>
-	<?php
-		$args = array(
-			'label'   => esc_html__( 'Free Shipping', 'memberhub' ),
-			'id'      => 'free_shipping',
-			'checked' => $free_shipping,
-		);
-		membership_checkbox_field( $args );
-		?>
-	<div class="input-group-field bg-white">
-		<div class="form-label"><?php esc_html_e( 'Cart Discount', 'memberhub' ); ?></div>
-		<div class="input-group-wrapper input-group-3">
-		<?php
-			$args = array(
-				'label'           => esc_html__( 'Cart Amount', 'memberhub' ),
-				'wrapper_class'   => 'group-block',
-				'placeholder'     => '',
-				'field_type'      => 'text',
-				'id'              => 'cart_amount',
-				'condition_class' => '',
-				'value'           => $cart_amount,
-			);
-			membership_number_input_field( $args );
-
-			$currency = class_exists( 'WooCommerce' ) ? get_woocommerce_currency_symbol() : '';
-			$args     = array(
-				'label'           => esc_html__( 'Discount Type', 'memberhub' ),
-				'id'              => 'cart_discount_type',
-				'wrapper_class'   => 'group-block',
-				'type'            => 'random',
-				'selected'        => $cart_discount_type,
-				'select_type'     => 'single',
-				'condition_class' => '',
-				'options'         => array(
-					'percentage' => esc_html__( 'Percentage(%)', 'memberhub' ),
-					'fix'        => esc_html__( 'Fix Discount', 'memberhub' ) . '(' . $currency . ')',
-				),
-			);
-			membership_select_field( $args );
-
-			$args = array(
-				'label'           => esc_html__( 'Discount Amount', 'memberhub' ),
-				'wrapper_class'   => 'group-block',
-				'placeholder'     => '',
-				'field_type'      => 'text',
-				'id'              => 'cart_discount',
-				'condition_class' => '',
-				'value'           => $cart_discount,
-			);
-			membership_number_input_field( $args );
-			?>
+		<div class="mh-toggle-item">
+			<label class="input-section custom-switcher">
+				<input type="checkbox" id="restriction_hide_description" name="restriction_hide_description"
+					value="restriction_hide_description" class="switcher-ui-toggle"
+					<?php checked( $restriction_hide_description, 'yes' ); ?>
+					<?php echo ! $is_pro ? 'disabled' : ''; ?>>
+				<span class="slider round"></span>
+			</label>
+			<div class="mh-toggle-label">
+				<div class="mh-toggle-title">
+					<strong><?php esc_html_e( 'Hide Description', 'memberhub' ); ?></strong>
+					<?php if ( ! $is_pro ) : ?><span class="mh-pro-badge">Pro</span><?php endif; ?>
+				</div>
+				<span class="mh-field-hint"><?php esc_html_e( 'Hide product description from non-members.', 'memberhub' ); ?></span>
+			</div>
+		</div>
+		<div class="mh-toggle-item">
+			<label class="input-section custom-switcher">
+				<input type="checkbox" id="restriction_hide_short_description" name="restriction_hide_short_description"
+					value="restriction_hide_short_description" class="switcher-ui-toggle"
+					<?php checked( $restriction_hide_short_description, 'yes' ); ?>
+					<?php echo ! $is_pro ? 'disabled' : ''; ?>>
+				<span class="slider round"></span>
+			</label>
+			<div class="mh-toggle-label">
+				<div class="mh-toggle-title">
+					<strong><?php esc_html_e( 'Hide Short Description', 'memberhub' ); ?></strong>
+					<?php if ( ! $is_pro ) : ?><span class="mh-pro-badge">Pro</span><?php endif; ?>
+				</div>
+				<span class="mh-field-hint"><?php esc_html_e( 'Hide product short description from non-members.', 'memberhub' ); ?></span>
+			</div>
 		</div>
 	</div>
+
+	<!-- Cart/Shipping Discount -->
+	<div class="mh-access-section-header" style="margin-top:8px">
+		<span class="mh-access-section-title"><?php esc_html_e( 'Cart & Shipping', 'memberhub' ); ?></span>
+	</div>
+
+	<div class="mh-toggle-item">
+		<label class="input-section custom-switcher">
+			<input type="checkbox" id="free_shipping" name="free_shipping"
+				value="free_shipping" class="switcher-ui-toggle"
+				<?php checked( $free_shipping, 'yes' ); ?>>
+			<span class="slider round"></span>
+		</label>
+		<div class="mh-toggle-label">
+			<strong><?php esc_html_e( 'Free Shipping', 'memberhub' ); ?></strong>
+			<span class="mh-field-hint"><?php esc_html_e( 'Grant free shipping to members on this plan.', 'memberhub' ); ?></span>
+		</div>
+	</div>
+
+	<div class="mh-field-group">
+		<label class="mh-label"><?php esc_html_e( 'Cart Discount', 'memberhub' ); ?></label>
+		<div class="mh-side-by-side">
+			<div class="mh-field-group">
+				<label class="mh-label" style="font-size:12px;color:#888" for="cart_discount_type"><?php esc_html_e( 'Type', 'memberhub' ); ?></label>
+				<?php $currency = class_exists( 'WooCommerce' ) ? get_woocommerce_currency_symbol() : ''; ?>
+				<select id="cart_discount_type" name="cart_discount_type" class="mh-select">
+					<option value="percentage" <?php selected( $cart_discount_type, 'percentage' ); ?>><?php esc_html_e( 'Percentage (%)', 'memberhub' ); ?></option>
+					<option value="fix"        <?php selected( $cart_discount_type, 'fix' ); ?>><?php echo esc_html__( 'Fixed', 'memberhub' ) . ( $currency ? ' (' . esc_html( $currency ) . ')' : '' ); ?></option>
+				</select>
+			</div>
+			<div class="mh-field-group">
+				<label class="mh-label" style="font-size:12px;color:#888" for="cart_discount"><?php esc_html_e( 'Amount', 'memberhub' ); ?></label>
+				<input type="number" id="cart_discount" name="cart_discount"
+					value="<?php echo esc_attr( $cart_discount ?: '' ); ?>"
+					min="0" step="0.01" class="mh-input" placeholder="0">
+			</div>
+		</div>
+	</div>
+
 	<?php endif; // WooCommerce check ?>
 </div>

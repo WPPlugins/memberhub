@@ -455,7 +455,7 @@ class Account {
             esc_html__( 'plan.', 'memberhub' )
         );
 
-        $body = $cancel_message ?: $default_body;
+        $body = $cancel_message ? do_blocks( html_entity_decode( $cancel_message ) ) : $default_body;
         $body = Helper::add_template_tags( $plan_name, $body );
 
         return '<h2>' . esc_html__( 'Membership Cancellation', 'memberhub' ) . '</h2>' . $body;

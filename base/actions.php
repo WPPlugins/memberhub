@@ -51,6 +51,9 @@ class Actions {
 			$message = esc_html__( 'Settings Save Successfully', 'memberhub' );
 		} elseif ( ! empty( $params['membership_plans'] ) && $params['membership_plans'] == 'membership_plans' ) {
 			$title = ! empty( $params['plan_name'] ) ? $params['plan_name'] : esc_html__( 'Membership Plan', 'memberhub' );
+			if ( ! empty( $params['plan_features'] ) ) {
+				$params['plan_features'] = wp_specialchars_decode( $params['plan_features'], ENT_QUOTES );
+			}
 			$this->insert_membership_data( $params, $title, MH_MEMBER_PLAN );
 			$message = esc_html__( 'Membership Plan Added Successfully', 'memberhub' );
 		} elseif ( ! empty( $params['membership_members'] ) && $params['membership_members'] == 'membership_members' ) {

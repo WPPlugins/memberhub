@@ -5,19 +5,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use Membership\Utils\Helper;
 ?>
-<h2><?php esc_html_e( 'Page Link', 'memberhub' ); ?></h2>
-<?php
-$args = array(
-	'label'       => esc_html__( 'Subscription Page Link', 'memberhub' ),
-	'placeholder' => esc_html__( 'Enter Subscription Page Link', 'memberhub' ),
-	'docs'        => esc_html__( 'Redirect to the page to Purchase Subscription', 'memberhub' ),
-	'field_type'  => 'text',
-	'id'          => 'subscription_page',
-	'value'       => $subscription_page,
-	'disable'     => Helper::is_pro_active() ? false : true,
-);
-membership_number_input_field( $args );
-?>
 <h2><?php esc_html_e( 'Message Settings', 'memberhub' ); ?></h2>
 <?php
 $args = array(

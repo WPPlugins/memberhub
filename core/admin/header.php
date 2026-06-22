@@ -20,10 +20,11 @@
 				'target' => '_self',
 			),
 			array(
-				'name'   => esc_html__( 'Subscriptions', 'memberhub' ),
-				'url'    => admin_url() . 'admin.php?page=um-plans',
-				'slug'   => 'um-plans',
-				'target' => '_self',
+				'name'    => esc_html__( 'Subscriptions', 'memberhub' ),
+				'url'     => admin_url() . 'admin.php?page=um-plans',
+				'slug'    => 'um-plans',
+				'target'  => '_self',
+				'related' => array( 'um-plan-categories', 'um-access-rules' ),
 			),
 			array(
 				'name'   => esc_html__( 'Members', 'memberhub' ),
@@ -62,7 +63,8 @@
 		<?php
 			$current_page = ! empty( $_GET['page'] ) ?  sanitize_text_field( $_GET['page'] ) : '';
 		foreach ( $menus as $key => $value ) {
-			$active = ( ! empty( $value['slug'] ) && $value['slug'] == $current_page ) ? 'active' : '';
+			$related = $value['related'] ?? array();
+			$active  = ( ! empty( $value['slug'] ) && ( $value['slug'] == $current_page || in_array( $current_page, $related, true ) ) ) ? 'active' : '';
 			$class  = $value === end( $menus ) ? 'upgrade_pro' : '';
 			?>
 				<li>

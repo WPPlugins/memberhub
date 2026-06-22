@@ -5,53 +5,57 @@ use Membership\Utils\Helper;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-$hide_wp_block = $level_type == 'woo_modules' ? 'd-none' : '';
 
+$pages      = Helper::get_content_pages();
+$categories = Helper::get_categories( 'category' );
+$posts      = Helper::get_all_post( 'post' );
+$is_pro     = Helper::is_pro_active();
 ?>
-<div class="wp_modules <?php echo esc_attr( $hide_wp_block ); ?>">
-<h2 class="mt-2 mb-0"><?php esc_html_e( 'Content Settings Section:', 'memberhub' ); ?></h2>
-	<p class="block-desc mb-2">
-	<?php
-	echo esc_html__( 'Protect access to posts, pages, and content sections. Read ', 'memberhub' )
-	. '<a href="' . esc_url( '' ) . '" target="_blank">' . esc_html__( 'Documentation', 'memberhub' ) . '</a>'
-	. ' ' . esc_html__( 'to protect content', 'memberhub' )
-	?>
-	</p>
-	<?php
+<div class="wp_modules mh-access-section">
 
-		$args = array(
-			'label'           => esc_html__( 'Show Pages', 'memberhub' ),
-			'id'              => 'wp_hide_pages',
-			'type'            => 'random',
-			'selected'        => $wp_hide_pages,
-			'select_type'     => 'multiple',
-			'condition_class' => '',
-			'options'         => Helper::get_content_pages(),
-			'disable'         => Helper::is_pro_active() ? false : true,
-		);
-		membership_select_field( $args );
+	<div class="mh-access-section-header">
+		<span class="mh-access-section-title"><?php esc_html_e( 'WordPress Content', 'memberhub' ); ?></span>
+		<span class="mh-access-section-desc"><?php esc_html_e( 'Restrict posts, pages, and categories.', 'memberhub' ); ?></span>
+	</div>
 
-		$args = array(
-			'label'           => esc_html__( 'Post Categories', 'memberhub' ),
-			'id'              => 'post_categories',
-			'type'            => 'random',
-			'selected'        => $post_categories,
-			'select_type'     => 'multiple',
-			'condition_class' => '',
-			'options'         => Helper::get_categories( 'category' ),
-		);
-		membership_select_field( $args );
+	<div class="mh-field-group">
+		<label class="mh-label" for="wp_hide_pages">
+			<?php esc_html_e( 'Show Pages', 'memberhub' ); ?>
+			<?php if ( ! $is_pro ) : ?>
+			<span class="mh-pro-badge"><?php esc_html_e( 'Pro', 'memberhub' ); ?></span>
+			<?php endif; ?>
+		</label>
+		<select id="wp_hide_pages" name="wp_hide_pages"
+			class="mh-select<?php echo ! $is_pro ? ' mh-select--disabled' : ''; ?>"
+			multiple <?php echo ! $is_pro ? 'disabled' : ''; ?>>
+			<?php foreach ( $pages as $key => $label ) :
+				$sel = is_array( $wp_hide_pages ) ? in_array( $key, $wp_hide_pages ) : $key == $wp_hide_pages;
+			?>
+			<option value="<?php echo esc_attr( $key ); ?>" <?php echo $sel ? 'selected' : ''; ?>><?php echo esc_html( $label ); ?></option>
+			<?php endforeach; ?>
+		</select>
+	</div>
 
-		$args = array(
-			'label'           => esc_html__( 'Single Post', 'memberhub' ),
-			'id'              => 'single_post',
-			'type'            => 'random',
-			'selected'        => $single_post,
-			'select_type'     => 'multiple',
-			'condition_class' => '',
-			'options'         => Helper::get_all_post( 'post' ),
-		);
-		membership_select_field( $args );
+	<div class="mh-field-group">
+		<label class="mh-label" for="post_categories"><?php esc_html_e( 'Post Categories', 'memberhub' ); ?></label>
+		<select id="post_categories" name="post_categories" class="mh-select" multiple>
+			<?php foreach ( $categories as $key => $label ) :
+				$sel = is_array( $post_categories ) ? in_array( $key, $post_categories ) : $key == $post_categories;
+			?>
+			<option value="<?php echo esc_attr( $key ); ?>" <?php echo $sel ? 'selected' : ''; ?>><?php echo esc_html( $label ); ?></option>
+			<?php endforeach; ?>
+		</select>
+	</div>
 
-		?>
+	<div class="mh-field-group">
+		<label class="mh-label" for="single_post"><?php esc_html_e( 'Single Post', 'memberhub' ); ?></label>
+		<select id="single_post" name="single_post" class="mh-select" multiple>
+			<?php foreach ( $posts as $key => $label ) :
+				$sel = is_array( $single_post ) ? in_array( $key, $single_post ) : $key == $single_post;
+			?>
+			<option value="<?php echo esc_attr( $key ); ?>" <?php echo $sel ? 'selected' : ''; ?>><?php echo esc_html( $label ); ?></option>
+			<?php endforeach; ?>
+		</select>
+	</div>
+
 </div>

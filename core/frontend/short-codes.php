@@ -23,7 +23,8 @@ class ShortCodes {
 	 */
 	public function init() {
 		$shortcode_arr = array(
-			'reg_form' 	=> 'subscription_reg_form',
+			'reg_form'        => 'subscription_reg_form',
+			'memberhub_plans' => 'plans_list',
 		);
 
 		if ( ! empty( $shortcode_arr ) ) {
@@ -31,6 +32,13 @@ class ShortCodes {
 				add_shortcode( $key, [$this, $value] );
 			}
 		}
+	}
+
+	public function plans_list( $atts ) {
+		$atts = shortcode_atts( array( 'columns' => '3' ), $atts );
+		ob_start();
+		\Membership\Utils\Helper::get_template( 'subscription-page.php', array( 'columns' => absint( $atts['columns'] ) ) );
+		return ob_get_clean();
 	}
 
 	public function subscription_reg_form( $atts ) {

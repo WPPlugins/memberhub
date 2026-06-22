@@ -126,6 +126,24 @@ class Menus {
 			),
 			array(
 				'parent_slug' => $this->parent_slug,
+				'page_title'  => esc_html__( 'Categories', 'memberhub' ),
+				'menu_title'  => esc_html__( 'Categories', 'memberhub' ),
+				'capability'  => $this->capability,
+				'menu_slug'   => 'um-plan-categories',
+				'cb_function' => array( $this, 'modules_pages' ),
+				'position'    => 11,
+			),
+			array(
+				'parent_slug' => $this->parent_slug,
+				'page_title'  => esc_html__( 'Access Rules', 'memberhub' ),
+				'menu_title'  => esc_html__( 'Access Rules', 'memberhub' ),
+				'capability'  => $this->capability,
+				'menu_slug'   => 'um-access-rules',
+				'cb_function' => array( $this, 'modules_pages' ),
+				'position'    => 11,
+			),
+			array(
+				'parent_slug' => $this->parent_slug,
 				'page_title'  => esc_html__( 'Members', 'memberhub' ),
 				'menu_title'  => esc_html__( 'Members', 'memberhub' ),
 				'capability'  => $this->capability,
@@ -150,7 +168,7 @@ class Menus {
 				'menu_slug'   => 'um-modules',
 				'cb_function' => array( $this, 'modules_pages' ),
 				'position'    => 11,
-			)
+			),
 		);
 
 
@@ -213,6 +231,12 @@ class Menus {
 							} else {
 								$url_part = 'plans/plans.php';
 							}
+							break;
+						case 'um-plan-categories':
+							$url_part = 'plans/categories.php';
+							break;
+						case 'um-access-rules':
+							$url_part = 'plans/access-rules.php';
 							break;
 						default:
 							break;

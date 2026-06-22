@@ -22,7 +22,7 @@ if($template == 1){
         'selected' => '',
         'wrapper_class' =>'group-field',
         'docs_class' =>'package-docs',
-        'options'=> $plans
+        'options'=> array( '' => esc_html__( 'All', 'memberhub' ) ) + $plans
     );
     membership_select_field($args);
 

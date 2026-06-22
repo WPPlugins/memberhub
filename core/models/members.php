@@ -180,8 +180,8 @@ class Members {
 			' . $user_link . '
 		</p>';
 
-		$message_body = $mail_body !== '' ? $mail_body : $default_body;
-		$message_body = Helper::add_template_tags( $plan_name, $mail_body );
+		$message_body = $mail_body !== '' ? do_blocks( html_entity_decode( $mail_body ) ) : $default_body;
+		$message_body = Helper::add_template_tags( $plan_name, $message_body );
 
 		return '
 		<h2 class="email-title">' . esc_html__( 'Congratulations you are ', 'memberhub' ) . ' ' . esc_html( $plan_name ) . ' ' . esc_html__( 'Member', 'memberhub' ) . '</h2>

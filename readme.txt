@@ -3,7 +3,7 @@ Contributors: markutos987
 Donate link: https://wpbens.com/plugins/memberhub/
 Tags: woocommerce membership, membership plugin, subscription, restrict content, members only
 Tested up to: 7.0
-Stable tag: 1.0.19
+Stable tag: 1.0.20
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -100,15 +100,26 @@ If you like MemberHub, then consider checking out other WordPress plugins made b
 
 == Screenshots ==
 
-1. MemberHub Dashboard Overview – Active members, revenue, and subscription trends at a glance.
-2. Membership Plans Setup – Create subscription levels with pricing, billing interval, and membership type.
-3. Content Restriction – Restrict posts and pages to members only with a locked content preview.
-4. WooCommerce Integration – Members-only pricing, discounts, and free shipping on the cart page.
-5. Member Management – View and manage all active subscribers with plan, status, and quick actions.
-6. Course Management – Build courses with modules and lessons, controlled by membership level.
-7. Subscription Product – WooCommerce subscription product page with billing interval and subscribe button.
+1. screenshot-1
+2. screenshot-2
 
 == Changelog ==
+
+= 1.0.21 (June 22, 2026) =
+New: Add New Plan page fully redesigned — two-column card layout with Plan Details, Pricing, Access & Permissions, and Status cards
+New: Plan Categories admin page — create, edit, and delete plan categories stored as WP options
+New: Access Rules admin page — define reusable content access rules assignable to plans
+New: Plan fields — Plan Slug (auto-generated), Plan Badge, Plan Category, Plan Features (repeatable), Billing Type, Signup Fee, Free Trial, Access Level
+New: Access & Permissions — Content Restriction and WooCommerce Product Restriction as independent toggle panels
+Tweak: Rewrote wp-modules.php and woo-modules.php to match new card-based UI (removed legacy .single-block markup)
+Tweak: Removed Module Type selector — level_type auto-detected from active modules
+Tweak: Plan features saved as JSON, entity-decode fix for FILTER_SANITIZE_SPECIAL_CHARS
+Tweak: Admin CSS/JS now loads on Categories and Access Rules pages
+Fix: Categories and Access Rules pages broken due to wp_redirect() after HTML output
+Fix: Pro badge rendering full-width in toggle rows
+
+= 1.0.20 (June 22, 2026) =
+Tweak: User Dashboard UX
 
 = 1.0.19 (May 14, 2026)=
 Tweak: User Dashboard UX 

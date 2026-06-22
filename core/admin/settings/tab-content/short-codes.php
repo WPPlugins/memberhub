@@ -41,7 +41,7 @@ use Membership\Core\Models\Plans as PlansModel;
 
 		$args = array(
 			'label'         => esc_html__( 'Copy the Shortcode', 'memberhub' ),
-			'docs'          => esc_html__( 'Place the shortcode in any pages to show subscription form', 'memberhub' ),
+			'docs'          => esc_html__( 'Place the shortcode in any pages to show subscription form. Default showing all subscriptions.', 'memberhub' ),
 			'field_type'    => 'text',
 			'wrapper_class' => 'group-block',
 			'id'            => 'full_input',

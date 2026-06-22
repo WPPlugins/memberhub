@@ -64,7 +64,8 @@ class Send_Email extends Email {
 	public function get_template() {
 		if ( file_exists( \Memberhub::modules_dir() . 'members/views/emails/all-members.php' ) ) {
 			$member  = $this->data;
-			$message = wpautop( html_entity_decode( $this->message ) );
+			$message = html_entity_decode( $this->message );
+			$message = has_blocks( $message ) ? do_blocks( $message ) : wpautop( $message );
 			include \Memberhub::modules_dir() . 'members/views/emails/all-members.php';
 		}
 	}

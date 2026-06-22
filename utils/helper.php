@@ -48,6 +48,7 @@ class Helper {
 				'class'  => array(),
 				'href'   => array(),
 				'rel'    => array(),
+				'style'  => array(),
 				'title'  => array(),
 				'target' => array(),
 			),
@@ -56,6 +57,7 @@ class Helper {
 				'name'      => array(),
 				'class'     => array(),
 				'id'        => array(),
+				'style'     => array(),
 				'data-name' => array(),
 			),
 			'input'                         => array(
@@ -125,21 +127,27 @@ class Helper {
 			'em'                            => array(),
 			'h1'                            => array(
 				'class' => array(),
+				'style' => array(),
 			),
 			'h2'                            => array(
 				'class' => array(),
+				'style' => array(),
 			),
 			'h3'                            => array(
 				'class' => array(),
+				'style' => array(),
 			),
 			'h4'                            => array(
 				'class' => array(),
+				'style' => array(),
 			),
 			'h5'                            => array(
 				'class' => array(),
+				'style' => array(),
 			),
 			'h6'                            => array(
 				'class' => array(),
+				'style' => array(),
 			),
 			'i'                             => array(
 				'class' => array(),
@@ -159,6 +167,7 @@ class Helper {
 			),
 			'p'                             => array(
 				'class' => array(),
+				'style' => array(),
 			),
 			'q'                             => array(
 				'cite'  => array(),
@@ -322,6 +331,8 @@ class Helper {
 			'memberhub_page_um-modules',
 			'memberhub_page_um-plans',
 			'memberhub_page_um-members',
+			'memberhub_page_um-plan-categories',
+			'memberhub_page_um-access-rules',
 			'memberhub_page_um-license',
 			'woocommerce_page_wc-orders',
 			'memberhub_page_um-onboard',
@@ -344,20 +355,31 @@ class Helper {
 		$non_member_text = __( 'This content is for {package} members only.', 'memberhub' ) . '<a href="{package_url}">' . __( 'Join Now', 'memberhub' ) . '</a>';
 
 		$settings_key = array(
-			'non_member_text'        => $non_member_text,
-			'subscription_page'      => '',
-			'filter_queries'         => 'no',
-			'notification_type'      => 'all_members',
-			'alternative_content'    => '',
-			'non_member_offer'       => '',
-			'non_member_msg'         => '',
-			'redirect_content'       => '',
-			'new_member_subject'   => esc_html__( 'New Member', 'memberhub' ),
-			'new_member_title'     => esc_html__( 'New Member', 'memberhub' ),
-			'new_member_message'   => '',
-			'cancel_subject'       => esc_html__( 'Cancelled Membership', 'memberhub' ),
-			'cancel_title'         => esc_html__( 'Cancelled Membership', 'memberhub' ),
-			'cancel_message'       => '',
+			'non_member_text'          => $non_member_text,
+			'subscription_page'        => '',
+			'filter_queries'           => 'no',
+			'notification_type'        => 'all_members',
+			'alternative_content'      => '',
+			'non_member_offer'         => '',
+			'non_member_msg'           => '',
+			'redirect_content'         => '',
+			'new_member_subject'       => esc_html__( 'New Member', 'memberhub' ),
+			'new_member_title'         => esc_html__( 'New Member', 'memberhub' ),
+			'new_member_message'       => self::default_email_template( 'new_member' ),
+			'expiry_reminder_subject'  => esc_html__( 'Membership Expiry Reminder', 'memberhub' ),
+			'expiry_reminder_title'    => esc_html__( 'Membership Expiry Reminder', 'memberhub' ),
+			'expiry_reminder_message'  => self::default_email_template( 'expiry_reminder' ),
+			'cancel_subject'           => esc_html__( 'Cancelled Membership', 'memberhub' ),
+			'cancel_title'             => esc_html__( 'Cancelled Membership', 'memberhub' ),
+			'cancel_message'           => self::default_email_template( 'cancel_member' ),
+			'membership_page'          => '',
+			'after_login_redirect'     => '',
+			'cancellation_behavior'    => 'end_of_period',
+			'email_welcome'            => 'yes',
+			'email_expiry_reminder'    => 'yes',
+			'email_cancellation'       => 'yes',
+			'from_name'                => get_bloginfo( 'name' ),
+			'from_email'               => get_option( 'admin_email' ),
 		);
 
 		return $settings_key;
@@ -419,6 +441,22 @@ class Helper {
 		$modules = self::get_modules();
 
 		return ! empty( $modules[ $module_key ] ) && 'no' !== $modules[ $module_key ];
+	}
+
+	/**
+	 * Locate and load a plugin template, allowing theme overrides.
+	 * Theme can override by placing the file at {theme}/memberhub/{template_name}.
+	 */
+	public static function get_template( $template_name, $args = [] ) {
+		$theme_path  = get_stylesheet_directory() . '/memberhub/' . $template_name;
+		$plugin_path = \Memberhub::template_dir() . $template_name;
+		$path        = file_exists( $theme_path ) ? $theme_path : $plugin_path;
+		if ( ! empty( $args ) ) {
+			extract( $args ); // phpcs:ignore WordPress.PHP.DontExtract
+		}
+		if ( file_exists( $path ) ) {
+			include $path;
+		}
 	}
 
 	/**
@@ -503,6 +541,15 @@ class Helper {
 		return $ids;
 	}
 
+	public static function get_pages_for_select() {
+		$pages_arr = array();
+		$pages     = get_pages();
+		foreach ( $pages as $page ) {
+			$pages_arr[ $page->ID ] = $page->post_title;
+		}
+		return $pages_arr;
+	}
+
 	/**
 	 * check nonce
 	 */
@@ -563,6 +610,73 @@ class Helper {
 		$tags = array( '{plan_name}' );
 
 		return str_replace( $tags, $values, $content );
+	}
+
+	/**
+	 * Designed default block templates for email bodies.
+	 */
+	public static function default_email_template( $type ) {
+		// Uses only structural block attributes (no inline styles) so Gutenberg
+		// re-serializes identically and never triggers "invalid content" errors.
+		$btn = '<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->' .
+			'<div class="wp-block-buttons is-content-justification-center">';
+		$btn_end = '</div><!-- /wp:buttons -->';
+
+		$templates = array(
+			'new_member' =>
+				'<!-- wp:heading {"textAlign":"center","level":3} -->' .
+				'<h3 class="wp-block-heading has-text-align-center">Welcome to {plan_name}</h3>' .
+				'<!-- /wp:heading -->' .
+				'<!-- wp:paragraph {"align":"center"} -->' .
+				'<p class="has-text-align-center">Thank you for becoming a member. Your membership is active and your benefits are ready.</p>' .
+				'<!-- /wp:paragraph -->' .
+				$btn .
+				'<!-- wp:button -->' .
+				'<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">View membership</a></div>' .
+				'<!-- /wp:button -->' .
+				$btn_end,
+
+			'expiry_reminder' =>
+				'<!-- wp:heading {"textAlign":"center","level":3} -->' .
+				'<h3 class="wp-block-heading has-text-align-center">Your {plan_name} membership is expiring soon</h3>' .
+				'<!-- /wp:heading -->' .
+				'<!-- wp:paragraph {"align":"center"} -->' .
+				'<p class="has-text-align-center">Renew now to keep access to your membership benefits without interruption.</p>' .
+				'<!-- /wp:paragraph -->' .
+				$btn .
+				'<!-- wp:button -->' .
+				'<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">Renew membership</a></div>' .
+				'<!-- /wp:button -->' .
+				$btn_end,
+
+			'cancel_member' =>
+				'<!-- wp:heading {"textAlign":"center","level":3} -->' .
+				'<h3 class="wp-block-heading has-text-align-center">Your {plan_name} membership was cancelled</h3>' .
+				'<!-- /wp:heading -->' .
+				'<!-- wp:paragraph {"align":"center"} -->' .
+				'<p class="has-text-align-center">We are sorry to see you go. You can rejoin any time to restore your membership access.</p>' .
+				'<!-- /wp:paragraph -->' .
+				$btn .
+				'<!-- wp:button -->' .
+				'<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">Join again</a></div>' .
+				'<!-- /wp:button -->' .
+				$btn_end,
+
+			'all_members' =>
+				'<!-- wp:heading {"textAlign":"center","level":3} -->' .
+				'<h3 class="wp-block-heading has-text-align-center">Member update for {plan_name}</h3>' .
+				'<!-- /wp:heading -->' .
+				'<!-- wp:paragraph {"align":"center"} -->' .
+				'<p class="has-text-align-center">Here is an important update for your membership. Thank you for being part of our community.</p>' .
+				'<!-- /wp:paragraph -->' .
+				$btn .
+				'<!-- wp:button -->' .
+				'<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">Read more</a></div>' .
+				'<!-- /wp:button -->' .
+				$btn_end,
+		);
+
+		return isset( $templates[ $type ] ) ? $templates[ $type ] : '';
 	}
 
 	/**
@@ -648,5 +762,26 @@ class Helper {
 		$redirect = $redirect_content == '' ?  home_url() : get_permalink( $redirect_content );
 		wp_redirect($redirect );
 		exit;
+	}
+
+	/**
+	 * One-time migration: refresh stored email templates to current defaults.
+	 */
+	public static function migrate_email_templates() {
+		if ( get_option( 'mh_email_template_v7' ) ) {
+			return;
+		}
+
+		$saved = get_option( 'membership_settings', array() );
+		if ( ! is_array( $saved ) ) {
+			$saved = array();
+		}
+
+		$saved['new_member_message']      = self::default_email_template( 'new_member' );
+		$saved['expiry_reminder_message'] = self::default_email_template( 'expiry_reminder' );
+		$saved['cancel_message']          = self::default_email_template( 'cancel_member' );
+
+		update_option( 'membership_settings', $saved );
+		update_option( 'mh_email_template_v7', true );
 	}
 }

@@ -32,7 +32,6 @@
 	}
 	
 	$tabs['email'] = esc_html__( 'Email', 'memberhub' );
-	$tabs['short-codes'] = esc_html__( 'Shortcodes', 'memberhub' );
 
 	$tab_content = array_keys( $tabs );
 	?>

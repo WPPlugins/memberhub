@@ -17,9 +17,11 @@ class Plans {
 			'post_type'      => MH_MEMBER_PLAN,
 			'post_status'    => 'publish',
 			'posts_per_page' => $limit,
-			'post__in'       => $post_ids,
-
 		);
+
+		if ( ! empty( $post_ids ) ) {
+			$args['post__in'] = $post_ids;
+		}
 
 		if ( ! empty( $meta_data ) ) {
 			$args['meta_query'] = $meta_data;
@@ -125,6 +127,17 @@ class Plans {
 			'restriction_hide_price'              => '',
 			'restriction_hide_description'        => '',
 			'restriction_hide_short_description'  => '',
+			'plan_slug'                           => '',
+			'plan_badge'                          => '',
+			'plan_category'                       => '',
+			'plan_features'                       => '',
+			'billing_type'                        => 'recurring',
+			'signup_fee'                          => '',
+			'free_trial_length'                   => '0',
+			'free_trial_period'                   => 'days',
+			'access_level'                        => 'full',
+			'content_restriction'                 => '',
+			'woo_restriction'                     => '',
 		);
 
 		if ( ! empty( $id ) ) {
@@ -180,6 +193,25 @@ class Plans {
 			$rule_arr['restriction_hide_price']             = get_post_meta( $id, 'restriction_hide_price', true );
 			$rule_arr['restriction_hide_description']       = get_post_meta( $id, 'restriction_hide_description', true );
 			$rule_arr['restriction_hide_short_description'] = get_post_meta( $id, 'restriction_hide_short_description', true );
+			$rule_arr['plan_slug']                          = get_post_meta( $id, 'plan_slug', true );
+			$rule_arr['plan_badge']                         = get_post_meta( $id, 'plan_badge', true );
+			$rule_arr['plan_category']                      = get_post_meta( $id, 'plan_category', true );
+			$raw_features                                   = get_post_meta( $id, 'plan_features', true );
+			$rule_arr['plan_features']                      = ! empty( $raw_features ) ? wp_specialchars_decode( (string) $raw_features, ENT_QUOTES ) : '';
+			$rule_arr['signup_fee']                         = get_post_meta( $id, 'signup_fee', true );
+			$rule_arr['free_trial_length']                  = get_post_meta( $id, 'free_trial_length', true );
+			$saved_trial_period                             = get_post_meta( $id, 'free_trial_period', true );
+			$rule_arr['free_trial_period']                  = ! empty( $saved_trial_period ) ? $saved_trial_period : 'days';
+			$rule_arr['access_level']                       = get_post_meta( $id, 'access_level', true ) ?: 'full';
+			$rule_arr['content_restriction']                = get_post_meta( $id, 'content_restriction', true );
+			$rule_arr['woo_restriction']                    = get_post_meta( $id, 'woo_restriction', true );
+			$saved_billing_type                             = get_post_meta( $id, 'billing_type', true );
+			if ( empty( $saved_billing_type ) ) {
+				$recurring                  = get_post_meta( $id, 'recurring_subscription', true );
+				$rule_arr['billing_type']   = ( $recurring === 'yes' ) ? 'recurring' : 'one_time';
+			} else {
+				$rule_arr['billing_type']   = $saved_billing_type;
+			}
 		}
 
 		return $rule_arr;
