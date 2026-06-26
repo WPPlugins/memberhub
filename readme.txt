@@ -3,7 +3,7 @@ Contributors: markutos987
 Donate link: https://wpbens.com/plugins/memberhub/
 Tags: woocommerce membership, membership plugin, subscription, restrict content, members only
 Tested up to: 7.0
-Stable tag: 1.0.21
+Stable tag: 1.0.22
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -104,6 +104,9 @@ If you like MemberHub, then consider checking out other WordPress plugins made b
 2. screenshot-2
 
 == Changelog ==
+
+= 1.0.22 (June 26, 2026) =
+Improve: Member adding
 
 = 1.0.21 (June 26, 2026) =
 New: Add/Edit Member page fully redesigned — single card layout with profile header, horizontal tabs (Plan & Access, Account, Permissions, Activity, Notes), and two-column tab content

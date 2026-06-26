@@ -4,6 +4,7 @@ namespace Membership\Base;
 
 use Membership\Utils\Helper;
 use CreateMembers;
+use Memberhub;
 
 defined( 'ABSPATH' ) || exit;
 
