@@ -111,7 +111,7 @@ class Frontend {
 				array(
 					'post_type'      => MH_MEMBERSHIP_MEMBER,
 					'posts_per_page' => -1,
-					'meta_query'     => array(
+					'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 						array(
 							'key'     => 'member_user',
 							'value'   => $user_id,
@@ -147,7 +147,7 @@ class Frontend {
 		$plan_details = MemberModel::member_plan_details( $user_id );
 
 		if ( $is_mail_sent == '' && $plan_details !== '' ) {
-			echo MemberModel::new_member_mail_body( $plan_details['plan_id'], '' );
+			echo MemberModel::new_member_mail_body( $plan_details['plan_id'], '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			update_user_meta( $user_id, MH_NEW_MEM_MAIL_SENT, true );
 		}
 	}
@@ -219,7 +219,7 @@ class Frontend {
 		if ( is_page( $content_to_hide['hide_prod_ids'] ) ) {
 			extract( Helper::instance()->get_settings() );
 			$redirect = $redirect_content == '' ? home_url() : get_permalink( $redirect_content );
-			wp_redirect( $redirect );
+			wp_safe_redirect( $redirect );
 			exit;
 		}
 	}
@@ -302,7 +302,7 @@ class Frontend {
 			if ( empty( $price_to_hide['hide_prod_ids'] ) ||
 			in_array( $product_id, $price_to_hide['hide_prod_ids'], true ) == false ) {
 				$msg = '<div class="non_member_msg">' . $non_member_msg . '</div>';
-				echo Helper::kses( $msg );
+				echo Helper::kses( $msg ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			}
 		}
 	}
@@ -529,7 +529,7 @@ class Frontend {
 		}
 
 		$redirect_url = ! empty( $plan_restrictions['redirect_url'] ) ? $plan_restrictions['redirect_url'] : wc_get_page_permalink( 'shop' );
-		wp_redirect( $redirect_url );
+		wp_safe_redirect( $redirect_url );
 		exit;
 	}
 
@@ -577,7 +577,7 @@ class Frontend {
 
 		$redirect_url = esc_url( $plan_restrictions['redirect_url'] );
 		$button_label = ! empty( $plan_restrictions['redirect_button_text'] ) ? $plan_restrictions['redirect_button_text'] : __( 'View Product', 'memberhub' );
-		echo '<a href="' . $redirect_url . '" class="button alt wp-element-button">' . esc_html( $button_label ) . '</a>';
+		echo '<a href="' . $redirect_url . '" class="button alt wp-element-button">' . esc_html( $button_label ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 
 	/**
@@ -998,7 +998,7 @@ class Frontend {
 			'post_status'    => 'publish',
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
-			'tax_query'      => array(
+			'tax_query'      => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 				array(
 					'taxonomy' => 'product_cat',
 					'field'    => 'term_id',
@@ -1060,7 +1060,7 @@ class Frontend {
 			'post_type'      => 'product',
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
-			'meta_query'     => array(
+			'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 				array(
 					'key'     => '_memberhub_plans',
 					'compare' => 'EXISTS',
@@ -1111,7 +1111,7 @@ class Frontend {
 		if ( is_array( $cat_plans ) && ! empty( $cat_plans ) ) {
 			$cat_plans = array_map( 'intval', $cat_plans );
 			if ( ! in_array( $user_plan_id, $cat_plans, true ) ) {
-				wp_redirect( wc_get_page_permalink( 'shop' ) );
+				wp_safe_redirect( wc_get_page_permalink( 'shop' ) );
 				exit;
 			}
 		}
@@ -1119,7 +1119,7 @@ class Frontend {
 		// Check plan-level restriction_categories (set via "Select Categories" on the plan).
 		$plan_restrictions = $this->get_plan_level_restrictions();
 		if ( ! empty( $plan_restrictions['categories'] ) && in_array( $term->term_id, $plan_restrictions['categories'], true ) ) {
-			wp_redirect( wc_get_page_permalink( 'shop' ) );
+			wp_safe_redirect( wc_get_page_permalink( 'shop' ) );
 			exit;
 		}
 	}

@@ -1,5 +1,6 @@
 <?php
 	defined( 'ABSPATH' ) || die();
+	// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 ?>
 <header class="menu">
 	<a href="<?php echo esc_url( 'https://wpbens.com/plugin/memberhub' ); ?>" target="_blank">
@@ -61,7 +62,7 @@
 		?>
 	<div class="navigation">
 		<?php
-			$current_page = ! empty( $_GET['page'] ) ?  sanitize_text_field( $_GET['page'] ) : '';
+			$current_page = ! empty( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		foreach ( $menus as $key => $value ) {
 			$related = $value['related'] ?? array();
 			$active  = ( ! empty( $value['slug'] ) && ( $value['slug'] == $current_page || in_array( $current_page, $related, true ) ) ) ? 'active' : '';

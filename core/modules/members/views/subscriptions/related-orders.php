@@ -2,6 +2,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 $user_id = get_current_user_id();
 if ( empty( $user_id ) ) {
 	return;

@@ -31,7 +31,7 @@ class Actions {
 	 * Save settings
 	 */
 	public function save_membership_settings() {
-		Helper::instance()->verify_nonce( 'ult_mem_nonce', sanitize_key( $_POST['ult_mem_nonce'] ) );
+		Helper::instance()->verify_nonce( 'ult_mem_nonce', isset( $_POST['ult_mem_nonce'] ) ? sanitize_key( wp_unslash( $_POST['ult_mem_nonce'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotValidated
 		$post_data = filter_input_array( INPUT_POST, FILTER_SANITIZE_SPECIAL_CHARS );
 		$params    = ! empty( $post_data['params'] ) ? $post_data['params'] : array();
 		$message = '';
@@ -40,8 +40,8 @@ class Actions {
 		}
 
 		if ( ! empty( $params['membership_settings'] ) && $params['membership_settings'] == 'membership_settings' ) {
-			if ( isset( $_POST['params']['alternative_content'] ) ) {
-				$params['alternative_content'] = wp_kses_post( wp_unslash( $_POST['params']['alternative_content'] ) );
+			if ( isset( $_POST['params']['alternative_content'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+				$params['alternative_content'] = wp_kses_post( wp_unslash( $_POST['params']['alternative_content'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 			}
 			$settings_key = Helper::get_settings_key();
 			foreach ( $settings_key as $key => $value ) {
@@ -58,9 +58,12 @@ class Actions {
 			$message = esc_html__( 'Membership Plan Added Successfully', 'memberhub' );
 		} elseif ( ! empty( $params['membership_members'] ) && $params['membership_members'] == 'membership_members' ) {
 			if ( ! empty( $params['member_user'] ) ) {
-				$this->save_member( $params );
+				$is_edit = ! empty( $params['ID'] );
+				$this->save_member( $params, ! $is_edit );
 				$this->send_email_all_members( $params );
-				$message = esc_html__( 'Member Added Successfully', 'memberhub' );
+				$message = $is_edit
+					? esc_html__( 'Member Updated Successfully', 'memberhub' )
+					: esc_html__( 'Member Added Successfully', 'memberhub' );
 			} else {
 				$message = esc_html__( 'User Missing', 'memberhub' );
 			}
@@ -149,11 +152,12 @@ class Actions {
 			if ( $post_type == MH_MEMBER_PLAN && ( !empty( $params['subscription_price'] )
 			 && $params['subscription_price'] !== '' ) ) {
 				Plans::set_package_price( $id, $params['subscription_price'] );
-			} elseif ( $post_type == MH_MEMBERSHIP_MEMBER ) {
-				MemberModel::membership_end_date( $id, $params['member_plan_id'] );
 			}
 			foreach ( $params as $key => $value ) {
 				update_post_meta( $id, $key, $value );
+			}
+			if ( $post_type == MH_MEMBERSHIP_MEMBER ) {
+				MemberModel::membership_end_date( $id, $params['member_plan_id'] );
 			}
 		}
 
@@ -164,7 +168,7 @@ class Actions {
 	 * Resend email
 	 */
 	public function resend_email() {
-		Helper::instance()->verify_nonce( 'ult_mem_nonce', sanitize_key( $_POST['ult_mem_nonce'] ) );
+		Helper::instance()->verify_nonce( 'ult_mem_nonce', isset( $_POST['ult_mem_nonce'] ) ? sanitize_key( wp_unslash( $_POST['ult_mem_nonce'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotValidated
 		$post_data     = filter_input_array( INPUT_POST, FILTER_SANITIZE_SPECIAL_CHARS );
 		$re_send_email = ! empty( $post_data['re_send_email'] ) ? $post_data['re_send_email'] : 're_send_email';
 		$user_id       = ! empty( $post_data['user_id'] ) ? $post_data['user_id'] : '';

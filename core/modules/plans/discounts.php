@@ -4,6 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 use Membership\Utils\Helper;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 $args = array(
 	'label'   => esc_html__( 'Enable Discount On Product/Category', 'memberhub' ),
 	'id'      => 'product_discount',

@@ -136,7 +136,7 @@ class Reports {
 	}
 
 	public static function course_summary() {
-		$course_post_types = apply_filters(
+		$course_post_types = apply_filters( // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 			'memberhub/reports/course_post_types',
 			array( 'memberhub_course', 'course', 'courses', 'lp_course', 'tutor_course', 'sfwd-courses' )
 		);
@@ -276,12 +276,12 @@ class Reports {
 		} elseif ( $period == 'month' ) {
 			$args['date_query'] = array(
 				array(
-					'month' => date( 'm' ),
+					'month' => gmdate( 'm' ),
 				),
 			);
 		} elseif ( $period == 'year' ) {
 			$args['date_query'] = array(
-				array( 'year' => date( 'Y' ) ),
+				array( 'year' => gmdate( 'Y' ) ),
 			);
 		}
 
@@ -308,7 +308,7 @@ class Reports {
 		// Determine date filter
 		$date = '';
 		if ( $period !== '' ) {
-			$date = $period === 'today' ? date( 'Y-m-d 00:00:00' ) : date( 'Y-m-d H:i:s', strtotime( '-' . $period ) );
+			$date = $period === 'today' ? gmdate( 'Y-m-d 00:00:00' ) : gmdate( 'Y-m-d H:i:s', strtotime( '-' . $period ) );
 		}
 
 		// Prepare status placeholders
@@ -327,7 +327,7 @@ class Reports {
 			$orders_sql .= $wpdb->prepare( " AND date_created_gmt >= %s", $date );
 		}
 
-		$orders = $wpdb->get_row( $wpdb->prepare( $orders_sql, $user_id ), ARRAY_A );
+		$orders = $wpdb->get_row( $wpdb->prepare( $orders_sql, $user_id ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		// Query refunds
 		$refund_sql = "SELECT 
@@ -344,7 +344,7 @@ class Reports {
 			$refund_sql .= $wpdb->prepare( " AND o.date_created_gmt >= %s", $date );
 		}
 
-		$refund = $wpdb->get_row( $wpdb->prepare( $refund_sql, $user_id ), ARRAY_A );
+		$refund = $wpdb->get_row( $wpdb->prepare( $refund_sql, $user_id ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		// Return results safely
 		return array(
@@ -399,14 +399,14 @@ class Reports {
 		$date = '';
 		if ( $period !== '' ) {
 			$date = $period === 'today'
-				? date( 'Y-m-d 00:00:00' )
-				: date( 'Y-m-d H:i:s', strtotime( '-' . $period ) );
+				? gmdate( 'Y-m-d 00:00:00' )
+				: gmdate( 'Y-m-d H:i:s', strtotime( '-' . $period ) );
 		}
 
 		$date_clause        = $date ? $wpdb->prepare( " AND o.date_created_gmt >= %s", $date ) : '';
 		$date_clause_simple = $date ? $wpdb->prepare( " AND date_created_gmt >= %s", $date ) : '';
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 		$orders_sql = $wpdb->prepare(
 			"SELECT SUM(total_amount) AS revenue, COUNT(total_amount) AS orders_count
 			 FROM {$wpdb->prefix}wc_orders
@@ -424,10 +424,9 @@ class Reports {
 			   AND o.customer_id IN ($id_placeholders)" . $date_clause,
 			$user_ids
 		);
+		$orders = $wpdb->get_row( $orders_sql, ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$refund = $wpdb->get_row( $refund_sql, ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		// phpcs:enable
-
-		$orders = $wpdb->get_row( $orders_sql, ARRAY_A );
-		$refund = $wpdb->get_row( $refund_sql, ARRAY_A );
 
 		return array(
 			'total_refund'  => ! empty( $refund['total_refund'] )   ? abs( $refund['total_refund'] )   : 0,
@@ -471,7 +470,7 @@ class Reports {
 
 		$id_placeholders = implode( ',', array_fill( 0, count( $user_ids ), '%d' ) );
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 		$orders = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT MONTHNAME(date_created_gmt) AS month, SUM(total_amount) AS revenue

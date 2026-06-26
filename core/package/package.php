@@ -42,7 +42,7 @@ class Package {
                 }
             } else if( wp_doing_ajax() ) { // has post set (useful when adding using ajax)
                 $product_post = get_post( $product_id );
-                if ($product_post->post_type == MH_MEMBER_PLAN ) return MH_MEMBER_PLAN;
+                if ( is_object( $product_post ) && ! is_wp_error( $product_post ) && $product_post->post_type == MH_MEMBER_PLAN ) return MH_MEMBER_PLAN;
             } else { 
                 $product = get_post( $product_id );
                 if ( is_object($product) && !is_wp_error($product) ) { // post not set but it's a MH_MEMBER_PLAN
@@ -75,7 +75,7 @@ class Package {
 			return $cart_item_data;
 		}
  
-        if ( isset( $_POST ) && !empty( $product_id ) ) {
+        if ( isset( $_POST ) && !empty( $product_id ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
             $post_data  = filter_input_array( INPUT_POST, FILTER_SANITIZE_SPECIAL_CHARS );
             $cart_item_data['_package_id']       = $post_data['package_id'];
             $cart_item_data['package_price']     = $post_data['package_price'];

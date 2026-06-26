@@ -3,7 +3,7 @@
  * Plugin Name:       MemberHub
  * Plugin URI:        https://wpbens.com/plugin/memberhub
  * Description:       Restrict content, manage member subscriptions, Offer discount to Capture and keep users engaged with your business.
- * Version:           1.0.20
+ * Version:           1.0.21
  * Requires PHP:      7.4
  * Author:            Wpbens
  * Author URI:        https://wpbens.com/
@@ -64,7 +64,6 @@ final class Memberhub {
 	 */
 	private function __construct() {
 		// Load modules
-		add_action( 'init', array( $this, 'load_text_domain' ) );
 		add_action( 'plugins_loaded', array( $this, 'initialize_modules' ), 999 );
 		$this->define_constants();
 	}
@@ -91,7 +90,7 @@ final class Memberhub {
 	 * @since 1.1.0
 	 */
 	public function initialize_modules() {
-		do_action( 'memberhub/before_load' );
+		do_action( 'memberhub/before_load' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 		require_once plugin_dir_path( __FILE__ ) . 'autoloader.php';
 		require_once plugin_dir_path( __FILE__ ) . 'wrapper.php';
 
@@ -99,7 +98,7 @@ final class Memberhub {
 		$this->required_plugin();
 		// Load Plugin modules and classes
 		\Membership\Wrapper::instance()->init();
-		do_action( 'memberhub/after_load' );
+		do_action( 'memberhub/after_load' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 	}
 
 	/**
@@ -120,14 +119,6 @@ final class Memberhub {
 
 	public function plugin_notice() {
 		return esc_html__( 'Active required Plugin', 'memberhub' );
-	}
-
-	/**
-	 * Load Localization Files
-	 *
-	 */
-	public function load_text_domain() {
-		load_plugin_textdomain( 'memberhub', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/' );
 	}
 
 	/**

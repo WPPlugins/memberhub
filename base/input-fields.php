@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Membership\Utils\Helper;
 
 if ( ! function_exists( 'mh_pro_tag_markup' ) ) {
-	function mh_pro_tag_markup( $disable, $class = '' ) {
+	function mh_pro_tag_markup( $disable, $class = '' ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound
 		$pro_only = ! empty( $disable ) ? 'pro-fr' : '';
 		$pro      = '';
 		if ( $pro_only !== '' ) {
@@ -18,7 +18,7 @@ if ( ! function_exists( 'mh_pro_tag_markup' ) ) {
 	}
 }
 if ( ! function_exists( 'mh_pro_link_markup' ) ) {
-	function mh_pro_link_markup( $disable, $class = '' ) {
+	function mh_pro_link_markup( $disable, $class = '' ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound
 		$pro_link_start = '';
 		$pro_link_end   = '';
 		if ( ! empty( $disable ) ) {
@@ -67,7 +67,7 @@ if ( ! function_exists( 'membership_checkbox_field' ) ) {
 			</div>
 		';
 
-		echo Helper::kses( $html );
+		echo Helper::kses( $html ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 }
 
@@ -117,7 +117,7 @@ if ( ! function_exists( 'membership_text_area' ) ) {
 			</div>
 		';
 
-		echo Helper::kses( $html );
+		echo Helper::kses( $html ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 }
 
@@ -134,7 +134,7 @@ if ( ! function_exists( 'membership_desc_block' ) ) {
 			</div>
 		';
 
-		echo Helper::kses( $html );
+		echo Helper::kses( $html ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 }
 
@@ -219,7 +219,7 @@ if ( ! function_exists( 'membership_select_field' ) ) {
 			</div>
 		';
 
-		echo Helper::kses( $html );
+		echo Helper::kses( $html ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 }
 
@@ -244,7 +244,7 @@ if ( ! function_exists( 'membership_anchor_field' ) ) {
 			</div>
 		';
 
-		echo Helper::kses( $html );
+		echo Helper::kses( $html ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 }
 
@@ -274,7 +274,7 @@ if ( ! function_exists( 'membership_btn_field' ) ) {
 			</div>
 		';
 
-		echo Helper::kses( $html );
+		echo Helper::kses( $html ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 }
 
@@ -326,7 +326,7 @@ if ( ! function_exists( 'membership_number_input_field' ) ) {
 		</div>
 		';
 
-		echo Helper::kses( $html );
+		echo Helper::kses( $html ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 }
 
@@ -400,12 +400,12 @@ if ( ! function_exists( 'membership_select_field' ) ) {
 			</div>
 		';
 
-		echo Helper::kses( $html );
+		echo Helper::kses( $html ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 }
 
 if ( ! function_exists( 'mh_doc_html' ) ) {
-	function mh_doc_html( $text ) {
+	function mh_doc_html( $text ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound
 		$html = '
 			<div class="docs">
 				' . $text . '

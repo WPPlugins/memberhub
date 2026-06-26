@@ -4,19 +4,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$action  = isset( $_GET['action'] ) ? sanitize_text_field( $_GET['action'] ) : '';
-$cat_id  = isset( $_GET['cat_id'] ) ? sanitize_text_field( $_GET['cat_id'] ) : '';
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+$action  = isset( $_GET['action'] ) ? sanitize_text_field( wp_unslash( $_GET['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$cat_id  = isset( $_GET['cat_id'] ) ? sanitize_text_field( wp_unslash( $_GET['cat_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $notice  = '';
 $notice_type = 'success';
 
 // Handle save
 if ( isset( $_POST['mh_save_category'] ) && check_admin_referer( 'mh_category_action' ) ) {
 	$categories = get_option( 'mh_plan_categories', array() );
-	$name       = sanitize_text_field( $_POST['cat_name'] ?? '' );
-	$raw_slug   = sanitize_text_field( $_POST['cat_slug'] ?? '' );
+	$name       = sanitize_text_field( wp_unslash( $_POST['cat_name'] ?? '' ) );
+	$raw_slug   = sanitize_text_field( wp_unslash( $_POST['cat_slug'] ?? '' ) );
 	$slug       = ! empty( $raw_slug ) ? sanitize_title( $raw_slug ) : sanitize_title( $name );
-	$desc       = sanitize_textarea_field( $_POST['cat_desc'] ?? '' );
-	$edit_id    = sanitize_text_field( $_POST['edit_id'] ?? '' );
+	$desc       = sanitize_textarea_field( wp_unslash( $_POST['cat_desc'] ?? '' ) );
+	$edit_id    = sanitize_text_field( wp_unslash( $_POST['edit_id'] ?? '' ) );
 
 	if ( ! empty( $name ) ) {
 		if ( $edit_id !== '' ) {

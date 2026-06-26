@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Membership\Core\Models\Plans as PlansModel;
 use Membership\Utils\Helper;
 
-$all_members_message = Helper::default_email_template( 'all_members' );
+$all_members_message = Helper::default_email_template( 'all_members' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 ?>
 
 <div class="mh-email-settings">
@@ -128,7 +128,7 @@ $all_members_message = Helper::default_email_template( 'all_members' );
 				<div class="mh-bulk-meta-field">
 					<label class="form-label" for="message_plan"><?php esc_html_e( 'Select Plan', 'memberhub' ); ?></label>
 					<select name="message_plan[]" id="message_plan" multiple>
-						<?php foreach ( PlansModel::get_all_plans( -1, false, true ) as $id => $name ) : ?>
+						<?php foreach ( PlansModel::get_all_plans( -1, false, true ) as $id => $name ) : // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound ?>
 							<option value="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $name ); ?></option>
 						<?php endforeach; ?>
 					</select>

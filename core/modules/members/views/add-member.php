@@ -5,143 +5,500 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use Membership\Core\Models\Plans as PlansModel;
 use Membership\Core\Models\Members as MembersModel;
-use Membership\Utils\Helper;
 
-if ( file_exists( Memberhub::base_dir() . 'input-fields.php' ) ) {
-	include_once Memberhub::base_dir() . 'input-fields.php';
-}
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 
-$id      = ( isset( $_GET['id'] ) ) ? intval( $_GET['id'] ) : '';
+$id      = isset( $_GET['id'] ) ? absint( wp_unslash( $_GET['id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $members = MembersModel::get_single_data( $id );
-
 extract( $members );
 
+$is_edit    = ! empty( $id );
+$page_title = $is_edit ? esc_html__( 'Edit Member', 'memberhub' ) : esc_html__( 'Add New Member', 'memberhub' );
+$page_desc  = $is_edit
+	? esc_html__( "Update this member's subscription and access.", 'memberhub' )
+	: esc_html__( 'Manually assign a subscription to a WordPress user.', 'memberhub' );
+
+// Avatar initials
+$initials = '';
+if ( ! empty( $user_name ) ) {
+	$parts    = explode( ' ', trim( $user_name ) );
+	$initials = strtoupper( substr( $parts[0], 0, 1 ) );
+	if ( count( $parts ) > 1 ) {
+		$initials .= strtoupper( substr( end( $parts ), 0, 1 ) );
+	}
+}
+
+// Plan data
+$plan_name_label   = '';
+$plan_billing_type = 'one_time';
+$plan_id_single    = is_array( $member_plan_id ) ? ( ! empty( $member_plan_id[0] ) ? $member_plan_id[0] : '' ) : $member_plan_id;
+if ( ! empty( $plan_id_single ) ) {
+	$plan_data         = PlansModel::get_plan( $plan_id_single );
+	$plan_name_label   = ! empty( $plan_data['plan_name'] ) ? $plan_data['plan_name'] : '';
+	$plan_billing_type = ! empty( $plan_data['billing_type'] ) ? $plan_data['billing_type'] : 'one_time';
+}
+
+$member_since    = ! empty( $start_date )  ? gmdate( 'M j, Y', strtotime( $start_date ) )  : '—';
+$expire_date_fmt = ! empty( $expire_date ) ? gmdate( 'M j, Y', strtotime( $expire_date ) ) : '—';
+$status_active   = ( $status === 'yes' || $status === 'active' );
+$status_label    = $status_active ? esc_html__( 'Active', 'memberhub' ) : esc_html__( 'Inactive', 'memberhub' );
+
+$last_login_ts = 0;
+if ( ! empty( $member_user ) ) {
+	$sessions = get_user_meta( $member_user, 'session_tokens', true );
+	if ( is_array( $sessions ) ) {
+		foreach ( $sessions as $s ) {
+			if ( ! empty( $s['login'] ) && $s['login'] > $last_login_ts ) {
+				$last_login_ts = $s['login'];
+			}
+		}
+	}
+}
+$last_login_fmt = $last_login_ts ? gmdate( 'M j, Y', $last_login_ts ) : '—';
+
+$back_url  = esc_url( admin_url( 'admin.php?page=um-members' ) );
+$all_plans = PlansModel::get_all_plans( -1, false, true );
 ?>
 
-<div class="form-section">
-	<div class="mt-2 mb-2 center-align content-header">
-		<?php
-			$title = $id == '' ? esc_html__( 'Add New Member', 'memberhub' ) :
-			get_avatar( $member_user, 96 ) . '<div class="ml-1">' . esc_html__( 'Edit', 'memberhub' ) . ' ' . $user_name . '</div>';
-		?>
-		<div class="circle center-align title mr-1"><?php echo Helper::kses( $title ); ?></div>
-		<a href="<?php echo esc_url( admin_url() . 'admin.php?page=um-members' ); ?>" target="_self">
-			<button class="button button-primary add-new-plan"><?php esc_html_e( 'View Members', 'memberhub' ); ?></button>
-		</a>
+<div class="mh-plan-page mh-member-page">
+
+	<!-- Page Header -->
+	<div class="mh-page-header">
+		<div class="mh-page-header__info">
+			<h1 class="mh-page-title"><?php echo esc_html( $page_title ); ?></h1>
+			<p class="mh-page-desc"><?php echo esc_html( $page_desc ); ?></p>
+		</div>
+		<div class="mh-page-actions">
+			<a href="<?php echo $back_url; ?>" class="button mh-back-btn">
+				<span class="mh-back-arrow">&#8592;</span>
+				<?php esc_html_e( 'Back to Members', 'memberhub' ); ?>
+			</a>
+		</div>
 	</div>
+
 	<form id="membership-settings" class="add-member">
-		<?php
+		<input type="hidden" name="ID" value="<?php echo esc_attr( $ID ); ?>">
+		<input type="hidden" name="membership_members" value="membership_members">
+		<?php if ( $is_edit ) : ?>
+		<input type="hidden" name="member_user" value="<?php echo esc_attr( $member_user ); ?>">
+		<?php endif; ?>
 
-			$args = array(
-				'label'   => esc_html__( 'Enable Member', 'memberhub' ),
-				'id'      => 'status',
-				'checked' => $status,
-			);
+		<?php if ( $is_edit ) : ?>
 
-			membership_checkbox_field( $args );
+		<!-- Member card: profile + tabs + content in one container -->
+		<div class="mh-member-card">
 
-			$args = array(
-				'label'      => '',
-				'field_type' => 'hidden',
-				'id'         => 'ID',
-				'value'      => $ID,
-			);
-			membership_number_input_field( $args );
+			<!-- Profile section -->
+			<div class="mh-member-profile">
+				<div class="mh-member-avatar"><?php echo esc_html( $initials ?: '?' ); ?></div>
+				<div class="mh-member-info">
+					<h2 class="mh-member-name"><?php echo esc_html( $user_name ?: '—' ); ?></h2>
+					<p class="mh-member-email"><?php echo esc_html( $user_email ?: '—' ); ?></p>
+					<p class="mh-member-meta">
+						<?php esc_html_e( 'User ID:', 'memberhub' ); ?> <strong><?php echo esc_html( $member_user ); ?></strong>
+						&nbsp;&nbsp;|&nbsp;&nbsp;
+						<?php esc_html_e( 'Member since:', 'memberhub' ); ?> <?php echo esc_html( $member_since ); ?>
+					</p>
+				</div>
+				<div class="mh-member-status-block">
+					<span class="mh-member-badge mh-member-badge--<?php echo $status_active ? 'active' : 'inactive'; ?>">
+						<span class="mh-status-dot-sm"></span>
+						<?php echo $status_active ? esc_html__( 'Active Member', 'memberhub' ) : esc_html__( 'Inactive Member', 'memberhub' ); ?>
+					</span>
+					<p class="mh-member-meta-right">
+						<span><?php esc_html_e( 'Last login:', 'memberhub' ); ?></span>
+						<strong><?php echo esc_html( $last_login_fmt ); ?></strong>
+					</p>
+					<p class="mh-member-meta-right">
+						<span><?php esc_html_e( 'Status:', 'memberhub' ); ?></span>
+						<strong class="<?php echo $status_active ? 'mh-text-active' : 'mh-text-inactive'; ?>">
+							<?php echo esc_html( $status_label ); ?>
+						</strong>
+					</p>
+				</div>
+			</div>
 
-			$args = array(
-				'label'      => '',
-				'field_type' => 'hidden',
-				'id'         => 'membership_members',
-				'value'      => 'membership_members',
-			);
-			membership_number_input_field( $args );
+			<!-- Tab navigation -->
+			<div class="mh-tabs-nav-wrap">
+				<ul class="mh-tabs-nav">
+					<li class="mh-tab-item mh-tab-item--active" data-tab="plan-access"><?php esc_html_e( 'Plan & Access', 'memberhub' ); ?></li>
+					<li class="mh-tab-item" data-tab="account"><?php esc_html_e( 'Account', 'memberhub' ); ?></li>
+					<li class="mh-tab-item" data-tab="permissions"><?php esc_html_e( 'Permissions', 'memberhub' ); ?></li>
+					<li class="mh-tab-item" data-tab="activity"><?php esc_html_e( 'Activity', 'memberhub' ); ?></li>
+					<li class="mh-tab-item" data-tab="notes"><?php esc_html_e( 'Notes', 'memberhub' ); ?></li>
+				</ul>
+			</div>
 
-			$docs = '';
-			if ( empty( MembersModel::user_list() ) ) {
-				$docs = esc_html( 'If user not exist, please create ' ) . ' ' .
-				'<a href="' . esc_url( admin_url() . '/user-new.php' ) . '" target="_self">' . esc_html__( 'New User', 'memberhub' ) . '</a>';
-			} else {
-				$docs = esc_html( 'Select User to assign a Subscription' );
-			}
+			<!-- Tab panels -->
+			<div class="mh-tabs-content">
 
-			$args = array(
-				'label'           => esc_html__( 'Select User', 'memberhub' ),
-				'id'              => 'member_user',
-				'docs'            => $docs,
-				'condition_class' => '',
-				'select_type'     => 'single',
-				'type'            => 'random',
-				'selected'        => $member_user,
-				'options'         => MembersModel::user_list(),
-			);
-			membership_select_field( $args );
+				<!-- TAB: Plan & Access -->
+				<div class="mh-tab-panel mh-tab-panel--active" id="mh-tab-plan-access">
+					<div class="mh-member-tab-grid">
 
-			$args = array(
-				'label'           => esc_html__( 'Select Subscription', 'memberhub' ),
-				'id'              => 'member_plan_id',
-				'docs'            => PlansModel::is_plan_exist(),
-				'condition_class' => '',
-				'select_type'     => 'multiple',
-				'type'            => 'random',
-				'selected'        => $member_plan_id,
-				'options'         => PlansModel::get_all_plans( -1, false, true ),
-			);
+						<div class="mh-member-tab-main">
+							<h3 class="mh-tab-section-title"><?php esc_html_e( 'Plan & Access', 'memberhub' ); ?></h3>
 
-			membership_select_field( $args );
+							<div class="mh-field-group">
+								<label class="mh-label" for="member_plan_id"><?php esc_html_e( 'Select Plan', 'memberhub' ); ?></label>
+								<select id="member_plan_id" name="member_plan_id" class="mh-select">
+									<option value=""><?php esc_html_e( '— Select a plan —', 'memberhub' ); ?></option>
+									<?php foreach ( $all_plans as $pid => $pname ) : ?>
+									<option value="<?php echo esc_attr( $pid ); ?>" <?php selected( $plan_id_single, $pid ); ?>>
+										<?php echo esc_html( $pname ); ?>
+									</option>
+									<?php endforeach; ?>
+								</select>
+								<span class="mh-field-hint"><?php esc_html_e( 'Choose the plan this member should have access to.', 'memberhub' ); ?></span>
+							</div>
 
-			$args = array(
-				'label'       => esc_html__( 'Member Note', 'memberhub' ),
-				'placeholder' => esc_html__( 'Enter Member Note', 'memberhub' ),
-				'docs'        => esc_html__( 'Member Notes are Private and only Visible to other Users with Membership Management Capabilities', 'memberhub' ),
-				'id'          => 'notes',
-				'value'       => $notes,
-				'cols'        => 29,
-			);
-			membership_text_area( $args );
+							<div class="mh-field-group">
+								<label class="mh-label" for="expire_date"><?php esc_html_e( 'Expiry Date', 'memberhub' ); ?></label>
+								<div class="mh-input-icon-wrap">
+									<span class="mh-input-icon dashicons dashicons-calendar-alt"></span>
+									<input type="text" id="expire_date" name="expire_date"
+										class="mh-input mh-input--has-icon mh-flatpickr-date"
+										value="<?php echo esc_attr( $expire_date ); ?>"
+										placeholder="<?php esc_attr_e( 'MM/DD/YYYY', 'memberhub' ); ?>">
+								</div>
+								<span class="mh-field-hint"><?php esc_html_e( "Set when this member's access expires.", 'memberhub' ); ?></span>
+							</div>
 
-			$args = array(
-				'label'              => esc_html__( 'Expire Date', 'memberhub' ),
-				'placeholder'        => esc_html__( 'Enter Expire Date', 'memberhub' ),
-				'docs'               => esc_html__( 'Subscription Default End date will be replaced with this Expire Date. Reset Expire Date to Set Default Subscription End Date.', 'memberhub' ),
-				'docs1'              => esc_html__( 'NOTE: Expire Date will not work if Recurring subscription applied at the Subscription Level.', 'memberhub' ),
-				'id'                 => 'expire_date',
-				'extra_label_class1' => 'reset_expire',
-				'extra_label_text1'  => esc_html__( 'Reset', 'memberhub' ),
-				'value'              => $expire_date,
-			);
-			membership_number_input_field( $args );
-			print_r($id,true);
-			if ( $id !== '' ) {
-			?>
-				<h2 class="mt-2 mb-1"><?php esc_html_e( 'Other Information', 'memberhub' ); ?></h2>
-			<?php
-				$um_subscriptions = get_user_meta( $member_user, 'um_subscription', true );
-				if ( ! empty( $um_subscriptions ) ) {
-					echo '<div class="center-align mb-2">' .
-						esc_html__( 'Next Payment Date', 'memberhub' ) . ':' .
-						date( 'd-m-Y', strtotime( $um_subscriptions['next_payment_date'] ) ) .
-					'</div>';
-				}
-				$args = array(
-					'label'   => esc_html__( 'Order Details', 'memberhub' ),
-					'txt'     => esc_html__( 'View Order Details', 'memberhub' ),
-					'class'   => 'action-link',
-					'id'      => 'member-orders',
-					'url'     => esc_url( admin_url() . 'admin.php?page=wc-orders&s=' . $user_email ),
-					'disable' => '',
-				);
-				membership_anchor_field( $args );
-				$args = array(
-					'label'   => esc_html__( 'Subscription Details', 'memberhub' ),
-					'txt'     => esc_html__( 'View Subscription Details', 'memberhub' ),
-					'class'   => 'action-link',
-					'id'      => 'member-orders',
-					'url'     => esc_url( admin_url() . 'admin.php?page=um-plans&plan=update_plan&plan_id=' . $member_plan_id ),
-					'disable' => '',
-				);
-				membership_anchor_field( $args );
-			}
-			?>
-		<button type="submit" class="button button-primary admin-button mt-3"><?php esc_html_e( 'Save Changes', 'memberhub' ); ?></button>
+							<div class="mh-field-group">
+								<label class="mh-label"><?php esc_html_e( 'Quick Actions', 'memberhub' ); ?></label>
+								<p class="mh-field-hint" style="margin-top:-4px"><?php esc_html_e( 'Perform common actions for this member\'s plan.', 'memberhub' ); ?></p>
+								<div class="mh-quick-actions">
+									<button type="button" class="mh-qa-btn mh-qa-btn--extend" id="mh-qa-extend">
+										<span class="mh-qa-icon dashicons dashicons-calendar"></span>
+										<div class="mh-qa-text">
+											<span class="mh-qa-label"><?php esc_html_e( 'Extend', 'memberhub' ); ?></span>
+											<span class="mh-qa-desc"><?php esc_html_e( 'Add more time', 'memberhub' ); ?></span>
+										</div>
+									</button>
+									<button type="button" class="mh-qa-btn mh-qa-btn--pause" id="mh-qa-pause">
+										<span class="mh-qa-icon dashicons dashicons-controls-pause"></span>
+										<div class="mh-qa-text">
+											<span class="mh-qa-label"><?php esc_html_e( 'Pause', 'memberhub' ); ?></span>
+											<span class="mh-qa-desc"><?php esc_html_e( 'Temporarily pause access', 'memberhub' ); ?></span>
+										</div>
+									</button>
+									<button type="button" class="mh-qa-btn mh-qa-btn--cancel" id="mh-qa-cancel">
+										<span class="mh-qa-icon dashicons dashicons-dismiss"></span>
+										<div class="mh-qa-text">
+											<span class="mh-qa-label"><?php esc_html_e( 'Cancel', 'memberhub' ); ?></span>
+											<span class="mh-qa-desc"><?php esc_html_e( 'Cancel membership', 'memberhub' ); ?></span>
+										</div>
+									</button>
+								</div>
+							</div>
+
+							<div class="mh-tab-actions">
+								<button type="submit" class="button button-primary mh-save-btn"><?php esc_html_e( 'Save Changes', 'memberhub' ); ?></button>
+								<a href="<?php echo $back_url; ?>" class="button mh-cancel-btn"><?php esc_html_e( 'Cancel', 'memberhub' ); ?></a>
+							</div>
+						</div>
+
+						<div class="mh-member-tab-aside">
+							<h3 class="mh-tab-section-title"><?php esc_html_e( 'Current Plan Summary', 'memberhub' ); ?></h3>
+							<div class="mh-plan-summary">
+								<div class="mh-summary-row">
+									<span class="mh-summary-label"><?php esc_html_e( 'Plan', 'memberhub' ); ?></span>
+									<span class="mh-summary-value mh-summary-value--accent"><?php echo esc_html( $plan_name_label ?: '—' ); ?></span>
+								</div>
+								<div class="mh-summary-row">
+									<span class="mh-summary-label"><?php esc_html_e( 'Status', 'memberhub' ); ?></span>
+									<span class="mh-summary-value <?php echo $status_active ? 'mh-summary-value--active' : 'mh-summary-value--inactive'; ?>">
+										<?php echo esc_html( $status_label ); ?>
+									</span>
+								</div>
+								<div class="mh-summary-row">
+									<span class="mh-summary-label"><?php esc_html_e( 'Start Date', 'memberhub' ); ?></span>
+									<span class="mh-summary-value"><?php echo esc_html( $member_since ); ?></span>
+								</div>
+								<div class="mh-summary-row">
+									<span class="mh-summary-label"><?php esc_html_e( 'Expiry Date', 'memberhub' ); ?></span>
+									<span class="mh-summary-value"><?php echo esc_html( $expire_date_fmt ); ?></span>
+								</div>
+								<div class="mh-summary-row">
+									<span class="mh-summary-label"><?php esc_html_e( 'Auto Renew', 'memberhub' ); ?></span>
+									<span class="mh-summary-value">
+										<?php echo $plan_billing_type === 'recurring' ? esc_html__( 'On', 'memberhub' ) : esc_html__( 'Off', 'memberhub' ); ?>
+									</span>
+								</div>
+							</div>
+
+							<!-- Member Status toggle -->
+							<div class="mh-member-status-toggle">
+								<div class="mh-status-toggle-info">
+									<strong><?php esc_html_e( 'Enable Member', 'memberhub' ); ?></strong>
+									<span class="mh-field-hint"><?php esc_html_e( 'Toggle to enable or suspend access.', 'memberhub' ); ?></span>
+								</div>
+								<label class="input-section custom-switcher">
+									<input type="checkbox" id="status" name="status" value="status"
+										class="switcher-ui-toggle"
+										<?php checked( $status, 'yes' ); ?>>
+									<span class="slider round"></span>
+								</label>
+							</div>
+						</div>
+
+					</div>
+				</div><!-- /plan-access -->
+
+				<!-- TAB: Account -->
+				<div class="mh-tab-panel" id="mh-tab-account">
+					<div class="mh-member-tab-grid">
+						<div class="mh-member-tab-main">
+							<h3 class="mh-tab-section-title"><?php esc_html_e( 'Account Settings', 'memberhub' ); ?></h3>
+							<div class="mh-plan-summary">
+								<div class="mh-summary-row">
+									<span class="mh-summary-label"><?php esc_html_e( 'Display Name', 'memberhub' ); ?></span>
+									<span class="mh-summary-value"><?php echo esc_html( $user_name ?: '—' ); ?></span>
+								</div>
+								<div class="mh-summary-row">
+									<span class="mh-summary-label"><?php esc_html_e( 'Email', 'memberhub' ); ?></span>
+									<span class="mh-summary-value"><?php echo esc_html( $user_email ?: '—' ); ?></span>
+								</div>
+								<div class="mh-summary-row">
+									<span class="mh-summary-label"><?php esc_html_e( 'Last Login', 'memberhub' ); ?></span>
+									<span class="mh-summary-value"><?php echo esc_html( $last_login_fmt ); ?></span>
+								</div>
+								<div class="mh-summary-row">
+									<span class="mh-summary-label"><?php esc_html_e( 'Member Since', 'memberhub' ); ?></span>
+									<span class="mh-summary-value"><?php echo esc_html( $member_since ); ?></span>
+								</div>
+							</div>
+							<div style="margin-top:16px">
+								<a href="<?php echo esc_url( admin_url( 'user-edit.php?user_id=' . $member_user ) ); ?>" class="button" target="_blank">
+									<?php esc_html_e( 'Edit WordPress User', 'memberhub' ); ?>
+								</a>
+							</div>
+						</div>
+					</div>
+				</div><!-- /account -->
+
+				<!-- TAB: Permissions -->
+				<div class="mh-tab-panel" id="mh-tab-permissions">
+					<div class="mh-member-tab-main">
+						<h3 class="mh-tab-section-title"><?php esc_html_e( 'Permissions', 'memberhub' ); ?></h3>
+						<p class="mh-card-desc"><?php esc_html_e( 'Permissions are managed through the assigned subscription plan.', 'memberhub' ); ?></p>
+						<?php if ( ! empty( $plan_id_single ) ) : ?>
+						<div style="margin-top:12px">
+							<a href="<?php echo esc_url( admin_url( 'admin.php?page=um-plans&plan=update_plan&plan_id=' . $plan_id_single ) ); ?>" class="button">
+								<?php esc_html_e( 'Edit Plan Permissions', 'memberhub' ); ?>
+							</a>
+						</div>
+						<?php endif; ?>
+					</div>
+				</div><!-- /permissions -->
+
+				<!-- TAB: Activity -->
+				<div class="mh-tab-panel" id="mh-tab-activity">
+					<div class="mh-member-tab-main">
+						<h3 class="mh-tab-section-title"><?php esc_html_e( 'Activity', 'memberhub' ); ?></h3>
+						<?php
+						$um_subscriptions = get_user_meta( $member_user, 'um_subscription', true );
+						if ( ! empty( $um_subscriptions ) && ! empty( $um_subscriptions['next_payment_date'] ) ) :
+						?>
+						<div class="mh-plan-summary" style="margin-bottom:16px">
+							<div class="mh-summary-row">
+								<span class="mh-summary-label"><?php esc_html_e( 'Next Payment Date', 'memberhub' ); ?></span>
+								<span class="mh-summary-value"><?php echo esc_html( gmdate( 'M j, Y', strtotime( $um_subscriptions['next_payment_date'] ) ) ); ?></span>
+							</div>
+						</div>
+						<?php endif; ?>
+						<?php if ( class_exists( 'WooCommerce' ) ) : ?>
+						<a href="<?php echo esc_url( admin_url( 'admin.php?page=wc-orders&s=' . urlencode( $user_email ) ) ); ?>" class="button" target="_blank">
+							<?php esc_html_e( 'View Orders', 'memberhub' ); ?>
+						</a>
+						<?php else : ?>
+						<p class="mh-card-desc"><?php esc_html_e( 'No activity data available.', 'memberhub' ); ?></p>
+						<?php endif; ?>
+					</div>
+				</div><!-- /activity -->
+
+				<!-- TAB: Notes -->
+				<div class="mh-tab-panel" id="mh-tab-notes">
+					<div class="mh-member-tab-main">
+						<h3 class="mh-tab-section-title"><?php esc_html_e( 'Notes', 'memberhub' ); ?></h3>
+						<div class="mh-field-group">
+							<label class="mh-label" for="notes"><?php esc_html_e( 'Member Note', 'memberhub' ); ?></label>
+							<textarea id="notes" name="notes" class="mh-input mh-textarea" rows="6"
+								placeholder="<?php esc_attr_e( 'Add private notes about this member…', 'memberhub' ); ?>"><?php echo esc_textarea( $notes ); ?></textarea>
+							<span class="mh-field-hint"><?php esc_html_e( 'Notes are private and only visible to administrators.', 'memberhub' ); ?></span>
+						</div>
+						<div class="mh-tab-actions">
+							<button type="submit" class="button button-primary mh-save-btn"><?php esc_html_e( 'Save Changes', 'memberhub' ); ?></button>
+							<a href="<?php echo $back_url; ?>" class="button mh-cancel-btn"><?php esc_html_e( 'Cancel', 'memberhub' ); ?></a>
+						</div>
+					</div>
+				</div><!-- /notes -->
+
+			</div><!-- /mh-tabs-content -->
+		</div><!-- /mh-member-card -->
+
+		<?php else : ?>
+
+		<!-- ADD MODE: two-column -->
+		<div class="mh-plan-grid">
+			<div class="mh-plan-col">
+				<div class="mh-card">
+					<div class="mh-card-header"><?php esc_html_e( 'Member Details', 'memberhub' ); ?></div>
+					<div class="mh-card-body">
+
+						<div class="mh-field-group">
+							<label class="mh-label mh-required" for="member_user"><?php esc_html_e( 'Select User', 'memberhub' ); ?></label>
+							<select id="member_user" name="member_user" class="mh-select">
+								<option value=""><?php esc_html_e( '— Search for a user —', 'memberhub' ); ?></option>
+								<?php foreach ( MembersModel::user_list() as $uid => $uname ) : ?>
+								<option value="<?php echo esc_attr( $uid ); ?>"><?php echo esc_html( $uname ); ?></option>
+								<?php endforeach; ?>
+							</select>
+							<span class="mh-field-hint">
+								<?php
+								if ( empty( MembersModel::user_list() ) ) {
+									echo wp_kses(
+										esc_html__( 'No users found. ', 'memberhub' ) . '<a href="' . esc_url( admin_url( 'user-new.php' ) ) . '">' . esc_html__( 'Create a new user', 'memberhub' ) . '</a>',
+										array( 'a' => array( 'href' => array() ) )
+									);
+								} else {
+									esc_html_e( 'Select the WordPress user to assign a membership to.', 'memberhub' );
+								}
+								?>
+							</span>
+						</div>
+
+						<div class="mh-field-group">
+							<label class="mh-label mh-required" for="member_plan_id"><?php esc_html_e( 'Select Plan', 'memberhub' ); ?></label>
+							<select id="member_plan_id" name="member_plan_id" class="mh-select">
+								<option value=""><?php esc_html_e( '— Select a plan —', 'memberhub' ); ?></option>
+								<?php foreach ( $all_plans as $pid => $pname ) : ?>
+								<option value="<?php echo esc_attr( $pid ); ?>">
+									<?php echo esc_html( $pname ); ?>
+								</option>
+								<?php endforeach; ?>
+							</select>
+							<span class="mh-field-hint"><?php echo wp_kses_post( PlansModel::is_plan_exist() ); ?></span>
+						</div>
+
+						<div class="mh-field-group">
+							<label class="mh-label" for="expire_date"><?php esc_html_e( 'Expiry Date', 'memberhub' ); ?></label>
+							<div class="mh-input-icon-wrap">
+								<span class="mh-input-icon dashicons dashicons-calendar-alt"></span>
+								<input type="text" id="expire_date" name="expire_date"
+									class="mh-input mh-input--has-icon mh-flatpickr-date"
+									value="" placeholder="<?php esc_attr_e( 'MM/DD/YYYY', 'memberhub' ); ?>">
+							</div>
+							<span class="mh-field-hint"><?php esc_html_e( "Leave blank to use the plan's default duration.", 'memberhub' ); ?></span>
+						</div>
+
+						<div class="mh-field-group">
+							<label class="mh-label" for="notes"><?php esc_html_e( 'Member Note', 'memberhub' ); ?></label>
+							<textarea id="notes" name="notes" class="mh-input mh-textarea" rows="3"
+								placeholder="<?php esc_attr_e( 'Optional private note…', 'memberhub' ); ?>"></textarea>
+						</div>
+
+					</div>
+				</div>
+			</div>
+
+			<div class="mh-plan-col mh-plan-col--aside">
+
+				<div class="mh-card">
+					<div class="mh-card-header"><?php esc_html_e( 'Status', 'memberhub' ); ?></div>
+					<div class="mh-card-body">
+						<div class="mh-status-row">
+							<div class="mh-status-info">
+								<strong><?php esc_html_e( 'Active Member', 'memberhub' ); ?></strong>
+								<span class="mh-field-hint"><?php esc_html_e( 'Member will have immediate access.', 'memberhub' ); ?></span>
+							</div>
+							<label class="input-section custom-switcher">
+								<input type="checkbox" id="status" name="status" value="status"
+									class="switcher-ui-toggle" checked>
+								<span class="slider round"></span>
+							</label>
+						</div>
+					</div>
+				</div>
+
+				<div class="mh-card" id="mh-assignment-preview" style="display:none;">
+					<div class="mh-card-header"><?php esc_html_e( 'Assignment Preview', 'memberhub' ); ?></div>
+					<div class="mh-card-body">
+						<div class="mh-plan-summary" id="mh-preview-rows"></div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+
+		<!-- Form Actions (add mode) -->
+		<div class="mh-form-actions">
+			<button type="submit" class="button button-primary mh-save-btn"><?php esc_html_e( 'Add Member', 'memberhub' ); ?></button>
+			<a href="<?php echo $back_url; ?>" class="button mh-cancel-btn"><?php esc_html_e( 'Cancel', 'memberhub' ); ?></a>
+		</div>
+
+		<?php endif; ?>
+
 	</form>
 </div>
+
+<script>
+(function($) {
+	// Tab switching
+	$(document).on('click', '.mh-tab-item', function() {
+		var target = $(this).data('tab');
+		$('.mh-tab-item').removeClass('mh-tab-item--active');
+		$('.mh-tab-panel').removeClass('mh-tab-panel--active');
+		$(this).addClass('mh-tab-item--active');
+		$('#mh-tab-' + target).addClass('mh-tab-panel--active');
+	});
+
+	// Quick Actions
+	$('#mh-qa-extend').on('click', function() {
+		$('[data-tab="plan-access"]').click();
+		setTimeout(function() { $('#expire_date').focus(); }, 50);
+	});
+
+	$('#mh-qa-pause').on('click', function() {
+		$('#status').prop('checked', false);
+		$('#membership-settings').submit();
+	});
+
+	$('#mh-qa-cancel').on('click', function() {
+		if (!window.confirm('<?php echo esc_js( __( 'Cancel this membership? The member will be deactivated.', 'memberhub' ) ); ?>')) return;
+		$('#status').prop('checked', false);
+		$('#membership-settings').submit();
+	});
+
+	// Assignment preview (add mode)
+	var allPlans = <?php
+		$plans_json = array();
+		foreach ( $all_plans as $pid => $pname ) {
+			$pd = PlansModel::get_plan( $pid );
+			$plans_json[ $pid ] = array(
+				'name'         => $pname,
+				'billing_type' => ! empty( $pd['billing_type'] ) ? $pd['billing_type'] : 'one_time',
+				'price'        => ! empty( $pd['subscription_price'] ) ? $pd['subscription_price'] : '',
+			);
+		}
+		echo wp_json_encode( $plans_json );
+	?>;
+
+	$('#member_plan_id').on('change', function() {
+		var pid = $(this).val();
+		var preview = $('#mh-assignment-preview');
+		var rows = $('#mh-preview-rows');
+		if (!pid || !allPlans[pid]) { preview.hide(); return; }
+		var p = allPlans[pid];
+		var billing = p.billing_type === 'recurring' ? '<?php echo esc_js( __( 'Recurring', 'memberhub' ) ); ?>' : '<?php echo esc_js( __( 'One-time', 'memberhub' ) ); ?>';
+		var price = p.price ? p.price : '—';
+		rows.html(
+			'<div class="mh-summary-row"><span class="mh-summary-label"><?php echo esc_js( __( 'Plan', 'memberhub' ) ); ?></span><span class="mh-summary-value mh-summary-value--accent">' + $('<span>').text(p.name).html() + '</span></div>' +
+			'<div class="mh-summary-row"><span class="mh-summary-label"><?php echo esc_js( __( 'Billing', 'memberhub' ) ); ?></span><span class="mh-summary-value">' + billing + '</span></div>' +
+			'<div class="mh-summary-row"><span class="mh-summary-label"><?php echo esc_js( __( 'Price', 'memberhub' ) ); ?></span><span class="mh-summary-value">' + price + '</span></div>'
+		);
+		preview.show();
+	});
+
+})(jQuery);
+</script>

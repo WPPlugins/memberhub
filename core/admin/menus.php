@@ -35,7 +35,7 @@ class Menus {
 	 * @return void
 	 */
 	public function redirect_onboard() {
-		$current_page = ( isset( $_GET['page'] ) ) ?  sanitize_text_field( $_GET['page'] ) : '';	
+		$current_page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( $current_page == 'um-onboard' ) {
 			if ( file_exists( \Memberhub::libs_url() . 'onboard/views/onboard.php' ) ) {
 				require_once \Memberhub::libs_url() . 'onboard/views/onboard.php';
@@ -194,8 +194,8 @@ class Menus {
 	 */
 	public function modules_pages() {
 		$url_part     = '';
-		$current_page = ( isset( $_GET['page'] ) ) ? sanitize_text_field( $_GET['page'] ) : 'um-settings';
-		$plan         = ( isset( $_GET['plan'] ) ) ? sanitize_text_field( $_GET['plan'] ) : '';
+		$current_page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : 'um-settings'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$plan         = isset( $_GET['plan'] ) ? sanitize_text_field( wp_unslash( $_GET['plan'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 		if ( $current_page !== 'um-onboard' && 
 		file_exists( \Memberhub::core_dir() . 'admin/header.php' ) ) {
@@ -217,7 +217,7 @@ class Menus {
 							$url_part = 'reports/reports.php';
 							break;
 						case 'um-members':
-							$member = ( isset( $_GET['member'] ) ) ? sanitize_text_field( $_GET['member'] ) : '';
+							$member = isset( $_GET['member'] ) ? sanitize_text_field( wp_unslash( $_GET['member'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 							if ( $member == 'new-member' || $member == 'update_member' ) {
 								$url_part = 'members/views/add-member.php';
 							} else {
@@ -225,7 +225,7 @@ class Menus {
 							}
 							break;
 						case 'um-plans':
-							$plan = ( isset( $_GET['plan'] ) ) ? sanitize_text_field( $_GET['plan'] ) : '';
+							$plan = isset( $_GET['plan'] ) ? sanitize_text_field( wp_unslash( $_GET['plan'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 							if ( $plan == 'new-plan' || $plan == 'update_plan' ) {
 								$url_part = 'plans/add-plan.php';
 							} else {

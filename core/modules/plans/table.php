@@ -101,7 +101,7 @@ class Table extends \WP_List_Table {
 				<select name="filter_modules_type" class="filter_modules_type">
 					<?php
 					if ( count( $modules ) > 0 ) {
-						$modules_type = ! empty( $_POST['modules_type'] ) ? $_POST['modules_type'] : '';
+						$modules_type = ! empty( $_POST['modules_type'] ) ? sanitize_text_field( wp_unslash( $_POST['modules_type'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 						?>
 							<option value=""><?php esc_html_e( 'Select Modules Type', 'memberhub' ); ?></option>
 						<?php
@@ -137,17 +137,18 @@ class Table extends \WP_List_Table {
 			if ( ! wp_verify_nonce( $nonce, 'delete-plan-nonce' ) ) {
 				wp_die(  esc_html__( 'Security check failed!', 'memberhub' ) );
 			}
-			$id = $_GET['id'];
+			$id = isset( $_GET['id'] ) ? absint( wp_unslash( $_GET['id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 			wp_delete_post( $id, true );
 		}
 
 		if ( 'trash' === $action ) {
-			$delete_ids = esc_sql( rest_sanitize_array($_POST['bulk-delete-plans']) );
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing
+			$delete_ids = isset( $_POST['bulk-delete-plans'] ) ? array_map( 'absint', (array) wp_unslash( $_POST['bulk-delete-plans'] ) ) : array();
 			foreach ( $delete_ids as $did ) {
 				wp_delete_post( $did, true );
 			}
 
-			wp_redirect( esc_url_raw( add_query_arg( array( 'delete' => 'plan-delete' ) ) ) );
+			wp_safe_redirect( esc_url_raw( add_query_arg( array( 'delete' => 'plan-delete' ) ) ) );
 
 			exit;
 		}
@@ -201,25 +202,27 @@ class Table extends \WP_List_Table {
 		$offset                = ( $current_page - 1 ) * $per_page;
 		$this->process_bulk_action();
 
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended
 		if ( isset( $_REQUEST['orderby'] ) && isset( $_REQUEST['order'] ) ) {
 			$args['orderby'] = sanitize_key( $_REQUEST['orderby'] );
 			$args['order']   = sanitize_key( $_REQUEST['order'] );
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		$args['limit']  = $per_page;
 		$args['offset'] = $offset;
-		if ( ! empty( $_POST['modules_type'] ) ) {
+		if ( ! empty( $_POST['modules_type'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
 			$meta_data = array(
 				array(
 					'key'     => 'level_type',
-					'value'   => $_POST['modules_type'],
+					'value'   => sanitize_text_field( wp_unslash( $_POST['modules_type'] ) ), // phpcs:ignore WordPress.Security.NonceVerification.Missing
 					'compare' => '=',
 				),
 			);
 		}
 
 		$get_data = PlansModel::get_all_plans( $args['limit'], true, false, $meta_data );
-		if ( ! empty( $_POST['export-plans'] ) ) {
+		if ( ! empty( $_POST['export-plans'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
 			$export = new \Membership\Core\Modules\Plans\Exporter();
 			$export->export( $get_data, 'csv' );
 		}

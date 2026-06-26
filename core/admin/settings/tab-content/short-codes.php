@@ -5,6 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use Membership\Core\Models\Plans as PlansModel;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 // subscription registration form
 ?>
 <div class="input-group-field bg-white">

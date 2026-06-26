@@ -13,7 +13,7 @@ if ( !class_exists( 'WC_Product' ) || !class_exists('WC_Order_Item_Product')) {
 /**
  * enable MH_MEMBER_PLAN as wc product
  */
-class Plan_Woo_Product extends WC_Product {
+class Plan_Woo_Product extends WC_Product { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
     protected $post_type = MH_MEMBER_PLAN;
 
     public function get_type() {
@@ -29,7 +29,7 @@ class Plan_Woo_Product extends WC_Product {
 /**
  * set plan id as product id for order item 
  */
-class Plan_WC_Order_Item_Product extends WC_Order_Item_Product {
+class Plan_WC_Order_Item_Product extends WC_Order_Item_Product { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
     public function set_product_id( $value ) {
         if ( $value > 0 && MH_MEMBER_PLAN !== get_post_type( absint( $value ) ) ) {
             $this->error( 'order_item_product_invalid_product_id', esc_html__( 'Invalid product ID', 'memberhub' ) );
@@ -46,7 +46,7 @@ class Plan_WC_Order_Item_Product extends WC_Order_Item_Product {
  * @param [type] $product_id
  * @return string
  */
-function plan_woo_product_class( $class_name, $product_type, $product_id ) {
+function plan_woo_product_class( $class_name, $product_type, $product_id ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound
     if ($product_type == MH_MEMBER_PLAN ) {
         $class_name = 'Plan_Woo_Product';
     }
@@ -63,9 +63,9 @@ function plan_woo_product_class( $class_name, $product_type, $product_id ) {
  * @return string
  */
 
-function plan_woocommerce_get_order_item($class_name, $item_type, $id) {
+function plan_woocommerce_get_order_item($class_name, $item_type, $id) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound
     global $wpdb;
-    $is_plan = $wpdb->get_var("SELECT meta_value FROM {$wpdb->prefix}woocommerce_order_itemmeta WHERE meta_key = '_plan' AND order_item_id = {$id}");
+    $is_plan = $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->prefix}woocommerce_order_itemmeta WHERE meta_key = '_plan' AND order_item_id = %d", intval( $id ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
     if ('yes' === $is_plan) { 
         $class_name = 'Plan_WC_Order_Item_Product';
@@ -85,7 +85,7 @@ function plan_woocommerce_get_order_item($class_name, $item_type, $id) {
  * @param [type] $order
 
  */
-function plan_checkout_create_order_line_item_object($item, $cart_item_key, $values, $order) {
+function plan_checkout_create_order_line_item_object($item, $cart_item_key, $values, $order) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound
     $product = $values['data'];
 
     if ($product->get_type() == MH_MEMBER_PLAN) {

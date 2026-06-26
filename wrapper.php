@@ -45,7 +45,8 @@ class Wrapper {
 	 * @return void
 	 */
 	public function custom_css() {
-		global $custom_css;
+		// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+			global $custom_css;
 			$custom_css = '
 				.membership-go-pro {
 					color: #086808;
@@ -53,9 +54,10 @@ class Wrapper {
 				}
 			';
 
-		wp_register_style( 'membership-go-pro', false );
+		wp_register_style( 'membership-go-pro', false, array(), \Memberhub::get_version() );
 		wp_enqueue_style( 'membership-go-pro' );
 		wp_add_inline_style( 'membership-go-pro', $custom_css );
+		// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 	}
 
 	/**

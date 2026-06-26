@@ -12,6 +12,7 @@ defined( 'ABSPATH' ) || exit;
 use Membership\Core\Models\Plans as PlansModel;
 use Membership\Utils\Helper;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 $columns = isset( $columns ) ? absint( $columns ) : 3;
 $plans   = PlansModel::get_all_plans( -1, false );
 

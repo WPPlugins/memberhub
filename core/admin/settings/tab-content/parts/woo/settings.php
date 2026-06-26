@@ -4,6 +4,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 use Membership\Utils\Helper;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+
 ?>
 <div class="mh-section-header mb-2">
 	<h1 class="font_bold"><?php esc_html_e( 'WooCommerce Membership Settings', 'memberhub' ); ?></h1>

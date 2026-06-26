@@ -4,6 +4,8 @@
 
 	use Membership\Core\Models\Plans as PlansModel;
 
+	// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+
 	if ( file_exists( \Memberhub::base_dir() . 'input-fields.php' ) ) {
 		include_once \Memberhub::base_dir() . 'input-fields.php';
 	}

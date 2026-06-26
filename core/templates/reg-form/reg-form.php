@@ -4,12 +4,13 @@ use Membership\Core\Models\Plans;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 if ( file_exists( \Memberhub::base_dir(). 'input-fields.php' ) ) {
     include_once \Memberhub::base_dir(). 'input-fields.php'; 
 }
 wc_print_notices();
 ?>
-<form method="post" class="reg-form form-block" action="<?php echo get_permalink()?>">
+<form method="post" class="reg-form form-block" action="<?php echo esc_url( get_permalink() )?>">
     <h3 class="mem-title"><?php esc_html_e('Subscription Form','memberhub');?></h3>
     <?php
         $plans = Plans::get_all_packages( $subscriptions );

@@ -24,7 +24,7 @@ class Plans {
 		}
 
 		if ( ! empty( $meta_data ) ) {
-			$args['meta_query'] = $meta_data;
+			$args['meta_query'] = $meta_data; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 		}
 
 		$all_plans = get_posts( $args );
@@ -147,7 +147,8 @@ class Plans {
 			$rule_arr['enable_hide_price']             = get_post_meta( $id, 'enable_hide_price', true );
 			$rule_arr['wp_hide_pages']                 = get_post_meta( $id, 'wp_hide_pages', true );
 			$rule_arr['post_categories']               = get_post_meta( $id, 'post_categories', true );
-			$rule_arr['plan_name']                     = get_post_meta( $id, 'plan_name', true );
+			$meta_plan_name                            = get_post_meta( $id, 'plan_name', true );
+			$rule_arr['plan_name']                     = ! empty( $meta_plan_name ) ? $meta_plan_name : get_the_title( $id );
 			$rule_arr['recurring_level_txt']           = self::recurring_level_txt( $id );
 			$rule_arr['description']                   = get_post_meta( $id, 'description', true );
 			$rule_arr['status']                        = get_post_meta( $id, 'status', true );
@@ -315,8 +316,8 @@ class Plans {
 		if ( ! empty( $plan_details ) ) {
 			$member_plan = self::get_plan( $plan_details['plan_id'] );
 			if ( ! empty( $member_plan ) && $member_plan['access_type'] == 'limited' ) {
-				$today       = date( 'Y-m-d', strtotime( date( 'Y-m-d' ) ) );
-				$expire_date = date( 'Y-m-d', strtotime( $member_plan['expire_date'] ) );
+				$today       = gmdate( 'Y-m-d', strtotime( gmdate( 'Y-m-d' ) ) );
+				$expire_date = gmdate( 'Y-m-d', strtotime( $member_plan['expire_date'] ) );
 				if ( $expire_date < $today ) {
 					$member_plan['plan_status']      = 'expired';
 					$member_plan['plan_status_text'] = esc_html__( 'Expired', 'memberhub' );
@@ -421,7 +422,7 @@ class Plans {
 			$args['date_query'] = $date_query;
 		}
 		if ( ! empty( $data ) ) {
-			$args['meta_query'] = array( $data );
+			$args['meta_query'] = array( $data ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 		}
 
 		return get_posts( $args );
@@ -552,9 +553,16 @@ class Plans {
 	 * @return mixed
 	 */
 	public static function format_duration( $id ) {
-		return get_post_meta( $id, 'duration', true ) == '' ?
-		esc_html__( 'Unlimited', 'memberhub' )
-		: get_post_meta( $id, 'duration', true ) . ' ' . self::format_period( $id );
+		$duration    = get_post_meta( $id, 'duration', true );
+		$expire_date = get_post_meta( $id, 'expire_date', true );
+
+		if ( $duration !== '' ) {
+			return $duration . ' ' . self::format_period( $id );
+		}
+		if ( $expire_date !== '' ) {
+			return esc_html__( 'Expires', 'memberhub' ) . ' ' . date_i18n( get_option( 'date_format' ), strtotime( $expire_date ) );
+		}
+		return esc_html__( 'Unlimited', 'memberhub' );
 	}
 
 	/**

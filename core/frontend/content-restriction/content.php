@@ -87,7 +87,7 @@ class Content {
          *
          * @return array $search_filter_post_types.
          */
-        $search_filter_post_types = apply_filters( 'search_filter_post_types', array( 'page', 'post' ) );
+        $search_filter_post_types = apply_filters( 'search_filter_post_types', array( 'page', 'post' ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
         if ( ! is_array( $search_filter_post_types ) ) {
             $search_filter_post_types = array( $search_filter_post_types );		
         }
@@ -137,7 +137,7 @@ class Content {
         $sql_A = "SELECT p.ID
         FROM {$wpdb->posts} p
         WHERE p.post_type IN('" . implode( "', '", array_map('esc_sql', array('post') )) . "')";
-        $all_posts = $wpdb->get_col( $sql_A );
+        $all_posts = $wpdb->get_col( $sql_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         
         $plans   = Plans::get_membership_plan( 'wp_modules' );
         foreach ($all_posts as $value) {
@@ -234,7 +234,7 @@ class Content {
         $message_post   = '</div>';
         $sr_search      = array( '{package}','{package_url}' );  
         $sr_replace     = array(implode(',',$level_names),$subscription_page);  
-        $new_content    = apply_filters( 'um_non_member_text_filter', stripslashes( html_entity_decode($non_member_text) ) );
+        $new_content    = apply_filters( 'um_non_member_text_filter', stripslashes( html_entity_decode($non_member_text) ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
         $content        .= $message_pre . str_replace( $sr_search, $sr_replace, $new_content ) . $message_post;
 
         return $content;
@@ -287,7 +287,7 @@ class Content {
         }
 
         // Allow plugins and themes to find the protected post        
-        $my_post = apply_filters( 'um_membership_access_post', $my_post, $my_user );
+        $my_post = apply_filters( 'um_membership_access_post', $my_post, $my_user ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
         $plans   = Plans::get_membership_plan( 'wp_modules' );
         $result  = $this->find_restrict_post($my_post , $my_user , $plans);
 

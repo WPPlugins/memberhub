@@ -4,6 +4,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; }
 
 use Membership\Utils\Helper;
+
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 ?>
 <h2><?php esc_html_e( 'Message Settings', 'memberhub' ); ?></h2>
 <?php

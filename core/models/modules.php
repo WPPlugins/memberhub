@@ -17,12 +17,14 @@ class Modules {
 	}
 
 	public function save_modules() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing
 		if ( ! empty( $_POST['save_modules'] ) && 'um-modules' == $_POST['save_modules'] ) {
 			$modules                = Helper::get_modules_key();
-			$modules['wp_modules']  = ! empty( $_POST['wp_modules'] ) ? sanitize_text_field( $_POST['wp_modules'] ) : 'no';
-			$modules['woo_modules'] = ! empty( $_POST['woo_modules'] ) ? sanitize_text_field( $_POST['woo_modules'] ) : 'no';
+			$modules['wp_modules']  = ! empty( $_POST['wp_modules'] ) ? sanitize_text_field( wp_unslash( $_POST['wp_modules'] ) ) : 'no';
+			$modules['woo_modules'] = ! empty( $_POST['woo_modules'] ) ? sanitize_text_field( wp_unslash( $_POST['woo_modules'] ) ) : 'no';
 			update_option( MH_MODULES_SAVINGS, $modules );
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 
 	public function ajax_save_module() {
@@ -33,7 +35,7 @@ class Modules {
 		}
 
 		$key   = sanitize_key( $_POST['module_key'] ?? '' );
-		$value = sanitize_text_field( $_POST['value'] ?? 'no' );
+		$value = sanitize_text_field( wp_unslash( $_POST['value'] ?? 'no' ) );
 
 		if ( ! in_array( $key, array( 'wp_modules', 'woo_modules' ), true ) ) {
 			wp_send_json_error( array( 'message' => 'Invalid module' ) );

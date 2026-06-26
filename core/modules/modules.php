@@ -6,6 +6,7 @@
 
 	extract( Helper::get_modules() );
 
+	// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 	$wp_feat_cards = array(
 		array(
 			'bg'     => '#f3f0ff',
@@ -142,10 +143,10 @@
 				<div class="mh-feat-body<?php echo ! $wp_on ? ' collapsed' : ''; ?>" id="mh-wp-body">
 					<div class="mh-feat-grid">
 						<?php foreach ( $wp_feat_cards as $i => $card ) : ?>
-						<div class="mh-feat-card" style="--mh-accent:<?php echo esc_attr( $card['accent'] ); ?>;animation-delay:<?php echo ( $i * 0.04 + 0.04 ); ?>s">
+						<div class="mh-feat-card" style="--mh-accent:<?php echo esc_attr( $card['accent'] ); ?>;animation-delay:<?php echo esc_attr( $i * 0.04 + 0.04 ); ?>s">
 							<div class="mh-feat-icon" style="background:<?php echo esc_attr( $card['bg'] ); ?>">
 								<svg viewBox="0 0 24 24" fill="none" stroke="<?php echo esc_attr( $card['stroke'] ); ?>" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-									<?php echo $card['icon']; ?>
+									<?php echo $card['icon']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 								</svg>
 							</div>
 							<div class="mh-feat-name"><?php echo esc_html( $card['name'] ); ?></div>
@@ -197,10 +198,10 @@
 				<div class="mh-feat-body<?php echo ! $woo_on ? ' collapsed' : ''; ?>" id="mh-woo-body">
 					<div class="mh-feat-grid">
 						<?php foreach ( $woo_feat_cards as $i => $card ) : ?>
-						<div class="mh-feat-card" style="--mh-accent:<?php echo esc_attr( $card['accent'] ); ?>;animation-delay:<?php echo ( $i * 0.04 + 0.04 ); ?>s">
+						<div class="mh-feat-card" style="--mh-accent:<?php echo esc_attr( $card['accent'] ); ?>;animation-delay:<?php echo esc_attr( $i * 0.04 + 0.04 ); ?>s">
 							<div class="mh-feat-icon" style="background:<?php echo esc_attr( $card['bg'] ); ?>">
 								<svg viewBox="0 0 24 24" fill="none" stroke="<?php echo esc_attr( $card['stroke'] ); ?>" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-									<?php echo $card['icon']; ?>
+									<?php echo $card['icon']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 								</svg>
 							</div>
 							<div class="mh-feat-name"><?php echo esc_html( $card['name'] ); ?></div>

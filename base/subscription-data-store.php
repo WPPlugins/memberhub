@@ -18,7 +18,7 @@ class Subscription_Data_Store extends WC_Product_Data_Store_CPT implements WC_Ob
         if ( !$product->get_id() || !( $post_object = get_post( $product->get_id() ) ) ||
          !in_array( $post_object->post_type, [ MH_MEMBER_PLAN, 'product'] ) ) {
             
-            throw new Exception( esc_html__( 'Invalid product.', 'memberhub-pro' ) );
+            throw new Exception( esc_html__( 'Invalid product.', 'memberhub' ) );
         }
 
         $product->set_id( $post_object->ID );

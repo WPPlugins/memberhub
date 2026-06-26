@@ -58,7 +58,7 @@ class CSV_Exporter implements Exporter_Interface {
 
 		fputcsv( $output, $colunms );
 
-		fclose( $output );
+		fclose( $output ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 
 		return ob_get_clean();
 	}
@@ -111,7 +111,7 @@ class CSV_Exporter implements Exporter_Interface {
 	 * @return  void
 	 */
 	protected function send_content( $content ) {
-		echo Helper::kses($content);
+		echo Helper::kses($content); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 
 	/**

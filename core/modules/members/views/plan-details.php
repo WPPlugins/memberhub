@@ -7,6 +7,8 @@ use Membership\Core\Models\Plans as PlanModel;
 use Membership\Core\Models\Members as MembersModel;
 use Membership\Utils\Helper;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound
+
 $user_id = get_current_user_id();
 if ( ! $user_id ) {
 	return;
@@ -112,7 +114,7 @@ $member_posts = get_posts( array(
 	'posts_per_page' => -1,
 	'orderby'        => 'date',
 	'order'          => 'DESC',
-	'meta_query'     => array(
+	'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 		array( 'key' => 'member_user', 'value' => $user_id, 'compare' => '=' ),
 	),
 ) );
@@ -229,12 +231,12 @@ if ( class_exists( 'MembershipPro\Core\Modules\Courses\Courses' ) ) {
 		<?php if ( ! $primary['is_cancelled'] && ! $primary['is_expired'] ) : ?>
 		<div class="mh-top-buttons">
 			<?php if ( $renew_link ) : ?>
-				<a href="<?php echo $renew_link; ?>" class="mh-btn-top-primary">
+				<a href="<?php echo esc_url( $renew_link ); ?>" class="mh-btn-top-primary">
 					<?php esc_html_e( 'Renew Membership', 'memberhub' ); ?>
 				</a>
 			<?php endif; ?>
 			<form method="post" class="mh-top-buttons__form">
-				<?php echo wp_nonce_field( 'um-account-nonce', 'um-account-nonce', true, false ); ?>
+				<?php echo wp_nonce_field( 'um-account-nonce', 'um-account-nonce', true, false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				<button type="submit" name="cancel_membership" value="cancel-membership" class="mh-btn-top-ghost cancel-membership">
 					<?php esc_html_e( 'Cancel Membership', 'memberhub' ); ?>
 				</button>
@@ -275,6 +277,7 @@ if ( class_exists( 'MembershipPro\Core\Modules\Courses\Courses' ) ) {
 						<span class="mh-history__plan"><?php echo esc_html( $m['plan_name'] ?: __( 'Plan', 'memberhub' ) ); ?></span>
 						<?php if ( $m['start_date'] ) : ?>
 							<span class="mh-history__date">
+								<?php // translators: %s is the membership start date. ?>
 								<?php printf( esc_html__( 'Started %s', 'memberhub' ), esc_html( MembersModel::format_date_col( $m['start_date'] ) ) ); ?>
 							</span>
 						<?php endif; ?>

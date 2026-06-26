@@ -4,6 +4,7 @@ use Membership\Utils\Helper;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound
 $period_badges = array(
 	esc_html__( 'Today', 'memberhub' )      => 'rp-badge-today',
 	esc_html__( 'This Month', 'memberhub' ) => 'rp-badge-month',
@@ -17,7 +18,7 @@ function rp_num( $val ) {
 }
 
 function rp_money( $val ) {
-	$stripped = strip_tags( $val );
+	$stripped = wp_strip_all_tags( $val );
 	return ( is_numeric( trim( $stripped ) ) && (float) trim( $stripped ) == 0 )
 		? '<span class="rp-zero">—</span>'
 		: '<strong class="rp-money">' . $val . '</strong>';
@@ -48,9 +49,9 @@ function rp_money( $val ) {
 				?>
 				<tr>
 					<td><span class="rp-badge <?php echo esc_attr( $badge ); ?>"><?php echo esc_html( $value['label'] ); ?></span></td>
-					<td><?php echo rp_num( $value['signup'] ); ?></td>
-					<td><?php echo rp_num( $value['cancel'] ); ?></td>
-					<td><?php echo rp_num( $value['expire'] ); ?></td>
+					<td><?php echo rp_num( $value['signup'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></td>
+					<td><?php echo rp_num( $value['cancel'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></td>
+					<td><?php echo rp_num( $value['expire'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></td>
 				</tr>
 				<?php endforeach; ?>
 			</tbody>
@@ -77,9 +78,9 @@ function rp_money( $val ) {
 				?>
 				<tr>
 					<td><span class="rp-badge <?php echo esc_attr( $badge ); ?>"><?php echo esc_html( $value['label'] ); ?></span></td>
-					<td><?php echo rp_num( $value['sales'] ); ?></td>
-					<td><?php echo rp_money( Helper::kses( $value['revenue'] ) ); ?></td>
-					<td><?php echo rp_money( Helper::kses( $value['refund'] ) ); ?></td>
+					<td><?php echo rp_num( $value['sales'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></td>
+					<td><?php echo rp_money( Helper::kses( $value['revenue'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></td>
+					<td><?php echo rp_money( Helper::kses( $value['refund'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></td>
 				</tr>
 				<?php endforeach; ?>
 			</tbody>

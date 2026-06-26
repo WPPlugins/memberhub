@@ -79,7 +79,7 @@ abstract class Email {
 			ob_start();
 			include $template;
 			$body = ob_get_clean();
-			echo Helper::kses( $body );
+			echo Helper::kses( $body ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 	}
 	/**

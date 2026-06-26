@@ -5,6 +5,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use Membership\Utils\Helper;
+
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 ?>
 <h2 class="mt-2 mb-0"><?php esc_html_e( 'Billing Details:', 'memberhub' ); ?></h2>
 <p class="block-desc mb-2"><?php esc_html_e( 'Set Initial payment to become a member and Recurring payments, if applicable, begin one cycle after the initial payment.', 'memberhub' ); ?></p>

@@ -59,7 +59,7 @@ class Hooks {
 					data-packages="<?php echo esc_attr( $ids ); ?>">
 						<?php foreach ( $packages as $key => $value ) : ?>
 							<option <?php echo esc_attr( $disabled ); ?>
-							value="<?php echo esc_html( $key ); ?>"><?php echo Helper::kses( $value ) . Helper::pro_text(); ?></option>
+							value="<?php echo esc_html( $key ); ?>"><?php echo Helper::kses( $value ) . Helper::pro_text(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></option>
 						<?php endforeach; ?>
 					</select>
 					<p class="desc"><?php esc_html_e( 'Select Membership Package', 'memberhub' ); ?></p>
@@ -74,7 +74,7 @@ class Hooks {
 				data-packages="<?php echo esc_attr( $ids ); ?>">
 					<?php foreach ( $packages as $key => $value ) : ?>
 						<option <?php echo esc_attr( $disabled ); ?>
-						value="<?php echo esc_html( $key ); ?>"><?php echo Helper::kses( $value ) . Helper::pro_text(); ?></option>
+						value="<?php echo esc_html( $key ); ?>"><?php echo Helper::kses( $value ) . Helper::pro_text(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></option>
 					<?php endforeach; ?>
 				</select>
 				<p class="desc"><?php esc_html_e( 'Select Membership Package', 'memberhub' ); ?></p>
@@ -87,7 +87,7 @@ class Hooks {
 	 * save fields in Category
 	 */
 	public function save_custom_fields( $term_id ) {
-		$package_ids = isset( $_POST['membership_packages'] ) ? $_POST['membership_packages'] : '';
+		$package_ids = isset( $_POST['membership_packages'] ) ? array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['membership_packages'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		update_term_meta( $term_id, 'membership_packages', $package_ids );
 	}
 
@@ -141,7 +141,7 @@ class Hooks {
 		if ( ! Helper::is_pro_active() ) {
 			return;
 		}
-		$plans = isset( $_POST['memberhub_plans'] ) ? array_map( 'intval', $_POST['memberhub_plans'] ) : array();
+		$plans = isset( $_POST['memberhub_plans'] ) ? array_map( 'intval', wp_unslash( $_POST['memberhub_plans'] ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		update_term_meta( $term_id, '_memberhub_plans', $plans );
 	}
 
@@ -193,7 +193,7 @@ class Hooks {
 						<span class="pro-fr"><?php esc_html_e( 'Upgrade to Pro', 'memberhub' ); ?></span>
 						</a>
 					<?php else : ?>
-						<?php echo wc_help_tip( esc_html__( 'Select membership plans that can access this product. Leave empty for no restriction.', 'memberhub' ) ); ?>
+						<?php echo wc_help_tip( esc_html__( 'Select membership plans that can access this product. Leave empty for no restriction.', 'memberhub' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<?php endif; ?>
 				</p>
 			</div>
@@ -208,7 +208,7 @@ class Hooks {
 		if ( ! Helper::is_pro_active() ) {
 			return;
 		}
-		$plans = isset( $_POST['memberhub_plans'] ) ? array_map( 'intval', $_POST['memberhub_plans'] ) : array();
+		$plans = isset( $_POST['memberhub_plans'] ) ? array_map( 'intval', wp_unslash( $_POST['memberhub_plans'] ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		update_post_meta( $post_id, '_memberhub_plans', $plans );
 	}
 
@@ -250,7 +250,7 @@ class Hooks {
 					<option <?php echo esc_attr( $disabled ); ?>
 						value="<?php echo esc_attr( $key ); ?>"
 						<?php echo in_array( (string) $key, array_map( 'strval', $saved ), true ) ? 'selected' : ''; ?>>
-						<?php echo esc_html( $value ) . Helper::pro_text(); ?>
+						<?php echo esc_html( $value ) . Helper::pro_text(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</option>
 				<?php endforeach; ?>
 			</select>

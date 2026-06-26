@@ -760,7 +760,7 @@ class Helper {
 		$get_settings = get_option( 'membership_settings', true );
 		$redirect_content = isset($get_settings['redirect_content']) ? $get_settings['redirect_content'] : '';
 		$redirect = $redirect_content == '' ?  home_url() : get_permalink( $redirect_content );
-		wp_redirect($redirect );
+		wp_safe_redirect( $redirect );
 		exit;
 	}
 

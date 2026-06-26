@@ -4,6 +4,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Membership\Utils\Helper;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 $cards = array(
 	array(
 		'title'        => esc_html__( 'Subscriptions', 'memberhub' ),
@@ -77,7 +78,7 @@ if ( Helper::is_pro_active() ) {
 						<span class="rp-stat-chip-val" style="color:<?php echo esc_attr( $s['color'] ); ?>">
 							<?php
 							if ( ! empty( $s['raw'] ) ) {
-								echo Helper::kses( $s['value'] );
+								echo Helper::kses( $s['value'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 							} else {
 								echo esc_html( $s['value'] );
 							}
@@ -88,7 +89,7 @@ if ( Helper::is_pro_active() ) {
 				</div>
 			</div>
 			<div class="rp-card-icon-wrap" style="background:var(--rp-light); color:var(--rp-accent)">
-				<?php echo Helper::kses( $card['icon'] ); ?>
+				<?php echo Helper::kses( $card['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			</div>
 		</div>
 

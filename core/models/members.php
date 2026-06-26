@@ -25,7 +25,7 @@ class Members {
 			foreach ( $meta_data as $key => $value ) {
 				array_push( $meta_query, $value );
 			}
-			$args['meta_query'] = $meta_query;
+			$args['meta_query'] = $meta_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 		}
 		$all_data = get_posts( $args );
 
@@ -82,6 +82,7 @@ class Members {
 			'notes'          => '',
 			'member_user'    => '',
 			'member_plan_id' => '',
+			'user_name'      => '',
 			'user_email'     => '',
 			'start_date'     => '',
 			'end_date'       => '',
@@ -92,8 +93,11 @@ class Members {
 			$arr['ID']             = $id;
 			$arr['member_user']    = get_post_meta( $id, 'member_user', true );
 			$arr['order_info']     = self::get_user_orders( $arr['member_user'] );
-			$arr['expire_date']    = get_post_meta( $id, 'expire_date', true );
 			$arr['member_plan_id'] = get_post_meta( $id, 'member_plan_id', true );
+			$arr['expire_date']    = get_post_meta( $id, 'expire_date', true );
+			if ( $arr['expire_date'] === '' && ! empty( $arr['member_plan_id'] ) ) {
+				$arr['expire_date'] = get_post_meta( $arr['member_plan_id'], 'expire_date', true );
+			}
 			$arr['start_date']     = get_post_field( 'post_date', $id );
 			$arr['notes']          = get_post_field( 'notes', $id );
 			$arr['end_date']       = self::membership_end_date( $id, $arr['member_plan_id'] );
@@ -254,7 +258,7 @@ class Members {
 
 		if ( $end_date == '' || $end_date == 'unlimited' ) {
 			$status = 'yes';
-		} elseif ( date( 'Y-m-d', strtotime( $end_date ) ) < date( 'Y-m-d' ) ) {
+		} elseif ( gmdate( 'Y-m-d', strtotime( $end_date ) ) < gmdate( 'Y-m-d' ) ) {
 			$status = 'expire';
 		}
 		update_post_meta( $id, 'status', $status );
@@ -372,13 +376,19 @@ class Members {
 		if ( $duration == '' ) {
 			$end_date = 'unlimited';
 		}
+
+		// Member-level expire_date overrides; fall back to plan-level expire_date.
 		$expire_date = get_post_meta( $member_id, 'expire_date', true );
+		if ( $expire_date == '' ) {
+			$expire_date = get_post_meta( $plan_id, 'expire_date', true );
+		}
+
 		if ( $expire_date == '' && $duration !== '' ) {
 			$period     = get_post_meta( $plan_id, 'period', true );
 			$durations  = ' +' . $duration . ' ' . $period;
 			$start_date = get_post_field( 'post_date', $member_id );
-			$start_date = date( 'Y-m-d', strtotime( $start_date ) );
-			$end_date   = date( 'Y-m-d', strtotime( $start_date . $durations ) );
+			$start_date = gmdate( 'Y-m-d', strtotime( $start_date ) );
+			$end_date   = gmdate( 'Y-m-d', strtotime( $start_date . $durations ) );
 		} elseif ( $expire_date !== '' ) {
 			$end_date = $expire_date;
 		}

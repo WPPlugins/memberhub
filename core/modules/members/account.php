@@ -117,7 +117,7 @@ class Account {
             'posts_per_page' => -1,
             'orderby'        => 'date',
             'order'          => 'DESC',
-            'meta_query'     => array(
+            'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
                 array(
                     'key'     => 'member_user',
                     'value'   => $user_id,
@@ -197,7 +197,7 @@ class Account {
                     'post_type'      => MH_MEMBERSHIP_MEMBER,
                     'post_status'    => 'publish',
                     'posts_per_page' => 1,
-                    'meta_query'     => array(
+                    'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
                         'relation' => 'AND',
                         array( 'key' => 'member_user',    'value' => $user_id, 'compare' => '=' ),
                         array( 'key' => 'member_plan_id', 'value' => $plan_id, 'compare' => '=' ),
@@ -301,7 +301,7 @@ class Account {
                         : wc_get_account_endpoint_url( $endpoint );
                 ?>
                     <a href="<?php echo esc_url( $url ); ?>" class="mhp-nav__item<?php echo $is_active ? ' is-active' : ''; ?>">
-                        <?php echo $icon; ?>
+                        <?php echo $icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                         <?php echo esc_html( $label ); ?>
                     </a>
                 <?php endforeach; ?>
@@ -390,7 +390,7 @@ class Account {
     public function cancel_membership() {
 
         if (
-            empty( $_POST['cancel_membership'] ) ||
+            empty( $_POST['cancel_membership'] ) || // phpcs:ignore WordPress.Security.NonceVerification.Missing
             ! is_user_logged_in()
         ) {
             return;
@@ -398,10 +398,10 @@ class Account {
 
         Helper::instance()->verify_nonce(
             'um-account-nonce',
-            sanitize_key( $_POST['um-account-nonce'] )
+            isset( $_POST['um-account-nonce'] ) ? sanitize_key( wp_unslash( $_POST['um-account-nonce'] ) ) : '' // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotValidated
         );
 
-        if ( 'cancel-membership' !== sanitize_key( $_POST['cancel_membership'] ) ) {
+        if ( 'cancel-membership' !== sanitize_key( wp_unslash( $_POST['cancel_membership'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
             return;
         }
 

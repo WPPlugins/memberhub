@@ -4,20 +4,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 $is_pro = class_exists( 'MemberhubPro' );
 
-$action  = isset( $_GET['action'] ) ? sanitize_text_field( $_GET['action'] ) : '';
-$rule_id = isset( $_GET['rule_id'] ) ? sanitize_text_field( $_GET['rule_id'] ) : '';
+$action  = isset( $_GET['action'] ) ? sanitize_text_field( wp_unslash( $_GET['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$rule_id = isset( $_GET['rule_id'] ) ? sanitize_text_field( wp_unslash( $_GET['rule_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $notice  = '';
 $notice_type = 'success';
 
 // Handle save
 if ( isset( $_POST['mh_save_rule'] ) && check_admin_referer( 'mh_rule_action' ) ) {
 	$rules       = get_option( 'mh_access_rules', array() );
-	$rule_name   = sanitize_text_field( $_POST['rule_name'] ?? '' );
-	$rule_type   = sanitize_text_field( $_POST['rule_type'] ?? 'posts' );
-	$rule_action = sanitize_text_field( $_POST['rule_action'] ?? 'hide' );
-	$edit_id     = sanitize_text_field( $_POST['edit_id'] ?? '' );
+	$rule_name   = sanitize_text_field( wp_unslash( $_POST['rule_name'] ?? '' ) );
+	$rule_type   = sanitize_text_field( wp_unslash( $_POST['rule_type'] ?? 'posts' ) );
+	$rule_action = sanitize_text_field( wp_unslash( $_POST['rule_action'] ?? 'hide' ) );
+	$edit_id     = sanitize_text_field( wp_unslash( $_POST['edit_id'] ?? '' ) );
 
 	if ( ! empty( $rule_name ) ) {
 		$rule_data = array( 'name' => $rule_name, 'type' => $rule_type, 'action' => $rule_action );
@@ -146,14 +147,14 @@ $rule_actions = array(
 								value="<?php echo esc_attr( $edit_rule['name'] ); ?>"
 								placeholder="<?php esc_attr_e( 'e.g. Members-only posts', 'memberhub' ); ?>"
 								class="mh-input<?php echo ! $is_pro ? ' mh-select--disabled' : ''; ?>"
-								<?php echo $dis; ?>>
+								<?php echo esc_attr( $dis ); ?>>
 						</div>
 
 						<div class="mh-field-group">
 							<label class="mh-label" for="rule_type"><?php esc_html_e( 'Content Type', 'memberhub' ); ?></label>
 							<select id="rule_type" name="rule_type"
 								class="mh-select<?php echo ! $is_pro ? ' mh-select--disabled' : ''; ?>"
-								<?php echo $dis; ?>>
+								<?php echo esc_attr( $dis ); ?>>
 								<?php foreach ( $content_types as $key => $label ) : ?>
 								<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $edit_rule['type'] ?? 'posts', $key ); ?>><?php echo esc_html( $label ); ?></option>
 								<?php endforeach; ?>
@@ -164,7 +165,7 @@ $rule_actions = array(
 							<label class="mh-label" for="rule_action"><?php esc_html_e( 'Restriction Action', 'memberhub' ); ?></label>
 							<select id="rule_action" name="rule_action"
 								class="mh-select<?php echo ! $is_pro ? ' mh-select--disabled' : ''; ?>"
-								<?php echo $dis; ?>>
+								<?php echo esc_attr( $dis ); ?>>
 								<?php foreach ( $rule_actions as $key => $label ) : ?>
 								<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $edit_rule['action'] ?? 'hide', $key ); ?>><?php echo esc_html( $label ); ?></option>
 								<?php endforeach; ?>

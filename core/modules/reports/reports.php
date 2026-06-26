@@ -4,6 +4,7 @@
 
 	use Membership\Core\Models\Reports;
 
+	// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 	$summary = Reports::membership_summary();
 	extract( $summary );
 

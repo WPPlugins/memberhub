@@ -6,6 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use Membership\Utils\Helper;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 $pages_list = Helper::get_pages_for_select();
 ?>
 
@@ -46,7 +47,7 @@ $pages_list = Helper::get_pages_for_select();
 				<?php echo Helper::is_pro_active() ? '' : 'disabled'; ?>
 			/>
 			<?php if ( ! Helper::is_pro_active() ) : ?>
-			<?php echo mh_pro_tag_markup( 'disable' ); ?>
+			<?php echo mh_pro_tag_markup( 'disable' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			<?php endif; ?>
 			<div class="docs"><?php esc_html_e( 'Replaces {package_url} in the non-member message.', 'memberhub' ); ?></div>
 		</div>

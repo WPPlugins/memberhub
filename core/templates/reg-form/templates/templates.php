@@ -2,6 +2,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 $template   = $template == '' ? 1 : $template;
 $input_type = 'select';
 

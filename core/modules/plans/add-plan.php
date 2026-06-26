@@ -11,8 +11,9 @@ if ( file_exists( Memberhub::base_dir() . 'input-fields.php' ) ) {
 	include_once Memberhub::base_dir() . 'input-fields.php';
 }
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 extract( Helper::instance()->get_settings() );
-$plan_id = ( isset( $_GET['plan_id'] ) ) ? intval( $_GET['plan_id'] ) : '';
+$plan_id = isset( $_GET['plan_id'] ) ? absint( wp_unslash( $_GET['plan_id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $plan    = Plans::get_plan( $plan_id );
 extract( $plan );
 
@@ -286,6 +287,17 @@ $active_modules = Helper::membership_modules();
 									</select>
 								</div>
 								<span class="mh-field-hint"><?php esc_html_e( 'Leave blank for unlimited access.', 'memberhub' ); ?></span>
+							</div>
+							<div class="mh-field-group">
+								<label class="mh-label" for="expire_date"><?php esc_html_e( 'Subscription Expiry Date', 'memberhub' ); ?></label>
+								<div class="mh-input-icon-wrap">
+									<span class="mh-input-icon dashicons dashicons-calendar-alt"></span>
+									<input type="text" id="expire_date" name="expire_date"
+										class="mh-input mh-input--has-icon mh-flatpickr-date"
+										value="<?php echo esc_attr( $expire_date ); ?>"
+										placeholder="<?php esc_attr_e( 'MM/DD/YYYY', 'memberhub' ); ?>">
+								</div>
+								<span class="mh-field-hint"><?php esc_html_e( 'Fixed date when all memberships on this plan expire. Overrides duration.', 'memberhub' ); ?></span>
 							</div>
 						</div>
 

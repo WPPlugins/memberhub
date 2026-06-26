@@ -43,6 +43,7 @@ class Enqueue {
 	 * all admin js files function
 	 */
 	public function admin_get_scripts() {
+		$js_dir     = \Memberhub::assets_dir() . 'js/';
 		$script_arr = array(
 			'um-chart'                => array(
 				'src'     => \Memberhub::assets_url() . 'js/um-chart.js',
@@ -51,7 +52,7 @@ class Enqueue {
 			),
 			'um-admin-js'             => array(
 				'src'     => \Memberhub::assets_url() . 'js/admin.js',
-				'version' => \Memberhub::get_version(),
+				'version' => file_exists( $js_dir . 'admin.js' ) ? filemtime( $js_dir . 'admin.js' ) : \Memberhub::get_version(),
 				'deps'    => array( 'jquery', 'ultimate-member-select2', 'um-flat-picker', 'um-chart', 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-data', 'wp-block-library', 'wp-format-library', 'wp-editor', 'wp-i18n' ),
 			),
 			'ultimate-member-select2' => array(
@@ -75,10 +76,11 @@ class Enqueue {
 	 * @param array
 	 */
 	public function admin_get_styles() {
+		$css_dir = \Memberhub::assets_dir() . 'css/';
 		return array(
 			'ultimate-member-admin'   => array(
 				'src'     => \Memberhub::assets_url() . 'css/admin.css',
-				'version' => \Memberhub::get_version(),
+				'version' => file_exists( $css_dir . 'admin.css' ) ? filemtime( $css_dir . 'admin.css' ) : \Memberhub::get_version(),
 			),
 			'ultimate-member-select2' => array(
 				'src'     => \Memberhub::assets_url() . 'css/select2.css',

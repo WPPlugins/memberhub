@@ -1,9 +1,9 @@
-=== MemberHub – WooCommerce Membership Plugin for Subscriptions & Content Restriction ===
+=== MemberHub ===
 Contributors: markutos987
 Donate link: https://wpbens.com/plugins/memberhub/
 Tags: woocommerce membership, membership plugin, subscription, restrict content, members only
 Tested up to: 7.0
-Stable tag: 1.0.20
+Stable tag: 1.0.21
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -105,7 +105,19 @@ If you like MemberHub, then consider checking out other WordPress plugins made b
 
 == Changelog ==
 
-= 1.0.21 (June 22, 2026) =
+= 1.0.21 (June 26, 2026) =
+New: Add/Edit Member page fully redesigned — single card layout with profile header, horizontal tabs (Plan & Access, Account, Permissions, Activity, Notes), and two-column tab content
+New: Member profile card — avatar with initials, Active/Inactive badge with status dot, last login, member since
+New: Plan & Access tab — assigned plan selector, expiry date picker, Quick Actions (Extend/Pause/Cancel) with color-coded buttons
+New: Current Plan Summary sidebar — plan name, status, start date, expiry, auto-renew
+New: Assignment Preview card in Add mode — updates dynamically when a plan is selected
+Tweak: Removed legacy membership_select_field/membership_checkbox_field helpers — replaced with native mh-field-group markup
+Tweak: Admin CSS and JS now use filemtime() versioning to prevent browser cache issues during development
+Fix: PHP warning — undefined variable $user_name on add member page (added default to get_single_data())
+Fix: PHP warning — null dereference on package.php:45 during AJAX (added object check before ->post_type)
+Fix: Plan name showing as dash — falls back to post title when plan_name meta is empty
+
+= 1.0.20 (June 22, 2026) =
 New: Add New Plan page fully redesigned — two-column card layout with Plan Details, Pricing, Access & Permissions, and Status cards
 New: Plan Categories admin page — create, edit, and delete plan categories stored as WP options
 New: Access Rules admin page — define reusable content access rules assignable to plans
@@ -117,8 +129,6 @@ Tweak: Plan features saved as JSON, entity-decode fix for FILTER_SANITIZE_SPECIA
 Tweak: Admin CSS/JS now loads on Categories and Access Rules pages
 Fix: Categories and Access Rules pages broken due to wp_redirect() after HTML output
 Fix: Pro badge rendering full-width in toggle rows
-
-= 1.0.20 (June 22, 2026) =
 Tweak: User Dashboard UX
 
 = 1.0.19 (May 14, 2026)=

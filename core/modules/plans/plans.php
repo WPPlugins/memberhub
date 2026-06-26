@@ -1,5 +1,7 @@
 <?php if ( ! defined( 'ABSPATH' ) ) {
-	exit;} ?>
+	exit;}
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+?>
 
 <div class="mt-2 mb-2 content-header">
 	<div class="title mr-1"><?php esc_html_e( 'Subscriptions', 'memberhub' ); ?></div>
