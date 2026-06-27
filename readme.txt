@@ -3,7 +3,7 @@ Contributors: markutos987
 Donate link: https://wpbens.com/plugins/memberhub/
 Tags: woocommerce membership, membership plugin, subscription, restrict content, members only
 Tested up to: 7.0
-Stable tag: 1.0.22
+Stable tag: 1.0.23
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -104,6 +104,13 @@ If you like MemberHub, then consider checking out other WordPress plugins made b
 2. screenshot-2
 
 == Changelog ==
+
+= 1.0.23 (June 27, 2026) =
+New: Subscription plans page — search, category filter tabs, per-card badge on thumbnail, category tag, Add to Cart button, per-page count display
+New: Member details page — plan card UX improvements: reduced card size, search + pagination, Add to Cart button when plan has price
+Fix: Recurring billing type disabled when MemberHubPro not active; force one-time for free users
+Fix: Flatpickr calendar clipped by overflow:hidden — fixed with appendTo:document.body
+Fix: Free plan auto-switches billing to one-time and disables recurring fields
 
 = 1.0.22 (June 26, 2026) =
 Improve: Member adding

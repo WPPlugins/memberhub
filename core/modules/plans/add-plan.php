@@ -19,8 +19,8 @@ extract( $plan );
 
 $is_new           = $plan_id === '';
 $page_title       = $is_new
-	? esc_html__( 'Add New Plan', 'memberhub' )
-	: esc_html__( 'Edit Plan', 'memberhub' ) . ': ' . esc_html( $plan_name );
+	? esc_html__( 'Add New Subscription', 'memberhub' )
+	: esc_html__( 'Edit Subscription', 'memberhub' ) . ': ' . esc_html( $plan_name );
 $breadcrumb_label = $is_new ? esc_html__( 'Add New', 'memberhub' ) : esc_html( $plan_name );
 $hide_woo_modules = Helper::hide_block( 'woo_modules' );
 
@@ -50,6 +50,10 @@ if ( ! empty( $plan_features ) ) {
 	}
 }
 
+$is_pro_billing = class_exists( 'MemberHubPro' );
+if ( ! $is_pro_billing && $billing_type === 'recurring' ) {
+	$billing_type = 'one_time'; // force downgrade for free users
+}
 $show_recurring = ( $billing_type === 'recurring' ) ? '' : 'd-none';
 $show_onetime   = ( $billing_type !== 'recurring' ) ? '' : 'd-none';
 $show_customize = ( $access_level === 'customize' ) ? '' : 'd-none';
@@ -59,7 +63,7 @@ $active_modules = Helper::membership_modules();
 <div class="mh-plan-page">
 
 	<div class="mh-breadcrumb">
-		<a href="<?php echo esc_url( admin_url() . 'admin.php?page=um-plans' ); ?>"><?php esc_html_e( 'Plans', 'memberhub' ); ?></a>
+		<a href="<?php echo esc_url( admin_url() . 'admin.php?page=um-plans' ); ?>"><?php esc_html_e( 'Subscriptions', 'memberhub' ); ?></a>
 		<span class="mh-bc-sep">&rsaquo;</span>
 		<span><?php echo esc_html( $breadcrumb_label ); ?></span>
 	</div>
@@ -68,7 +72,7 @@ $active_modules = Helper::membership_modules();
 		<div class="mh-page-header__info">
 			<h1 class="mh-page-title"><?php echo esc_html( $page_title ); ?></h1>
 			<?php if ( $is_new ) : ?>
-			<p class="mh-page-desc"><?php esc_html_e( 'Create a new membership plan and configure access, pricing, and features.', 'memberhub' ); ?></p>
+			<p class="mh-page-desc"><?php esc_html_e( 'Create a new subscription and configure access, pricing, and features.', 'memberhub' ); ?></p>
 			<?php endif; ?>
 		</div>
 		<div class="mh-page-actions">
@@ -77,12 +81,12 @@ $active_modules = Helper::membership_modules();
 				<?php esc_html_e( 'Need help?', 'memberhub' ); ?>
 			</a>
 			<button type="submit" form="membership-settings" class="button button-primary plan-btn admin-button">
-				<?php esc_html_e( 'Save Plan', 'memberhub' ); ?>
+				<?php esc_html_e( 'Save Subscription', 'memberhub' ); ?>
 			</button>
 		</div>
 	</div>
 
-	<form id="membership-settings" class="membership-plan new-plan">
+	<form id="membership-settings" class="membership-plan new-plan" novalidate>
 
 		<input type="hidden" name="ID" id="ID" value="<?php echo esc_attr( $ID ); ?>">
 		<input type="hidden" name="membership_plans" id="membership_plans" value="membership_plans">
@@ -96,25 +100,45 @@ $active_modules = Helper::membership_modules();
 		?>
 		<input type="hidden" name="level_type" id="level_type" value="<?php echo esc_attr( $level_type_val ); ?>">
 
-		<div class="mh-plan-grid">
+		<!-- Tab Nav -->
+		<div class="mh-plan-tabs-nav">
+			<button type="button" class="mh-tab-btn mh-tab-btn--active" data-tab="mh-tab-details">
+				<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+				<?php esc_html_e( 'Details', 'memberhub' ); ?>
+			</button>
+			<button type="button" class="mh-tab-btn" data-tab="mh-tab-multilevel">
+				<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+				<?php esc_html_e( 'Multi-level', 'memberhub' ); ?>
+				<?php if ( ! class_exists( 'MemberHubPro' ) ) : ?>
+				<span class="mh-tab-pro-badge"><?php esc_html_e( 'PRO', 'memberhub' ); ?></span>
+				<?php endif; ?>
+			</button>
+			<button type="button" class="mh-tab-btn" data-tab="mh-tab-pricing">
+				<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+				<?php esc_html_e( 'Pricing', 'memberhub' ); ?>
+			</button>
+		</div>
 
-			<!-- LEFT COLUMN -->
-			<div class="mh-plan-col">
+		<!-- Tab 1: Details -->
+		<div id="mh-tab-details" class="mh-plan-tab-panel">
+			<div class="mh-plan-tab-grid">
 
+				<!-- Left -->
+				<div class="mh-plan-col">
 				<div class="mh-card">
-					<div class="mh-card-header"><?php esc_html_e( 'Plan Details', 'memberhub' ); ?></div>
+					<div class="mh-card-header"><?php esc_html_e( 'Subscription Details', 'memberhub' ); ?></div>
 					<div class="mh-card-body">
 
 						<div class="mh-field-group">
-							<label class="mh-label mh-required" for="plan_name"><?php esc_html_e( 'Plan Name', 'memberhub' ); ?></label>
+							<label class="mh-label mh-required" for="plan_name"><?php esc_html_e( 'Subscription Name', 'memberhub' ); ?></label>
 							<input type="text" id="plan_name" name="plan_name"
 								value="<?php echo esc_attr( $plan_name ); ?>"
-								placeholder="<?php esc_attr_e( 'e.g. Pro Plan', 'memberhub' ); ?>"
+								placeholder="<?php esc_attr_e( 'e.g. Pro Subscription', 'memberhub' ); ?>"
 								class="mh-input" required>
 						</div>
 
 						<div class="mh-field-group">
-							<label class="mh-label mh-required" for="plan_slug"><?php esc_html_e( 'Plan Slug', 'memberhub' ); ?></label>
+							<label class="mh-label mh-required" for="plan_slug"><?php esc_html_e( 'Subscription Slug', 'memberhub' ); ?></label>
 							<input type="text" id="plan_slug" name="plan_slug"
 								value="<?php echo esc_attr( $plan_slug ); ?>"
 								placeholder="<?php esc_attr_e( 'e.g. pro-plan', 'memberhub' ); ?>"
@@ -137,7 +161,7 @@ $active_modules = Helper::membership_modules();
 						</div>
 
 						<div class="mh-field-group">
-							<label class="mh-label" for="plan_category"><?php esc_html_e( 'Plan Category', 'memberhub' ); ?></label>
+							<label class="mh-label" for="plan_category"><?php esc_html_e( 'Subscription Category', 'memberhub' ); ?></label>
 							<select id="plan_category" name="plan_category" class="mh-select">
 								<option value=""><?php esc_html_e( 'Select a category (optional)', 'memberhub' ); ?></option>
 								<?php foreach ( $mh_categories as $cat ) :
@@ -150,8 +174,8 @@ $active_modules = Helper::membership_modules();
 							<span class="mh-field-hint"><?php esc_html_e( 'Help organize your plans.', 'memberhub' ); ?></span>
 						</div>
 
-						<div class="mh-field-group">
-							<label class="mh-label" for="plan_badge"><?php esc_html_e( 'Plan Badge', 'memberhub' ); ?></label>
+						<div class="mh-field-group" id="mh-badge-field">
+							<label class="mh-label" for="plan_badge"><?php esc_html_e( 'Subscription Badge', 'memberhub' ); ?></label>
 							<input type="text" id="plan_badge" name="plan_badge"
 								value="<?php echo esc_attr( $plan_badge ); ?>"
 								placeholder="<?php esc_attr_e( 'e.g. Most Popular', 'memberhub' ); ?>"
@@ -161,11 +185,14 @@ $active_modules = Helper::membership_modules();
 
 					</div>
 				</div><!-- Plan Details -->
+				</div><!-- Left col -->
 
-				<div class="mh-card">
-					<div class="mh-card-header"><?php esc_html_e( 'Plan Features', 'memberhub' ); ?></div>
+				<!-- Right -->
+				<div class="mh-plan-col">
+				<div class="mh-card" id="mh-features-card">
+					<div class="mh-card-header"><?php esc_html_e( 'Subscription Features', 'memberhub' ); ?></div>
 					<div class="mh-card-body">
-						<p class="mh-card-desc"><?php esc_html_e( 'Add features or benefits included in this plan.', 'memberhub' ); ?></p>
+						<p class="mh-card-desc"><?php esc_html_e( 'Add features or benefits included in this subscription.', 'memberhub' ); ?></p>
 						<input type="hidden" id="plan_features" name="plan_features"
 							value="<?php echo esc_attr( $plan_features ); ?>">
 						<ul class="mh-features-list" id="mh-features-list">
@@ -184,12 +211,192 @@ $active_modules = Helper::membership_modules();
 							<?php esc_html_e( 'Add Feature', 'memberhub' ); ?>
 						</button>
 					</div>
-				</div><!-- Plan Features -->
+				</div><!-- Subscription Features -->
 
-			</div><!-- left column -->
+				<div class="mh-card">
+					<div class="mh-card-header"><?php esc_html_e( 'Status', 'memberhub' ); ?></div>
+					<div class="mh-card-body">
+						<div class="mh-status-row">
+							<div class="mh-status-info">
+								<strong><?php esc_html_e( 'Active', 'memberhub' ); ?></strong>
+								<span class="mh-field-hint"><?php esc_html_e( 'Inactive plans are hidden from the pricing page.', 'memberhub' ); ?></span>
+							</div>
+							<label class="input-section custom-switcher">
+								<input type="checkbox" id="status" name="status" value="status"
+									class="switcher-ui-toggle"
+									<?php checked( $status, 'yes' ); ?>>
+								<span class="slider round"></span>
+							</label>
+						</div>
+					</div>
+				</div><!-- Status -->
 
-			<!-- RIGHT COLUMN -->
-			<div class="mh-plan-col mh-plan-col--aside">
+				<div class="mh-card">
+					<div class="mh-card-header"><?php esc_html_e( 'Duration', 'memberhub' ); ?></div>
+					<div class="mh-card-body">
+						<div class="mh-field-group">
+							<label class="mh-label" for="expire_date"><?php esc_html_e( 'Expiry Date', 'memberhub' ); ?></label>
+							<div class="mh-input-icon-wrap">
+								<span class="mh-input-icon dashicons dashicons-calendar-alt"></span>
+								<input type="text" id="expire_date" name="expire_date"
+									class="mh-input mh-input--has-icon mh-flatpickr-date"
+									value="<?php echo esc_attr( $expire_date ); ?>"
+									placeholder="<?php esc_attr_e( 'MM/DD/YYYY', 'memberhub' ); ?>">
+							</div>
+							<span class="mh-field-hint"><?php esc_html_e( 'Fixed date when memberships expire. Overrides duration.', 'memberhub' ); ?></span>
+						</div>
+					</div>
+				</div><!-- Duration -->
+
+				</div><!-- Right col -->
+
+			</div><!-- .mh-plan-tab-grid -->
+		</div><!-- #mh-tab-details -->
+
+		<!-- Tab 2: Multi-level Membership -->
+		<div id="mh-tab-multilevel" class="mh-plan-tab-panel" style="display:none">
+			<div class="mh-plan-tab-single">
+
+				<!-- Multi-level Membership -->
+				<?php
+				$is_pro       = class_exists( 'MemberHubPro' );
+				$access_rules = get_option( 'mh_access_rules', array() );
+				?>
+				<div class="mh-card mh-card--multilevel <?php echo ! $is_pro ? 'mh-card--locked' : ''; ?>">
+					<div class="mh-card-header mh-card-header--flex">
+						<span><?php esc_html_e( 'Multi-level Membership', 'memberhub' ); ?></span>
+						<?php if ( ! $is_pro ) : ?>
+						<a href="https://wpbens.com/plugin/memberhub" target="_blank" class="mh-pro-badge"><?php esc_html_e( 'PRO', 'memberhub' ); ?></a>
+						<?php endif; ?>
+					</div>
+					<div class="mh-card-body">
+						<div class="mh-multilevel-toggle-row">
+							<div class="mh-multilevel-info">
+								<p class="mh-field-hint" style="margin:0;">
+									<?php if ( $is_pro ) : ?>
+									<?php esc_html_e( 'Define pricing tiers under this subscription. Each package has its own price and features.', 'memberhub' ); ?>
+									<?php else : ?>
+									<?php esc_html_e( 'Create tiered packages (e.g. Basic, Standard, Premium) each with its own price and features. Upgrade to Pro to unlock.', 'memberhub' ); ?>
+									<?php endif; ?>
+								</p>
+							</div>
+							<label class="mh-pro-toggle <?php echo ! $is_pro ? 'mh-pro-toggle--locked' : ''; ?>"
+								<?php if ( ! $is_pro ) : ?>title="<?php esc_attr_e( 'Upgrade to Pro to use this feature', 'memberhub' ); ?>"<?php endif; ?>>
+								<input type="checkbox" name="multilevel_enabled" id="multilevel_enabled"
+									value="yes"
+									<?php echo ! $is_pro ? 'disabled' : ''; ?>
+									<?php checked( ! empty( $multilevel_enabled ) && $multilevel_enabled === 'yes' ); ?>>
+								<span class="mh-pro-toggle__track">
+									<span class="mh-pro-toggle__thumb"></span>
+								</span>
+								<?php if ( ! $is_pro ) : ?>
+								<svg class="mh-pro-lock" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+								<?php endif; ?>
+							</label>
+						</div>
+
+						<?php if ( $is_pro ) : ?>
+						<div id="mh-multilevel-packages" class="<?php echo ( empty( $multilevel_enabled ) || $multilevel_enabled !== 'yes' ) ? 'd-none' : ''; ?>">
+
+							<div class="mh-packages-list" id="mh-packages-list">
+								<?php
+								$packages = ! empty( $plan_packages ) ? json_decode( $plan_packages, true ) : array();
+								if ( is_array( $packages ) && ! empty( $packages ) ) :
+									foreach ( $packages as $pkg_i => $pkg ) :
+										$pkg_feats = ! empty( $pkg['features'] ) ? (array) $pkg['features'] : array();
+								?>
+								<div class="mh-pkg-card">
+									<div class="mh-pkg-card__header">
+										<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mh-pkg-drag"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+										<span class="mh-pkg-card__label"><?php echo esc_html( ! empty( $pkg['name'] ) ? $pkg['name'] : esc_html__( 'Package', 'memberhub' ) ); ?></span>
+										<button type="button" class="mh-pkg-remove button-link" title="<?php esc_attr_e( 'Remove package', 'memberhub' ); ?>">&times;</button>
+									</div>
+									<div class="mh-pkg-card__body">
+										<div class="mh-pkg-row">
+											<div class="mh-field-group mh-pkg-field">
+												<label class="mh-label"><?php esc_html_e( 'Package Name', 'memberhub' ); ?></label>
+												<input type="text" class="mh-input mh-pkg-name"
+													value="<?php echo esc_attr( $pkg['name'] ?? '' ); ?>"
+													placeholder="<?php esc_attr_e( 'e.g. Basic', 'memberhub' ); ?>">
+											</div>
+											<div class="mh-field-group mh-pkg-field">
+												<label class="mh-label"><?php esc_html_e( 'Price', 'memberhub' ); ?></label>
+												<div class="mh-input-prefix-wrap">
+													<span class="mh-input-prefix">$</span>
+													<input type="number" class="mh-input mh-input--has-prefix mh-pkg-price"
+														value="<?php echo esc_attr( $pkg['price'] ?? '' ); ?>"
+														placeholder="0.00" step="0.01" min="0">
+												</div>
+											</div>
+										</div>
+										<div class="mh-field-group">
+											<label class="mh-label"><?php esc_html_e( 'Badge', 'memberhub' ); ?></label>
+											<input type="text" class="mh-input mh-pkg-badge"
+												value="<?php echo esc_attr( $pkg['badge'] ?? '' ); ?>"
+												placeholder="<?php esc_attr_e( 'e.g. Most Popular', 'memberhub' ); ?>">
+											<span class="mh-field-hint"><?php esc_html_e( 'Optional label shown on this package.', 'memberhub' ); ?></span>
+										</div>
+										<div class="mh-field-group">
+											<label class="mh-label"><?php esc_html_e( 'Features', 'memberhub' ); ?></label>
+											<ul class="mh-pkg-features-list">
+												<?php foreach ( $pkg_feats as $feat ) : ?>
+												<li class="mh-pkg-feat-item">
+													<span class="dashicons dashicons-menu-alt2 mh-drag-handle"></span>
+													<input type="text" class="mh-input mh-pkg-feat-input"
+														value="<?php echo esc_attr( $feat ); ?>"
+														placeholder="<?php esc_attr_e( 'e.g. Full access to content', 'memberhub' ); ?>">
+													<button type="button" class="mh-pkg-feat-remove button-link">&times;</button>
+												</li>
+												<?php endforeach; ?>
+											</ul>
+											<button type="button" class="mh-pkg-add-feat button">
+												+ <?php esc_html_e( 'Add Feature', 'memberhub' ); ?>
+											</button>
+										</div>
+										<div class="mh-field-group">
+											<label class="mh-label"><?php esc_html_e( 'Access Rules', 'memberhub' ); ?></label>
+											<?php $pkg_rules = ! empty( $pkg['access_rules'] ) ? (array) $pkg['access_rules'] : array(); ?>
+											<?php if ( ! empty( $access_rules ) ) : ?>
+											<?php $valid_rules = array_filter( $access_rules, fn($r) => is_array($r) && !empty($r['id']) ); ?>
+											<select class="mh-pkg-access-rules" multiple>
+												<?php foreach ( $valid_rules as $rule ) : ?>
+												<option value="<?php echo esc_attr( $rule['id'] ); ?>"
+													<?php echo in_array( $rule['id'], $pkg_rules, true ) ? 'selected' : ''; ?>>
+													<?php echo esc_html( $rule['name'] ?? $rule['id'] ); ?>
+												</option>
+												<?php endforeach; ?>
+											</select>
+											<span class="mh-field-hint"><?php esc_html_e( 'Select rules that apply to this package.', 'memberhub' ); ?> <a href="<?php echo esc_url( admin_url( 'admin.php?page=um-access-rules' ) ); ?>" target="_blank"><?php esc_html_e( '+ Create new rule', 'memberhub' ); ?></a></span>
+											<?php else : ?>
+											<p class="mh-field-hint" style="margin:4px 0 0;">
+												<?php esc_html_e( 'No access rules defined yet.', 'memberhub' ); ?>
+												<a href="<?php echo esc_url( admin_url( 'admin.php?page=um-access-rules' ) ); ?>" target="_blank"><?php esc_html_e( '+ Create new rule', 'memberhub' ); ?></a>
+											</p>
+											<?php endif; ?>
+										</div>
+									</div>
+								</div>
+								<?php endforeach;
+								endif; ?>
+							</div>
+
+							<button type="button" id="mh-add-package" class="button mh-add-pkg-btn">
+								+ <?php esc_html_e( 'Add Package', 'memberhub' ); ?>
+							</button>
+							<input type="hidden" name="plan_packages" id="plan_packages" value="<?php echo esc_attr( $plan_packages ?? '' ); ?>">
+
+						</div><!-- #mh-multilevel-packages -->
+						<?php endif; ?>
+
+					</div>
+				</div><!-- Multi-level Membership -->
+
+			</div><!-- .mh-plan-tab-single -->
+		</div><!-- #mh-tab-multilevel -->
+
+		<!-- Tab 3: Pricing -->
+		<div id="mh-tab-pricing" class="mh-plan-tab-panel" style="display:none">
+			<div class="mh-plan-tab-grid">
 
 				<div class="mh-card">
 					<div class="mh-card-header"><?php esc_html_e( 'Pricing', 'memberhub' ); ?></div>
@@ -197,9 +404,12 @@ $active_modules = Helper::membership_modules();
 
 						<div class="mh-field-group">
 							<label class="mh-label" for="billing_type"><?php esc_html_e( 'Billing Type', 'memberhub' ); ?></label>
-							<select id="billing_type" name="billing_type" class="mh-select">
-								<option value="recurring" <?php selected( $billing_type, 'recurring' ); ?>><?php esc_html_e( 'Recurring', 'memberhub' ); ?></option>
-								<option value="one_time"  <?php selected( $billing_type, 'one_time' ); ?>><?php esc_html_e( 'One-time', 'memberhub' ); ?></option>
+							<input type="hidden" id="billing_type_hidden" name="billing_type" value="<?php echo esc_attr( $billing_type ); ?>">
+						<select id="billing_type" class="mh-select">
+								<option value="recurring" <?php selected( $billing_type, 'recurring' ); ?> <?php disabled( ! $is_pro_billing, true ); ?>>
+									<?php esc_html_e( 'Recurring', 'memberhub' ); ?><?php if ( ! $is_pro_billing ) : ?> (PRO)<?php endif; ?>
+								</option>
+								<option value="one_time" <?php selected( $billing_type, 'one_time' ); ?>><?php esc_html_e( 'One-time', 'memberhub' ); ?></option>
 							</select>
 						</div>
 
@@ -272,34 +482,6 @@ $active_modules = Helper::membership_modules();
 							</div>
 						</div>
 
-						<!-- One-time expiration settings -->
-						<div class="mh-onetime-detail <?php echo esc_attr( $show_onetime ); ?>">
-							<div class="mh-field-group">
-								<label class="mh-label"><?php esc_html_e( 'Plan Duration', 'memberhub' ); ?></label>
-								<div class="mh-trial-pair">
-									<input type="number" id="duration" name="duration"
-										value="<?php echo esc_attr( $duration ?: '' ); ?>"
-										min="0" class="mh-input" placeholder="0">
-									<select id="period" name="period" class="mh-select">
-										<?php foreach ( $duration_periods as $dk => $dl ) : ?>
-										<option value="<?php echo esc_attr( $dk ); ?>" <?php selected( $period, $dk ); ?>><?php echo esc_html( $dl ); ?></option>
-										<?php endforeach; ?>
-									</select>
-								</div>
-								<span class="mh-field-hint"><?php esc_html_e( 'Leave blank for unlimited access.', 'memberhub' ); ?></span>
-							</div>
-							<div class="mh-field-group">
-								<label class="mh-label" for="expire_date"><?php esc_html_e( 'Subscription Expiry Date', 'memberhub' ); ?></label>
-								<div class="mh-input-icon-wrap">
-									<span class="mh-input-icon dashicons dashicons-calendar-alt"></span>
-									<input type="text" id="expire_date" name="expire_date"
-										class="mh-input mh-input--has-icon mh-flatpickr-date"
-										value="<?php echo esc_attr( $expire_date ); ?>"
-										placeholder="<?php esc_attr_e( 'MM/DD/YYYY', 'memberhub' ); ?>">
-								</div>
-								<span class="mh-field-hint"><?php esc_html_e( 'Fixed date when all memberships on this plan expire. Overrides duration.', 'memberhub' ); ?></span>
-							</div>
-						</div>
 
 						<!-- Kept hidden for JS backward compat — synced from billing_type -->
 						<div style="display:none">
@@ -390,28 +572,12 @@ $active_modules = Helper::membership_modules();
 					</div>
 				</div><!-- Access & Permissions -->
 
-				<div class="mh-card">
-					<div class="mh-card-header"><?php esc_html_e( 'Status', 'memberhub' ); ?></div>
-					<div class="mh-card-body">
-						<div class="mh-status-row">
-							<div class="mh-status-info">
-								<strong><?php esc_html_e( 'Active', 'memberhub' ); ?></strong>
-								<span class="mh-field-hint"><?php esc_html_e( 'Inactive plans are hidden from the pricing page.', 'memberhub' ); ?></span>
-							</div>
-							<label class="input-section custom-switcher">
-								<input type="checkbox" id="status" name="status" value="status"
-									class="switcher-ui-toggle"
-									<?php checked( $status, 'yes' ); ?>>
-								<span class="slider round"></span>
-							</label>
-						</div>
-					</div>
-				</div><!-- Status -->
+			</div><!-- .mh-plan-tab-grid -->
+		</div><!-- #mh-tab-pricing -->
 
-			</div><!-- right column -->
-
-		</div><!-- .mh-plan-grid -->
-
+		<script>
+		var mhAccessRules = <?php echo wp_json_encode( array_values( array_filter( (array) get_option( 'mh_access_rules', array() ), function( $r ) { return is_array( $r ) && ! empty( $r['id'] ); } ) ) ); ?>;
+		</script>
 		<script>
 		(function($){
 			function syncBillingType(animate) {
@@ -438,8 +604,37 @@ $active_modules = Helper::membership_modules();
 					$('.mh-billing-period-wrap').addClass('d-none');
 				}
 			}
-			$('#billing_type').on('change', function(){ syncBillingType(true); });
-			syncBillingType(false);
+			function syncFreeplan(animate) {
+				var price = parseFloat( $('#subscription_price').val() ) || 0;
+				var $bt   = $('#billing_type');
+				if ( price <= 0 ) {
+					$bt.val('one_time').prop('disabled', true);
+					$('#billing_type_hidden').val('one_time');
+					$('.mh-billing-period-wrap, .mh-recurring-detail').addClass('d-none');
+					$('#recurring_subscription').prop('checked', false);
+					if ( animate ) {
+						$('.mh-onetime-detail').removeClass('d-none').hide().slideDown(200);
+					} else {
+						$('.mh-onetime-detail').removeClass('d-none');
+					}
+				} else {
+					$bt.prop('disabled', false);
+					syncBillingType(animate);
+				}
+			}
+
+			$('#billing_type').on('change', function(){
+				<?php if ( ! $is_pro_billing ) : ?>
+				if ( $(this).val() === 'recurring' ) {
+					$(this).val('one_time');
+					return;
+				}
+				<?php endif; ?>
+				$('#billing_type_hidden').val($(this).val());
+				syncBillingType(true);
+			});
+			$('#subscription_price').on('input change', function(){ syncFreeplan(true); });
+			syncFreeplan(false);
 
 			$('input[name="access_level"]').on('change', function(){
 				if ($(this).val() === 'customize') {
@@ -503,8 +698,220 @@ $active_modules = Helper::membership_modules();
 
 			$(document).on('input', '.mh-feature-input', serializeFeatures);
 
-			$('#membership-settings').on('submit', function(){
+			$('#membership-settings').on('submit', function(e){
 				serializeFeatures();
+				serializePackages();
+
+				// Validate required fields — switch to correct tab if hidden
+				var valid = true;
+				$(this).find('[required]').each(function(){
+					if ( ! $.trim( $(this).val() ) ) {
+						var $panel = $(this).closest('.mh-plan-tab-panel');
+						if ( $panel.length && ! $panel.is(':visible') ) {
+							var tabId = $panel.attr('id');
+							$('.mh-tab-btn').removeClass('mh-tab-btn--active');
+							$('[data-tab="' + tabId + '"]').addClass('mh-tab-btn--active');
+							$('.mh-plan-tab-panel').hide();
+							$panel.show();
+						}
+						$(this).focus();
+						$(this).addClass('mh-input--error');
+						valid = false;
+						return false; // break
+					} else {
+						$(this).removeClass('mh-input--error');
+					}
+				});
+
+				if ( ! valid ) {
+					e.preventDefault();
+				}
+			});
+
+			// Multi-level membership toggle — hide/show features card, badge field, and Pricing tab
+			function syncMultilevel(animate) {
+				var on = $('#multilevel_enabled').is(':checked');
+				var $pricingBtn = $('[data-tab="mh-tab-pricing"]');
+				if (on) {
+					if (animate) {
+						$('#mh-features-card').slideUp(200);
+						$('#mh-badge-field').slideUp(200);
+						$('#mh-multilevel-packages').removeClass('d-none').hide().slideDown(200);
+					} else {
+						$('#mh-features-card').hide();
+						$('#mh-badge-field').hide();
+						$('#mh-multilevel-packages').removeClass('d-none');
+					}
+					// Hide Pricing tab; if active switch to Details
+					$pricingBtn.hide();
+					if ($pricingBtn.hasClass('mh-tab-btn--active')) {
+						$pricingBtn.removeClass('mh-tab-btn--active');
+						$('[data-tab="mh-tab-details"]').addClass('mh-tab-btn--active');
+						$('.mh-plan-tab-panel').hide();
+						$('#mh-tab-details').show();
+					}
+				} else {
+					if (animate) {
+						$('#mh-features-card').slideDown(200);
+						$('#mh-badge-field').slideDown(200);
+						$('#mh-multilevel-packages').slideUp(200, function(){ $(this).addClass('d-none'); });
+					} else {
+						$('#mh-features-card').show();
+						$('#mh-badge-field').show();
+						if ($('#multilevel_enabled').length) {
+							$('#mh-multilevel-packages').addClass('d-none');
+						}
+					}
+					$pricingBtn.show();
+				}
+			}
+			$('#multilevel_enabled').on('change', function(){ syncMultilevel(true); });
+			syncMultilevel(false);
+
+			function buildPkgCard(name, price, badge, features, selectedRules) {
+				name          = name          || '';
+				price         = price         || '';
+				badge         = badge         || '';
+				features      = features      || [];
+				selectedRules = selectedRules || [];
+				var rulesBody = '';
+				if (mhAccessRules && mhAccessRules.length) {
+					var opts = '';
+					mhAccessRules.forEach(function(r){
+						var sel = selectedRules.indexOf(r.id) !== -1 ? ' selected' : '';
+						opts += '<option value="' + $('<div>').text(r.id).html() + '"' + sel + '>' + $('<div>').text(r.name || r.id).html() + '</option>';
+					});
+					rulesBody = '<select class="mh-pkg-access-rules" multiple>' + opts + '</select>'
+						+ '<span class="mh-field-hint"><?php echo esc_js( esc_html__( 'Select rules that apply to this package.', 'memberhub' ) ); ?> <a href="<?php echo esc_js( esc_url( admin_url( 'admin.php?page=um-access-rules' ) ) ); ?>" target="_blank"><?php echo esc_js( esc_html__( '+ Create new rule', 'memberhub' ) ); ?></a></span>';
+				} else {
+					rulesBody = '<p class="mh-field-hint" style="margin:4px 0 0;"><?php echo esc_js( esc_html__( 'No access rules defined yet.', 'memberhub' ) ); ?> <a href="<?php echo esc_js( esc_url( admin_url( 'admin.php?page=um-access-rules' ) ) ); ?>" target="_blank"><?php echo esc_js( esc_html__( '+ Create new rule', 'memberhub' ) ); ?></a></p>';
+				}
+				var rulesHtml = '<div class="mh-field-group">'
+					+ '<label class="mh-label"><?php echo esc_js( esc_html__( 'Access Rules', 'memberhub' ) ); ?></label>'
+					+ rulesBody
+					+ '</div>';
+				var featItems = '';
+				features.forEach(function(f){
+					featItems += buildFeatItem(f);
+				});
+				return '<div class="mh-pkg-card">'
+					+ '<div class="mh-pkg-card__header">'
+					+   '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mh-pkg-drag"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>'
+					+   '<span class="mh-pkg-card__label"><?php echo esc_js( esc_html__( 'Package', 'memberhub' ) ); ?></span>'
+					+   '<button type="button" class="mh-pkg-remove button-link" title="<?php echo esc_js( esc_html__( 'Remove package', 'memberhub' ) ); ?>">&times;</button>'
+					+ '</div>'
+					+ '<div class="mh-pkg-card__body">'
+					+   '<div class="mh-pkg-row">'
+					+     '<div class="mh-field-group mh-pkg-field">'
+					+       '<label class="mh-label"><?php echo esc_js( esc_html__( 'Package Name', 'memberhub' ) ); ?></label>'
+					+       '<input type="text" class="mh-input mh-pkg-name" value="' + $('<div>').text(name).html() + '" placeholder="<?php echo esc_js( esc_html__( 'e.g. Basic', 'memberhub' ) ); ?>">'
+					+     '</div>'
+					+     '<div class="mh-field-group mh-pkg-field">'
+					+       '<label class="mh-label"><?php echo esc_js( esc_html__( 'Price', 'memberhub' ) ); ?></label>'
+					+       '<div class="mh-input-prefix-wrap"><span class="mh-input-prefix">$</span>'
+					+         '<input type="number" class="mh-input mh-input--has-prefix mh-pkg-price" value="' + $('<div>').text(price).html() + '" placeholder="0.00" step="0.01" min="0">'
+					+       '</div>'
+					+     '</div>'
+					+   '</div>'
+					+   '<div class="mh-field-group">'
+					+     '<label class="mh-label"><?php echo esc_js( esc_html__( 'Badge', 'memberhub' ) ); ?></label>'
+					+     '<input type="text" class="mh-input mh-pkg-badge" value="' + $('<div>').text(badge).html() + '" placeholder="<?php echo esc_js( esc_html__( 'e.g. Most Popular', 'memberhub' ) ); ?>">'
+					+     '<span class="mh-field-hint"><?php echo esc_js( esc_html__( 'Optional label shown on this package.', 'memberhub' ) ); ?></span>'
+					+   '</div>'
+					+   '<div class="mh-field-group">'
+					+     '<label class="mh-label"><?php echo esc_js( esc_html__( 'Features', 'memberhub' ) ); ?></label>'
+					+     '<ul class="mh-pkg-features-list">' + featItems + '</ul>'
+					+     '<button type="button" class="mh-pkg-add-feat button">+ <?php echo esc_js( esc_html__( 'Add Feature', 'memberhub' ) ); ?></button>'
+					+   '</div>'
+					+   rulesHtml
+					+ '</div>'
+					+ '</div>';
+			}
+
+			function buildFeatItem(val) {
+				val = val || '';
+				return '<li class="mh-pkg-feat-item">'
+					+ '<span class="dashicons dashicons-menu-alt2 mh-drag-handle"></span>'
+					+ '<input type="text" class="mh-input mh-pkg-feat-input" value="' + $('<div>').text(val).html() + '" placeholder="<?php echo esc_js( esc_html__( 'e.g. Full access to content', 'memberhub' ) ); ?>">'
+					+ '<button type="button" class="mh-pkg-feat-remove button-link">&times;</button>'
+					+ '</li>';
+			}
+
+			function serializePackages() {
+				var packages = [];
+				$('#mh-packages-list .mh-pkg-card').each(function(){
+					var name  = $.trim($(this).find('.mh-pkg-name').val());
+					var price = $.trim($(this).find('.mh-pkg-price').val());
+					var badge = $.trim($(this).find('.mh-pkg-badge').val());
+					var feats = [];
+					$(this).find('.mh-pkg-feat-input').each(function(){
+						var v = $.trim($(this).val());
+						if (v) feats.push(v);
+					});
+					var rules = [];
+					$(this).find('.mh-pkg-access-rules option:selected').each(function(){
+						rules.push($(this).val());
+					});
+					packages.push({ name: name, price: price, badge: badge, features: feats, access_rules: rules });
+					// update card label
+					$(this).find('.mh-pkg-card__label').text(name || '<?php echo esc_js( esc_html__( 'Package', 'memberhub' ) ); ?>');
+				});
+				$('#plan_packages').val(JSON.stringify(packages));
+			}
+
+			function initPkgSelect2() {
+				$('.mh-pkg-access-rules').each(function(){
+					if ( ! $(this).hasClass('select2-hidden-accessible') ) {
+						$(this).select2({
+							placeholder: '<?php echo esc_js( esc_html__( 'Select access rules...', 'memberhub' ) ); ?>',
+							allowClear: true,
+							width: '100%'
+						});
+					}
+				});
+			}
+
+			// Init on page load — deferred so footer scripts (Select2) are loaded first
+			$(document).ready(function(){ initPkgSelect2(); });
+
+			// Re-init after new package added
+			$(document).on('click', '#mh-add-package', function(){
+				var $card = $(buildPkgCard('', '', '', [], []));
+				$('#mh-packages-list').append($card);
+				$card.find('.mh-pkg-access-rules').select2({
+					placeholder: '<?php echo esc_js( esc_html__( 'Select access rules...', 'memberhub' ) ); ?>',
+					allowClear: true,
+					width: '100%'
+				});
+			});
+
+			$(document).on('click', '.mh-pkg-remove', function(){
+				var $card = $(this).closest('.mh-pkg-card');
+				$card.find('.mh-pkg-access-rules').select2('destroy');
+				$card.remove();
+				serializePackages();
+			});
+
+			$(document).on('click', '.mh-pkg-add-feat', function(){
+				$(this).closest('.mh-field-group').find('.mh-pkg-features-list').append(buildFeatItem());
+			});
+
+			$(document).on('click', '.mh-pkg-feat-remove', function(){
+				$(this).closest('.mh-pkg-feat-item').remove();
+				serializePackages();
+			});
+
+			$(document).on('input', '.mh-pkg-name, .mh-pkg-price, .mh-pkg-badge, .mh-pkg-feat-input', serializePackages);
+			$(document).on('change', '.mh-pkg-access-rules', serializePackages);
+			$(document).on('select2:select select2:unselect', '.mh-pkg-access-rules', serializePackages);
+
+			// Tab switching
+			$(document).on('click', '.mh-tab-btn', function(){
+				var target = $(this).data('tab');
+				$('.mh-tab-btn').removeClass('mh-tab-btn--active');
+				$(this).addClass('mh-tab-btn--active');
+				$('.mh-plan-tab-panel').hide();
+				$('#' + target).show();
 			});
 		}(jQuery));
 		</script>

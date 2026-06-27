@@ -63,8 +63,35 @@ class Table extends \WP_List_Table {
 	}
 
 	
+	protected function column_durations( $item ) {
+		if ( ! empty( $item['multilevel_enabled'] ) && $item['multilevel_enabled'] === 'yes' ) {
+			$packages = ! empty( $item['plan_packages'] ) ? json_decode( $item['plan_packages'], true ) : array();
+			$count    = is_array( $packages ) ? count( $packages ) : 0;
+			return '<span style="color:#1d4ed8;font-weight:600;">Multi-level</span>'
+				. ( $count ? ' &bull; ' . $count . ' package' . ( $count !== 1 ? 's' : '' ) : '' );
+		}
+		return ! empty( $item['durations'] ) ? esc_html( $item['durations'] ) : '&mdash;';
+	}
+
 	protected function column_price( $item ) {
-		return Helper::level_price($item);
+		if ( ! empty( $item['multilevel_enabled'] ) && $item['multilevel_enabled'] === 'yes' ) {
+			$packages = ! empty( $item['plan_packages'] ) ? json_decode( $item['plan_packages'], true ) : array();
+			if ( ! empty( $packages ) && is_array( $packages ) ) {
+				$lines = array();
+				foreach ( $packages as $pkg ) {
+					$name  = ! empty( $pkg['name'] ) ? esc_html( $pkg['name'] ) : '&mdash;';
+					$price = isset( $pkg['price'] ) && $pkg['price'] !== '' ? esc_html( Helper::currency_symbol() . $pkg['price'] ) : '&mdash;';
+					$lines[] = '<span>' . $name . ': <strong>' . $price . '</strong></span>';
+				}
+				return implode( '<br>', $lines );
+			}
+			return '&mdash;';
+		}
+		return Helper::level_price( $item );
+	}
+
+	protected function column_expire_date( $item ) {
+		return ! empty( $item['expire_date'] ) ? esc_html( $item['expire_date'] ) : '&mdash;';
 	}
 
 	/**

@@ -160,7 +160,24 @@ foreach ( $memberships as $m ) {
 $memberships = $deduped;
 
 $primary = $memberships[0];
-$history = $memberships; // show all orders including the current one
+$history = $memberships;
+
+// ── Per-plan price + cart link ────────────────────────────────────────────
+foreach ( $history as &$m ) {
+	$pid        = $m['plan_id'];
+	$sub_price  = $pid ? (float) get_post_meta( $pid, 'subscription_price', true ) : 0;
+	$woo_pid    = $pid ? (int) get_post_meta( $pid, 'plan_product', true ) : 0;
+	$m['price'] = '';
+	$m['cart_url'] = '';
+	if ( $sub_price > 0 ) {
+		$symbol         = function_exists( 'get_woocommerce_currency_symbol' ) ? get_woocommerce_currency_symbol() : '$';
+		$m['price']     = $symbol . number_format( $sub_price, 2 );
+		if ( $woo_pid && function_exists( 'wc_get_cart_url' ) ) {
+			$m['cart_url'] = esc_url( add_query_arg( 'add-to-cart', $woo_pid, wc_get_cart_url() ) );
+		}
+	}
+}
+unset( $m );
 
 // ── Recurring details for primary plan ───────────────────────────────────
 $is_recurring      = ( $primary['plan_id'] && get_post_meta( $primary['plan_id'], 'recurring_subscription', true ) === 'yes' );
@@ -270,25 +287,87 @@ if ( class_exists( 'MembershipPro\Core\Modules\Courses\Courses' ) ) {
 	<!-- ══ MEMBERSHIP HISTORY ═══════════════════════════════════════ -->
 	<?php if ( count( $history ) > 0 ) : ?>
 		<div class="mh-history">
-			<div class="mh-history__title"><?php esc_html_e( 'Membership History', 'memberhub' ); ?></div>
+			<div class="mh-history__header">
+				<div class="mh-history__title"><?php esc_html_e( 'Membership History', 'memberhub' ); ?></div>
+				<div class="mh-history__search-wrap">
+					<input type="text" id="mh-history-search" class="mh-history__search" placeholder="<?php esc_attr_e( 'Search plans...', 'memberhub' ); ?>">
+				</div>
+			</div>
+			<div id="mh-history-list">
 			<?php foreach ( $history as $m ) : ?>
-				<div class="mh-history__row">
+				<div class="mh-history__row" data-plan="<?php echo esc_attr( strtolower( $m['plan_name'] ) ); ?>">
 					<div class="mh-history__info">
 						<span class="mh-history__plan"><?php echo esc_html( $m['plan_name'] ?: __( 'Plan', 'memberhub' ) ); ?></span>
-						<?php if ( $m['start_date'] ) : ?>
-							<span class="mh-history__date">
-								<?php // translators: %s is the membership start date. ?>
-								<?php printf( esc_html__( 'Started %s', 'memberhub' ), esc_html( MembersModel::format_date_col( $m['start_date'] ) ) ); ?>
-							</span>
-						<?php endif; ?>
+						<span class="mh-history__meta">
+							<?php if ( $m['start_date'] ) : ?>
+								<span class="mh-history__date"><?php printf( esc_html__( 'Started %s', 'memberhub' ), esc_html( MembersModel::format_date_col( $m['start_date'] ) ) ); ?></span>
+							<?php endif; ?>
+							<?php if ( $m['price'] ) : ?>
+								<span class="mh-history__price"><?php echo esc_html( $m['price'] ); ?></span>
+							<?php endif; ?>
+						</span>
 					</div>
-					<span class="mh-status-badge <?php echo esc_attr( mh_status_badge_cls( $m['raw_status'] ) ); ?>">
-						<?php echo esc_html( $m['status_label'] ); ?>
-					</span>
+					<div class="mh-history__actions">
+						<?php if ( $m['cart_url'] ) : ?>
+							<a href="<?php echo esc_url( $m['cart_url'] ); ?>" class="mh-btn-cart"><?php esc_html_e( 'Add to Cart', 'memberhub' ); ?></a>
+						<?php endif; ?>
+						<span class="mh-status-badge <?php echo esc_attr( mh_status_badge_cls( $m['raw_status'] ) ); ?>">
+							<?php echo esc_html( $m['status_label'] ); ?>
+						</span>
+					</div>
 				</div>
 			<?php endforeach; ?>
+			</div>
+			<div id="mh-history-pagination" class="mh-history__pagination"></div>
 		</div>
 	<?php endif; ?>
+
+	<script>
+	(function(){
+		var PER_PAGE = 5;
+		var list     = document.getElementById('mh-history-list');
+		var search   = document.getElementById('mh-history-search');
+		var pagWrap  = document.getElementById('mh-history-pagination');
+		if (!list) return;
+
+		function rows() { return Array.from(list.querySelectorAll('.mh-history__row')); }
+
+		function filter() {
+			var q = search ? search.value.toLowerCase().trim() : '';
+			rows().forEach(function(r){
+				var match = !q || (r.dataset.plan || '').indexOf(q) !== -1;
+				r.style.display = match ? '' : 'none';
+			});
+			paginate(1);
+		}
+
+		function paginate(page) {
+			var visible = rows().filter(function(r){ return r.style.display !== 'none'; });
+			var total   = Math.ceil(visible.length / PER_PAGE);
+			page        = Math.max(1, Math.min(page, total || 1));
+			visible.forEach(function(r, i){
+				r.style.display = (i >= (page-1)*PER_PAGE && i < page*PER_PAGE) ? '' : 'none';
+			});
+			renderPager(page, total);
+		}
+
+		function renderPager(cur, total) {
+			if (!pagWrap) return;
+			if (total <= 1) { pagWrap.innerHTML = ''; return; }
+			var html = '';
+			for (var i = 1; i <= total; i++) {
+				html += '<button class="mh-page-btn' + (i===cur ? ' mh-page-btn--active' : '') + '" data-page="'+i+'">'+i+'</button>';
+			}
+			pagWrap.innerHTML = html;
+			pagWrap.querySelectorAll('.mh-page-btn').forEach(function(btn){
+				btn.addEventListener('click', function(){ paginate(+this.dataset.page); });
+			});
+		}
+
+		if (search) search.addEventListener('input', filter);
+		paginate(1);
+	})();
+	</script>
 
 </div>
 

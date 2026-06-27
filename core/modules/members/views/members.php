@@ -26,12 +26,12 @@ $lists = array(
 	'plan_id'       => ! empty( $_GET['plan'] ) ? sanitize_text_field( wp_unslash( $_GET['plan'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 );
 ?>
-<div class="mh-members-page">
+<div class="mh-admin-page">
 
-	<div class="mh-members-header">
-		<div class="mh-members-header__title-row">
+	<div class="mh-admin-header">
+		<div class="mh-admin-header__title-row">
 			<h1 class="mh-page-title"><?php esc_html_e( 'Members', 'memberhub' ); ?></h1>
-			<a href="<?php echo esc_url( admin_url( 'admin.php?page=um-members&member=new-member' ) ); ?>" class="button button-primary admin-button mh-new-member-btn">
+			<a href="<?php echo esc_url( admin_url( 'admin.php?page=um-members&member=new-member' ) ); ?>" class="button button-primary admin-button mh-admin-action-btn">
 				<?php esc_html_e( '+ New Member', 'memberhub' ); ?>
 			</a>
 		</div>

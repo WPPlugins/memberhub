@@ -213,6 +213,10 @@ class Plans {
 			} else {
 				$rule_arr['billing_type']   = $saved_billing_type;
 			}
+			$rule_arr['expire_date']        = get_post_meta( $id, 'expire_date', true );
+			$rule_arr['multilevel_enabled'] = get_post_meta( $id, 'multilevel_enabled', true );
+			$raw_packages                   = get_post_meta( $id, 'plan_packages', true );
+			$rule_arr['plan_packages']      = ! empty( $raw_packages ) ? wp_specialchars_decode( (string) $raw_packages, ENT_QUOTES ) : '';
 		}
 
 		return $rule_arr;

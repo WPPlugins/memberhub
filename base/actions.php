@@ -54,6 +54,9 @@ class Actions {
 			if ( ! empty( $params['plan_features'] ) ) {
 				$params['plan_features'] = wp_specialchars_decode( $params['plan_features'], ENT_QUOTES );
 			}
+			if ( ! empty( $params['plan_packages'] ) ) {
+				$params['plan_packages'] = wp_specialchars_decode( $params['plan_packages'], ENT_QUOTES );
+			}
 			$this->insert_membership_data( $params, $title, MH_MEMBER_PLAN );
 			$message = esc_html__( 'Membership Plan Added Successfully', 'memberhub' );
 		} elseif ( ! empty( $params['membership_members'] ) && $params['membership_members'] == 'membership_members' ) {
