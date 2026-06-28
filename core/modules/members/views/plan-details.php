@@ -219,15 +219,14 @@ if ( $is_recurring ) {
 }
 
 // ── Date label / value for stat card ─────────────────────────────────────
-if ( $is_recurring && $next_payment_date ) {
-	$date_label = __( 'Renewal Date', 'memberhub' );
-	$date_value = esc_html( $next_payment_date );
-} elseif ( $primary['end_date'] ) {
-	$date_label = __( 'Renewal Date', 'memberhub' );
-	$date_value = MembersModel::membership_end_date_text( $primary['end_date'] );
-} else {
-	$date_label = __( 'Renewal Date', 'memberhub' );
-	$date_value = '';
+$date_label = __( 'Renewal Date', 'memberhub' );
+$date_value = '';
+if ( $primary['is_active'] ) {
+	if ( $is_recurring && $next_payment_date ) {
+		$date_value = esc_html( $next_payment_date );
+	} elseif ( $primary['end_date'] && $primary['end_date'] !== 'unlimited' ) {
+		$date_value = MembersModel::membership_end_date_text( $primary['end_date'] );
+	}
 }
 
 // ── Course count ──────────────────────────────────────────────────────────
@@ -239,40 +238,40 @@ if ( class_exists( 'MembershipPro\Core\Modules\Courses\Courses' ) ) {
 
 <div class="mh-account-wrap">
 
-	<!-- ══ TOP BOX ══════════════════════════════════════════════════ -->
-	<div class="mh-top-box">
-		<div class="mh-top-box__info">
-			<h1 class="mh-top-box__title"><?php esc_html_e( 'Membership Dashboard', 'memberhub' ); ?></h1>
-			<p class="mh-top-box__subtitle"><?php esc_html_e( 'Manage your membership and course details.', 'memberhub' ); ?></p>
-		</div>
-		<?php if ( ! $primary['is_cancelled'] && ! $primary['is_expired'] ) : ?>
-		<div class="mh-top-buttons">
-			<?php if ( $renew_link ) : ?>
-				<a href="<?php echo esc_url( $renew_link ); ?>" class="mh-btn-top-primary">
-					<?php esc_html_e( 'Renew Membership', 'memberhub' ); ?>
-				</a>
-			<?php endif; ?>
-			<form method="post" class="mh-top-buttons__form">
-				<?php echo wp_nonce_field( 'um-account-nonce', 'um-account-nonce', true, false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-				<button type="submit" name="cancel_membership" value="cancel-membership" class="mh-btn-top-ghost cancel-membership">
-					<?php esc_html_e( 'Cancel Membership', 'memberhub' ); ?>
-				</button>
-			</form>
-		</div>
-		<?php endif; ?>
-	</div>
 
 	<!-- ══ STATS GRID ════════════════════════════════════════════════ -->
+	<style>
+	.mh-stat-card { border-left: 3px solid #e5e7eb; }
+	.mh-stat-card--plan  { border-left-color: #1a56db; }
+	.mh-stat-card--course { border-left-color: #7c3aed; }
+	.mh-stat-card--date  { border-left-color: #16a34a; }
+	.mh-stat-card__icon { margin-bottom: 6px; line-height: 0; }
+	</style>
 	<div class="mh-stats-grid">
-		<div class="mh-stat-card">
+		<div class="mh-stat-card mh-stat-card--plan">
+			<div class="mh-stat-card__icon" style="color:#1a56db">
+				<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+			</div>
 			<p class="mh-stat-card__label"><?php esc_html_e( 'Active Plan', 'memberhub' ); ?></p>
-			<h2 class="mh-stat-card__value"><?php echo esc_html( $primary['plan_name'] ?: '—' ); ?></h2>
+			<h2 class="mh-stat-card__value">
+				<?php if ( $primary['is_active'] ) : ?>
+					<?php echo esc_html( $primary['plan_name'] ?: '—' ); ?>
+				<?php else : ?>
+					<span style="color:#9ca3af">—</span>
+				<?php endif; ?>
+			</h2>
 		</div>
-		<div class="mh-stat-card">
+		<div class="mh-stat-card mh-stat-card--course">
+			<div class="mh-stat-card__icon" style="color:#7c3aed">
+				<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+			</div>
 			<p class="mh-stat-card__label"><?php esc_html_e( 'Courses', 'memberhub' ); ?></p>
 			<h2 class="mh-stat-card__value"><?php echo esc_html( $course_count ); ?></h2>
 		</div>
-		<div class="mh-stat-card">
+		<div class="mh-stat-card mh-stat-card--date">
+			<div class="mh-stat-card__icon" style="color:#16a34a">
+				<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+			</div>
 			<p class="mh-stat-card__label"><?php echo esc_html( $date_label ); ?></p>
 			<h2 class="mh-stat-card__value">
 				<?php if ( $date_value ) : ?>
@@ -295,9 +294,14 @@ if ( class_exists( 'MembershipPro\Core\Modules\Courses\Courses' ) ) {
 			</div>
 			<div id="mh-history-list">
 			<?php foreach ( $history as $m ) : ?>
-				<div class="mh-history__row" data-plan="<?php echo esc_attr( strtolower( $m['plan_name'] ) ); ?>">
+				<div class="mh-history__row" data-plan="<?php echo esc_attr( strtolower( $m['plan_name'] ) ); ?>" style="display:block !important;">
 					<div class="mh-history__info">
-						<span class="mh-history__plan"><?php echo esc_html( $m['plan_name'] ?: __( 'Plan', 'memberhub' ) ); ?></span>
+						<span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+							<span class="mh-history__plan"><?php echo esc_html( $m['plan_name'] ?: __( 'Plan', 'memberhub' ) ); ?></span>
+							<span class="mh-status-badge <?php echo esc_attr( mh_status_badge_cls( $m['raw_status'] ) ); ?>">
+								<?php echo esc_html( $m['status_label'] ); ?>
+							</span>
+						</span>
 						<span class="mh-history__meta">
 							<?php if ( $m['start_date'] ) : ?>
 								<span class="mh-history__date"><?php printf( esc_html__( 'Started %s', 'memberhub' ), esc_html( MembersModel::format_date_col( $m['start_date'] ) ) ); ?></span>
@@ -311,61 +315,34 @@ if ( class_exists( 'MembershipPro\Core\Modules\Courses\Courses' ) ) {
 						<?php if ( $m['cart_url'] ) : ?>
 							<a href="<?php echo esc_url( $m['cart_url'] ); ?>" class="mh-btn-cart"><?php esc_html_e( 'Add to Cart', 'memberhub' ); ?></a>
 						<?php endif; ?>
-						<span class="mh-status-badge <?php echo esc_attr( mh_status_badge_cls( $m['raw_status'] ) ); ?>">
-							<?php echo esc_html( $m['status_label'] ); ?>
-						</span>
+						<?php if ( $m['is_active'] ) : ?>
+							<form method="post" style="display:inline;">
+								<?php echo wp_nonce_field( 'um-account-nonce', 'um-account-nonce', true, false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+								<input type="hidden" name="cancel_member_id" value="<?php echo absint( $m['member_id'] ); ?>">
+								<button type="submit" name="cancel_membership" value="cancel-membership" class="mh-btn-cancel-plan">
+									<?php esc_html_e( 'Cancel', 'memberhub' ); ?>
+								</button>
+							</form>
+						<?php endif; ?>
 					</div>
 				</div>
 			<?php endforeach; ?>
 			</div>
-			<div id="mh-history-pagination" class="mh-history__pagination"></div>
 		</div>
 	<?php endif; ?>
 
 	<script>
 	(function(){
-		var PER_PAGE = 5;
-		var list     = document.getElementById('mh-history-list');
-		var search   = document.getElementById('mh-history-search');
-		var pagWrap  = document.getElementById('mh-history-pagination');
-		if (!list) return;
+		var list   = document.getElementById('mh-history-list');
+		var search = document.getElementById('mh-history-search');
+		if (!list || !search) return;
 
-		function rows() { return Array.from(list.querySelectorAll('.mh-history__row')); }
-
-		function filter() {
-			var q = search ? search.value.toLowerCase().trim() : '';
-			rows().forEach(function(r){
-				var match = !q || (r.dataset.plan || '').indexOf(q) !== -1;
-				r.style.display = match ? '' : 'none';
+		search.addEventListener('input', function(){
+			var q = this.value.toLowerCase().trim();
+			list.querySelectorAll('.mh-history__row').forEach(function(r){
+				r.style.display = (!q || (r.dataset.plan || '').indexOf(q) !== -1) ? '' : 'none';
 			});
-			paginate(1);
-		}
-
-		function paginate(page) {
-			var visible = rows().filter(function(r){ return r.style.display !== 'none'; });
-			var total   = Math.ceil(visible.length / PER_PAGE);
-			page        = Math.max(1, Math.min(page, total || 1));
-			visible.forEach(function(r, i){
-				r.style.display = (i >= (page-1)*PER_PAGE && i < page*PER_PAGE) ? '' : 'none';
-			});
-			renderPager(page, total);
-		}
-
-		function renderPager(cur, total) {
-			if (!pagWrap) return;
-			if (total <= 1) { pagWrap.innerHTML = ''; return; }
-			var html = '';
-			for (var i = 1; i <= total; i++) {
-				html += '<button class="mh-page-btn' + (i===cur ? ' mh-page-btn--active' : '') + '" data-page="'+i+'">'+i+'</button>';
-			}
-			pagWrap.innerHTML = html;
-			pagWrap.querySelectorAll('.mh-page-btn').forEach(function(btn){
-				btn.addEventListener('click', function(){ paginate(+this.dataset.page); });
-			});
-		}
-
-		if (search) search.addEventListener('input', filter);
-		paginate(1);
+		});
 	})();
 	</script>
 

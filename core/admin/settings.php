@@ -34,6 +34,9 @@
 	}
 	
 	$tabs['email'] = esc_html__( 'Email', 'memberhub' );
+	if ( class_exists( 'MemberhubPro' ) ) {
+		$tabs['payment'] = esc_html__( 'Payment', 'memberhub' );
+	}
 
 	$tab_content = array_keys( $tabs );
 	?>

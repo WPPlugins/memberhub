@@ -187,10 +187,7 @@ class Members {
 		$message_body = $mail_body !== '' ? do_blocks( html_entity_decode( $mail_body ) ) : $default_body;
 		$message_body = Helper::add_template_tags( $plan_name, $message_body );
 
-		return '
-		<h2 class="email-title">' . esc_html__( 'Congratulations you are ', 'memberhub' ) . ' ' . esc_html( $plan_name ) . ' ' . esc_html__( 'Member', 'memberhub' ) . '</h2>
-		' . $message_body . '
-		';
+		return $message_body;
 	}
 
 	/**
@@ -396,5 +393,58 @@ class Members {
 		update_post_meta( $member_id, 'end_date', $end_date );
 
 		return $end_date;
+	}
+
+	public static function send_expiry_reminder_mail() {
+		extract( Helper::get_settings() ); // phpcs:ignore WordPress.PHP.DontExtract.extract_extract
+		if ( empty( $email_expiry_reminder ) || $email_expiry_reminder !== 'yes' ) {
+			return;
+		}
+
+		$today = gmdate( 'Y-m-d' );
+		$soon  = gmdate( 'Y-m-d', strtotime( '+7 days' ) );
+
+		$members = get_posts( array(
+			'post_type'      => MH_MEMBERSHIP_MEMBER,
+			'post_status'    => 'publish',
+			'posts_per_page' => -1,
+			'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+				array(
+					'key'     => 'end_date',
+					'value'   => array( $today, $soon ),
+					'compare' => 'BETWEEN',
+					'type'    => 'DATE',
+				),
+				array(
+					'key'     => 'status',
+					'value'   => 'cancel',
+					'compare' => '!=',
+				),
+			),
+		) );
+
+		foreach ( $members as $member ) {
+			$user_id = get_post_meta( $member->ID, 'member_user', true );
+			$plan_id = get_post_meta( $member->ID, 'member_plan_id', true );
+			$user    = get_userdata( $user_id );
+			if ( ! $user ) {
+				continue;
+			}
+
+			$plan_name = get_post_meta( $plan_id, 'plan_name', true );
+			$message   = ! empty( $expiry_reminder_message )
+				? do_blocks( html_entity_decode( $expiry_reminder_message ) )
+				: '<p>' . esc_html__( 'Your membership is expiring soon.', 'memberhub' ) . '</p>';
+			$message   = Helper::add_template_tags( $plan_name, $message );
+
+			$args = array(
+				'data'      => array( 'mail_type' => 'expiry_reminder' ),
+				'recipient' => $user->user_email,
+				'subject'   => ! empty( $expiry_reminder_subject ) ? $expiry_reminder_subject : esc_html__( 'Membership Expiry Reminder', 'memberhub' ),
+				'title'     => ! empty( $expiry_reminder_title ) ? $expiry_reminder_title : '',
+				'message'   => $message,
+			);
+			( new Send_Email( $args ) )->send();
+		}
 	}
 }

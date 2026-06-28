@@ -37,7 +37,7 @@ class Modules {
 		$key   = sanitize_key( $_POST['module_key'] ?? '' );
 		$value = sanitize_text_field( wp_unslash( $_POST['value'] ?? 'no' ) );
 
-		if ( ! in_array( $key, array( 'wp_modules', 'woo_modules' ), true ) ) {
+		if ( ! in_array( $key, array( 'wp_modules', 'woo_modules', 'stripe_module', 'paypal_module' ), true ) ) {
 			wp_send_json_error( array( 'message' => 'Invalid module' ) );
 		}
 

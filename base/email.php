@@ -74,12 +74,8 @@ abstract class Email {
 	 * Add email body
 	 */
 	public function add_email_body() {
-		$template = $this->get_template();
-
-		if ( ! empty( $template ) && file_exists( $template ) ) {
-			ob_start();
-			include $template;
-			$body = ob_get_clean();
+		$body = $this->get_template();
+		if ( ! empty( $body ) ) {
 			echo Helper::kses( $body ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 	}

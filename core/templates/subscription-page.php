@@ -133,6 +133,12 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 
 /* Card top */
 .mhp-card__top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.mhp-card__icon {
+	width: 42px; height: 42px; border-radius: 11px;
+	display: flex; align-items: center; justify-content: center;
+	font-size: 18px; font-weight: 800; color: #fff; flex-shrink: 0;
+	letter-spacing: -.5px;
+}
 .mhp-card__info { flex: 1; min-width: 0; }
 .mhp-card__name { font-size: 16px; font-weight: 700; color: #111827; margin: 0 0 4px; line-height: 1.2; }
 .mhp-card__cat { font-size: 11px; color: #9ca3af; font-weight: 500; }
@@ -153,6 +159,25 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 
 /* Divider */
 .mhp-divider { border: none; border-top: 1px solid #f3f4f6; margin: 0 0 16px; }
+
+/* Package selector */
+.mhp-pkg-selector { display: flex; flex-direction: column; gap: 7px; margin: 0 0 14px; }
+.mhp-pkg-option {
+	display: flex; align-items: center; justify-content: space-between; gap: 8px;
+	padding: 9px 12px; border: 1.5px solid #e5e7eb; border-radius: 9px;
+	cursor: pointer; transition: border-color .13s, background .13s;
+	font-size: 13px; color: #374151;
+}
+.mhp-pkg-option:hover { border-color: #1a56db; background: #eff6ff; }
+.mhp-pkg-option--selected { border-color: #1a56db; background: #eff6ff; color: #1a56db; }
+.mhp-pkg-option__name { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.mhp-pkg-option__badge {
+	font-size: 10px; font-weight: 700; padding: 1px 7px;
+	border-radius: 999px; background: #fef9c3; color: #854d0e;
+}
+.mhp-pkg-option--selected .mhp-pkg-option__badge { background: #dbeafe; color: #1d4ed8; }
+.mhp-pkg-option__price { font-weight: 700; white-space: nowrap; }
+.mhp-inline-form { margin: 0; padding: 0; }
 
 /* Footer */
 .mhp-card__footer { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
@@ -238,6 +263,8 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 		<p class="mhp-head__sub"><?php esc_html_e( 'Choose the perfect plan that fits your needs and unlock premium benefits.', 'memberhub' ); ?></p>
 	</div>
 
+	<?php if ( function_exists( 'wc_print_notices' ) ) wc_print_notices(); ?>
+
 	<div class="mhp-toolbar">
 		<div class="mhp-tabs" id="mhp-tabs">
 			<button class="mhp-tab mhp-tab--active" data-cat=""><?php esc_html_e( 'All Plans', 'memberhub' ); ?></button>
@@ -297,18 +324,18 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 			$period_label = esc_html__( 'one-time', 'memberhub' );
 		}
 
-		// Multi-level price range
-		$multilevel = ! empty( $plan['multilevel_enabled'] ) && $plan['multilevel_enabled'] === 'yes';
-		$pkg_min    = null;
-		$pkg_max    = null;
+		// Multi-level packages
+		$multilevel  = ! empty( $plan['multilevel_enabled'] ) && $plan['multilevel_enabled'] === 'yes';
+		$pkgs        = array();
+		$pkg_min     = null;
 		if ( $multilevel && ! empty( $plan['plan_packages'] ) ) {
-			$pkgs = json_decode( $plan['plan_packages'], true );
-			if ( is_array( $pkgs ) ) {
-				foreach ( $pkgs as $pkg ) {
+			$decoded = json_decode( $plan['plan_packages'], true );
+			if ( is_array( $decoded ) ) {
+				foreach ( $decoded as $pkg ) {
 					$pkg_price = isset( $pkg['price'] ) ? (float) $pkg['price'] : 0;
 					if ( $pkg_price <= 0 ) continue;
-					if ( is_null( $pkg_min ) || $pkg_price < $pkg_min ) $pkg_min = $pkg_price;
-					if ( is_null( $pkg_max ) || $pkg_price > $pkg_max ) $pkg_max = $pkg_price;
+					$pkgs[] = $pkg;
+					if ( is_null( $pkg_min ) ) $pkg_min = $pkg_price;
 				}
 			}
 		}
@@ -322,6 +349,7 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 		<?php endif; ?>
 
 		<div class="mhp-card__top">
+			<div class="mhp-card__icon" style="background:<?php echo esc_attr( $color ); ?>"><?php echo esc_html( $initial ); ?></div>
 			<div class="mhp-card__info">
 				<div class="mhp-card__name"><?php echo esc_html( $plan['plan_name'] ); ?></div>
 				<?php if ( $cat_name ) : ?>
@@ -330,17 +358,29 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 			</div>
 		</div>
 
+		<?php if ( $multilevel && ! empty( $pkgs ) ) : ?>
+		<div class="mhp-pkg-selector" data-plan="<?php echo absint( $pid ); ?>">
+			<?php $sym = Helper::currency_symbol(); ?>
+			<?php foreach ( $pkgs as $pi => $pkg ) :
+				$p_price = (float) $pkg['price'];
+				$p_name  = ! empty( $pkg['name'] )  ? $pkg['name']  : esc_html__( 'Package', 'memberhub' );
+				$p_badge = ! empty( $pkg['badge'] ) ? $pkg['badge'] : '';
+			?>
+			<label class="mhp-pkg-option<?php echo $pi === 0 ? ' mhp-pkg-option--selected' : ''; ?>">
+				<input type="radio" name="mhp_pkg_<?php echo absint( $pid ); ?>" value="<?php echo esc_attr( $p_price ); ?>"<?php echo $pi === 0 ? ' checked' : ''; ?> class="mhp-pkg-radio" hidden>
+				<span class="mhp-pkg-option__name">
+					<?php echo esc_html( $p_name ); ?>
+					<?php if ( $p_badge ) : ?>
+					<span class="mhp-pkg-option__badge"><?php echo esc_html( $p_badge ); ?></span>
+					<?php endif; ?>
+				</span>
+				<span class="mhp-pkg-option__price"><?php echo esc_html( $sym . number_format( $p_price, 2 ) ); ?></span>
+			</label>
+			<?php endforeach; ?>
+		</div>
+		<?php else : ?>
 		<div class="mhp-price-row">
-			<?php if ( $multilevel && ! is_null( $pkg_min ) ) : ?>
-				<?php $sym = Helper::currency_symbol(); ?>
-				<?php if ( $pkg_min === $pkg_max ) : ?>
-				<span class="mhp-amount"><?php echo esc_html( $sym . number_format( $pkg_min, 2 ) ); ?></span>
-				<?php else : ?>
-				<span class="mhp-amount"><?php echo esc_html( $sym . number_format( $pkg_min, 2 ) ); ?></span>
-				<span class="mhp-period">–</span>
-				<span class="mhp-amount"><?php echo esc_html( $sym . number_format( $pkg_max, 2 ) ); ?></span>
-				<?php endif; ?>
-			<?php elseif ( $price !== '' && (float) $price > 0 ) : ?>
+			<?php if ( $price !== '' && (float) $price > 0 ) : ?>
 			<span class="mhp-amount"><?php echo esc_html( Helper::currency_symbol() . number_format( (float) $price, 2 ) ); ?></span>
 			<?php if ( $period_label ) : ?>
 			<span class="mhp-period"><?php echo esc_html( $period_label ); ?></span>
@@ -349,6 +389,7 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 			<span class="mhp-free"><?php esc_html_e( 'Free', 'memberhub' ); ?></span>
 			<?php endif; ?>
 		</div>
+		<?php endif; ?>
 
 		<?php if ( $desc ) : ?>
 		<p class="mhp-desc"><?php echo wp_kses_post( $desc ); ?></p>
@@ -357,7 +398,18 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 		<hr class="mhp-divider">
 
 		<div class="mhp-card__footer">
-			<?php if ( $cart_url ) : ?>
+			<?php if ( $multilevel && ! empty( $pkgs ) ) :
+				$first_pkg_price = (float) $pkgs[0]['price'];
+				$form_action     = function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : esc_url( get_permalink() );
+			?>
+			<form method="post" action="<?php echo esc_url( $form_action ); ?>" class="mhp-inline-form mhp-pkg-form" data-plan="<?php echo absint( $pid ); ?>">
+				<input type="hidden" name="package_id" value="<?php echo absint( $pid ); ?>">
+				<input type="hidden" name="quantity" value="1">
+				<input type="hidden" name="package_price" class="mhp-pkg-price-input" value="<?php echo esc_attr( $first_pkg_price ); ?>">
+				<input type="hidden" name="plan_name" value="<?php echo esc_attr( $plan['plan_name'] ); ?>">
+				<button type="submit" name="add-to-cart" value="<?php echo absint( $pid ); ?>" class="mhp-btn mhp-btn--primary"><?php esc_html_e( 'Add to Cart', 'memberhub' ); ?></button>
+			</form>
+			<?php elseif ( $cart_url ) : ?>
 			<a href="<?php echo $cart_url; ?>" class="mhp-btn mhp-btn--primary"><?php esc_html_e( 'Add to Cart', 'memberhub' ); ?></a>
 			<?php elseif ( $price !== '' && (float) $price > 0 ) : ?>
 			<form method="post" action="<?php echo esc_url( get_permalink() ); ?>" class="mhp-inline-form">
@@ -452,5 +504,22 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 
 	if(search) search.addEventListener('input', applyFilter);
 	applyFilter();
+
+	// Package selector — update form price on click
+	document.querySelectorAll('.mhp-pkg-selector').forEach(function(sel){
+		var planId = sel.dataset.plan;
+		var form   = document.querySelector('.mhp-pkg-form[data-plan="' + planId + '"]');
+		var priceInput = form ? form.querySelector('.mhp-pkg-price-input') : null;
+
+		sel.querySelectorAll('.mhp-pkg-option').forEach(function(opt){
+			opt.addEventListener('click', function(){
+				sel.querySelectorAll('.mhp-pkg-option').forEach(function(o){ o.classList.remove('mhp-pkg-option--selected'); });
+				opt.classList.add('mhp-pkg-option--selected');
+				var radio = opt.querySelector('.mhp-pkg-radio');
+				if(radio){ radio.checked = true; }
+				if(priceInput){ priceInput.value = radio ? radio.value : ''; }
+			});
+		});
+	});
 })();
 </script>

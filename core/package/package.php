@@ -78,6 +78,7 @@ class Package {
         if ( isset( $_POST ) && !empty( $product_id ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
             $post_data  = filter_input_array( INPUT_POST, FILTER_SANITIZE_SPECIAL_CHARS );
             $cart_item_data['_package_id']       = $post_data['package_id'];
+            $cart_item_data['package_id']        = $post_data['package_id'];
             $cart_item_data['package_price']     = $post_data['package_price'];
         }
 

@@ -327,7 +327,9 @@ class Helper {
 			'edit-category',
 			'edit-post_tag',
 			'memberhub_page_um-settings',
-			'memberhub_page_um-reports',
+			'toplevel_page_ultimate-membership',
+			'memberhub_page_um-overview',
+			'memberhub_page_um-sales-report',
 			'memberhub_page_um-modules',
 			'memberhub_page_um-plans',
 			'memberhub_page_um-members',
@@ -380,6 +382,17 @@ class Helper {
 			'email_cancellation'       => 'yes',
 			'from_name'                => get_bloginfo( 'name' ),
 			'from_email'               => get_option( 'admin_email' ),
+			'payment_gateway'          => 'woocommerce',
+			'stripe_test_mode'         => 'no',
+			'stripe_publishable_key'   => '',
+			'stripe_secret_key'        => '',
+			'stripe_test_publishable_key' => '',
+			'stripe_test_secret_key'   => '',
+			'paypal_client_id'         => '',
+			'paypal_secret'            => '',
+			'paypal_sandbox_mode'      => 'no',
+			'paypal_sandbox_client_id' => '',
+			'paypal_sandbox_secret'    => '',
 		);
 
 		return $settings_key;
@@ -403,8 +416,10 @@ class Helper {
 
 	public static function get_modules_key() {
 		return array(
-			'wp_modules'  => 'yes',
-			'woo_modules' => 'yes',
+			'wp_modules'     => 'yes',
+			'woo_modules'    => 'yes',
+			'stripe_module'  => 'no',
+			'paypal_module'  => 'no',
 		);
 	}
 	public static function currency_symbol() {

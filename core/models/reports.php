@@ -521,4 +521,178 @@ class Reports {
 
 		return $results;
 	}
+
+	/**
+	 * All checkout orders across all members, newest first.
+	 * Queries wc_orders (HPOS) directly for all member user IDs.
+	 */
+	public static function get_all_checkout_orders( $per_page = 50, $paged = 1 ) {
+		if ( ! self::is_wc_active() ) {
+			return array( 'orders' => array(), 'total' => 0 );
+		}
+
+		// Build user_id → plan_name map from member posts.
+		$member_posts = get_posts( array(
+			'post_type'      => MH_MEMBERSHIP_MEMBER,
+			'posts_per_page' => -1,
+			'post_status'    => 'publish',
+			'fields'         => 'ids',
+		) );
+
+		$user_plan_map = array(); // user_id → first plan_name
+		$user_ids      = array();
+		foreach ( $member_posts as $post_id ) {
+			$uid = (int) get_post_meta( $post_id, 'member_user', true );
+			if ( ! $uid ) {
+				continue;
+			}
+			$user_ids[] = $uid;
+			if ( ! isset( $user_plan_map[ $uid ] ) ) {
+				$plan_id = (int) get_post_meta( $post_id, 'member_plan_id', true );
+				$user_plan_map[ $uid ] = $plan_id ? (string) get_post_meta( $plan_id, 'plan_name', true ) : '';
+			}
+		}
+
+		$user_ids = array_values( array_unique( array_filter( $user_ids ) ) );
+		if ( empty( $user_ids ) ) {
+			return array( 'orders' => array(), 'total' => 0 );
+		}
+
+		global $wpdb;
+
+		$id_placeholders = implode( ',', array_fill( 0, count( $user_ids ), '%d' ) );
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$total = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM {$wpdb->prefix}wc_orders
+				 WHERE type = 'shop_order'
+				   AND customer_id IN ($id_placeholders)",
+				$user_ids
+			)
+		);
+
+		if ( $total === 0 ) {
+			return array( 'orders' => array(), 'total' => 0 );
+		}
+
+		$offset = ( $paged - 1 ) * $per_page;
+		$rows   = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT id, customer_id FROM {$wpdb->prefix}wc_orders
+				 WHERE type = 'shop_order'
+				   AND customer_id IN ($id_placeholders)
+				 ORDER BY date_created_gmt DESC
+				 LIMIT %d OFFSET %d",
+				array_merge( $user_ids, array( $per_page, $offset ) )
+			),
+			ARRAY_A
+		);
+		// phpcs:enable
+
+		$orders = array();
+		foreach ( (array) $rows as $row ) {
+			$order = wc_get_order( (int) $row['id'] );
+			if ( ! $order ) {
+				continue;
+			}
+			$uid  = (int) $row['customer_id'];
+			$user = get_userdata( $uid );
+
+			$plan_name  = '—';
+			$package_id = '';
+			foreach ( $order->get_items() as $item ) {
+				$pkg = $item->get_meta( '_package_id', true );
+				if ( ! is_null( $pkg ) && $pkg !== '' ) {
+					$package_id = $pkg;
+					break;
+				}
+			}
+			if ( $package_id ) {
+				$name = (string) get_post_meta( (int) $package_id, 'plan_name', true );
+				$plan_name = $name !== '' ? $name : '—';
+			} elseif ( ! empty( $user_plan_map[ $uid ] ) ) {
+				$plan_name = $user_plan_map[ $uid ];
+			}
+
+			$orders[] = array(
+				'order'        => $order,
+				'user_id'      => $uid,
+				'user_name'    => $user ? $user->display_name : '—',
+				'user_email'   => $user ? $user->user_email   : '—',
+				'plan_name'    => $plan_name,
+				'relationship' => 'parent_order',
+			);
+		}
+
+		return array( 'orders' => $orders, 'total' => $total );
+	}
+
+	/**
+	 * Revenue and order count grouped by WooCommerce payment_method for members.
+	 */
+	public static function get_gateway_breakdown( $user_ids = array() ) {
+		if ( ! self::is_wc_active() ) {
+			return array();
+		}
+
+		$user_ids = array_filter( array_map( 'intval', (array) $user_ids ) );
+		if ( empty( $user_ids ) ) {
+			return array();
+		}
+
+		global $wpdb;
+
+		$id_placeholders = implode( ',', array_fill( 0, count( $user_ids ), '%d' ) );
+		$status_list     = "'wc-completed','wc-processing'";
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT payment_method, payment_method_title,
+				        SUM(total_amount) AS revenue,
+				        COUNT(*) AS orders_count
+				 FROM {$wpdb->prefix}wc_orders
+				 WHERE type = 'shop_order'
+				   AND status IN ($status_list)
+				   AND customer_id IN ($id_placeholders)
+				 GROUP BY payment_method, payment_method_title
+				 ORDER BY revenue DESC",
+				$user_ids
+			),
+			ARRAY_A
+		);
+		// phpcs:enable
+
+		$result = array();
+		foreach ( (array) $rows as $row ) {
+			$result[] = array(
+				'method'       => sanitize_text_field( $row['payment_method'] ),
+				'label'        => ! empty( $row['payment_method_title'] ) ? sanitize_text_field( $row['payment_method_title'] ) : ucfirst( sanitize_text_field( $row['payment_method'] ) ),
+				'revenue'      => (float) $row['revenue'],
+				'orders_count' => (int) $row['orders_count'],
+			);
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Configured payment_gateway setting mapped to a display label.
+	 */
+	public static function get_configured_gateway_label() {
+		$settings = \Membership\Utils\Helper::get_settings();
+		$gateway  = $settings['payment_gateway'] ?? 'woocommerce';
+
+		$labels = array(
+			'woocommerce' => esc_html__( 'WooCommerce Payment Gateway', 'memberhub' ),
+			'stripe'      => esc_html__( 'Stripe', 'memberhub' ),
+			'paypal'      => esc_html__( 'PayPal', 'memberhub' ),
+		);
+
+		return array(
+			'key'   => $gateway,
+			'label' => $labels[ $gateway ] ?? esc_html__( 'WooCommerce Payment Gateway', 'memberhub' ),
+		);
+	}
 }

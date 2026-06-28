@@ -380,6 +380,22 @@ class Account {
             progress {
                 display: none !important;
             }
+            .mh-btn-cancel-plan {
+                background: none;
+                border: 1px solid #ef4444;
+                color: #ef4444;
+                font-size: 12px;
+                font-weight: 500;
+                padding: 4px 12px;
+                border-radius: 6px;
+                cursor: pointer;
+                transition: background .15s, color .15s;
+                line-height: 1.5;
+            }
+            .mh-btn-cancel-plan:hover {
+                background: #ef4444;
+                color: #fff;
+            }
         </style>
         <?php
     }
@@ -405,21 +421,39 @@ class Account {
             return;
         }
 
-        $user_id      = get_current_user_id();
-        $plan_details = get_user_meta( $user_id, MH_MEM_PLAN_DETAILS, true );
+        $user_id = get_current_user_id();
 
-        if ( empty( $plan_details['member_id'] ) ) {
-            return;
+        // Support per-plan cancellation via cancel_member_id POST field.
+        $posted_member_id = isset( $_POST['cancel_member_id'] ) ? absint( $_POST['cancel_member_id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+
+        if ( $posted_member_id ) {
+            // Verify the post is an actual membership record.
+            $post = get_post( $posted_member_id );
+            if ( ! $post || $post->post_type !== MH_MEMBERSHIP_MEMBER ) {
+                return;
+            }
+            // Allow cancel if member_user matches current user OR is unset (admin-created records).
+            $owner = (int) get_post_meta( $posted_member_id, 'member_user', true );
+            if ( $owner && $owner !== $user_id ) {
+                return;
+            }
+            $member_id = $posted_member_id;
+            $plan_id   = (int) get_post_meta( $member_id, 'member_plan_id', true );
+        } else {
+            $plan_details = get_user_meta( $user_id, MH_MEM_PLAN_DETAILS, true );
+            if ( empty( $plan_details['member_id'] ) ) {
+                return;
+            }
+            $member_id = $plan_details['member_id'];
+            $plan_id   = $plan_details['plan_id'];
         }
 
-        $member_id = $plan_details['member_id'];
-
         update_post_meta( $member_id, 'status', MH_MEMBER_CANCEL_STATUS );
-        update_user_meta( $member_id, MH_NEW_MEM_MAIL_SENT, '' );
+        update_user_meta( $user_id, MH_NEW_MEM_MAIL_SENT, '' );
 
-        $this->send_cancel_email( $user_id, $plan_details['plan_id'] );
+        $this->send_cancel_email( $user_id, $plan_id );
 
-        wp_safe_redirect( wc_get_account_endpoint_url( 'dashboard' ) );
+        wp_safe_redirect( wc_get_account_endpoint_url( 'memberhub-details' ) );
         exit;
     }
 

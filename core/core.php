@@ -25,6 +25,11 @@ class Core {
 	 * @return void
 	 */
 	public function init() {
+		add_action( 'mh_daily_expiry_check', array( '\Membership\Core\Models\Members', 'send_expiry_reminder_mail' ) );
+		if ( ! wp_next_scheduled( 'mh_daily_expiry_check' ) ) {
+			wp_schedule_event( time(), 'daily', 'mh_daily_expiry_check' );
+		}
+
 		if ( class_exists( 'WooCommerce' ) && \Membership\Utils\Helper::is_module_enabled( 'woo_modules' ) ) {
 			if ( file_exists(\Memberhub::core_dir() . '/package/subscription-data-store.php' ) ) {
 				include_once \Memberhub::core_dir() . '/package/subscription-data-store.php'; 

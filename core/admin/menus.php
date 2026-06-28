@@ -73,7 +73,7 @@ class Menus {
 				esc_html__( 'MemberHub', 'memberhub' ),
 				$capability,
 				$this->parent_slug,
-				array( $this, 'settings_view' ),
+				array( $this, 'modules_pages' ),
 				'data:image/svg+xml;base64,' . base64_encode($logo),
 				10
 			);
@@ -108,12 +108,21 @@ class Menus {
 		$sub_pages = array(
 			array(
 				'parent_slug' => $this->parent_slug,
+				'page_title'  => esc_html__( 'Overview', 'memberhub' ),
+				'menu_title'  => esc_html__( 'Overview', 'memberhub' ),
+				'capability'  => $this->capability,
+				'menu_slug'   => 'um-overview',
+				'cb_function' => array( $this, 'modules_pages' ),
+				'position'    => 1,
+			),
+			array(
+				'parent_slug' => $this->parent_slug,
 				'page_title'  => esc_html__( 'Settings', 'memberhub' ),
 				'menu_title'  => esc_html__( 'Settings', 'memberhub' ),
 				'capability'  => $this->capability,
 				'menu_slug'   => 'um-settings',
 				'cb_function' => array( $this, 'settings_view' ),
-				'position'    => 11,
+				'position'    => 2,
 			),
 			array(
 				'parent_slug' => $this->parent_slug,
@@ -122,7 +131,7 @@ class Menus {
 				'capability'  => $this->capability,
 				'menu_slug'   => 'um-plans',
 				'cb_function' => array( $this, 'modules_pages' ),
-				'position'    => 11,
+				'position'    => 3,
 			),
 			array(
 				'parent_slug' => $this->parent_slug,
@@ -131,7 +140,7 @@ class Menus {
 				'capability'  => $this->capability,
 				'menu_slug'   => 'um-plan-categories',
 				'cb_function' => array( $this, 'modules_pages' ),
-				'position'    => 11,
+				'position'    => 4,
 			),
 			array(
 				'parent_slug' => $this->parent_slug,
@@ -140,7 +149,7 @@ class Menus {
 				'capability'  => $this->capability,
 				'menu_slug'   => 'um-access-rules',
 				'cb_function' => array( $this, 'modules_pages' ),
-				'position'    => 11,
+				'position'    => 5,
 			),
 			array(
 				'parent_slug' => $this->parent_slug,
@@ -149,16 +158,16 @@ class Menus {
 				'capability'  => $this->capability,
 				'menu_slug'   => 'um-members',
 				'cb_function' => array( $this, 'modules_pages' ),
-				'position'    => 11,
+				'position'    => 6,
 			),
 			array(
 				'parent_slug' => $this->parent_slug,
-				'page_title'  => esc_html__( 'Reports', 'memberhub' ),
-				'menu_title'  => esc_html__( 'Reports', 'memberhub' ),
+				'page_title'  => esc_html__( 'Sales Report', 'memberhub' ),
+				'menu_title'  => esc_html__( 'Sales Report', 'memberhub' ),
 				'capability'  => $this->capability,
-				'menu_slug'   => 'um-reports',
+				'menu_slug'   => 'um-sales-report',
 				'cb_function' => array( $this, 'modules_pages' ),
-				'position'    => 11,
+				'position'    => 7,
 			),
 			array(
 				'parent_slug' => $this->parent_slug,
@@ -167,7 +176,7 @@ class Menus {
 				'capability'  => $this->capability,
 				'menu_slug'   => 'um-modules',
 				'cb_function' => array( $this, 'modules_pages' ),
-				'position'    => 11,
+				'position'    => 8,
 			),
 		);
 
@@ -210,11 +219,15 @@ class Menus {
 				}
 				else{
 					switch ( $current_page ) {
+						case 'ultimate-membership':
+						case 'um-overview':
+							$url_part = 'reports/reports.php';
+							break;
+						case 'um-sales-report':
+							$url_part = 'reports/sales-report.php';
+							break;
 						case 'um-modules':
 							$url_part = 'modules.php';
-							break;
-						case 'um-reports':
-							$url_part = 'reports/reports.php';
 							break;
 						case 'um-members':
 							$member = isset( $_GET['member'] ) ? sanitize_text_field( wp_unslash( $_GET['member'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended

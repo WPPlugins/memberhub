@@ -11,17 +11,21 @@ $period_badges = array(
 	esc_html__( 'This Year', 'memberhub' )  => 'rp-badge-year',
 );
 
-function rp_num( $val ) {
-	return ( is_numeric( $val ) && (float) $val == 0 )
-		? '<span class="rp-zero">0</span>'
-		: '<strong>' . esc_html( $val ) . '</strong>';
+if ( ! function_exists( 'rp_num' ) ) {
+	function rp_num( $val ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound
+		return ( is_numeric( $val ) && (float) $val == 0 )
+			? '<span class="rp-zero">0</span>'
+			: '<strong>' . esc_html( $val ) . '</strong>';
+	}
 }
 
-function rp_money( $val ) {
-	$stripped = wp_strip_all_tags( $val );
-	return ( is_numeric( trim( $stripped ) ) && (float) trim( $stripped ) == 0 )
-		? '<span class="rp-zero">—</span>'
-		: '<strong class="rp-money">' . $val . '</strong>';
+if ( ! function_exists( 'rp_money' ) ) {
+	function rp_money( $val ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound
+		$stripped = wp_strip_all_tags( $val );
+		return ( is_numeric( trim( $stripped ) ) && (float) trim( $stripped ) == 0 )
+			? '<span class="rp-zero">—</span>'
+			: '<strong class="rp-money">' . $val . '</strong>';
+	}
 }
 ?>
 

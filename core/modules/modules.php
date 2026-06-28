@@ -283,6 +283,162 @@
 		</div>
 	</div>
 
+	<!-- Payment Integration -->
+	<?php
+		$is_pro          = class_exists( 'MemberhubPro' );
+		$stripe_on       = $is_pro && ( ( $stripe_module ?? 'no' ) !== 'no' );
+		$paypal_on       = $is_pro && ( ( $paypal_module ?? 'no' ) !== 'no' );
+		$pro_upgrade_url = 'https://wpbens.com/plugin/memberhub';
+	?>
+	<div class="mh-pg-section">
+		<div class="mh-pg-section-head">
+			<h2>
+				<?php esc_html_e( 'Payment Integration', 'memberhub' ); ?>
+				<?php if ( ! $is_pro ) : ?>
+				<a class="mh-pro-badge" href="<?php echo esc_url( $pro_upgrade_url ); ?>" target="_blank"><?php esc_html_e( 'PRO', 'memberhub' ); ?></a>
+				<?php endif; ?>
+			</h2>
+			<div class="mh-ln"></div>
+		</div>
+		<div class="mh-payment-modules-grid">
+
+			<!-- Stripe -->
+			<div class="mh-feat-block mh-payment-block<?php echo ! $stripe_on ? ' off' : ''; ?><?php echo ! $is_pro ? ' mh-pro-locked-block' : ''; ?>" id="mh-stripe-block">
+				<div class="mh-feat-head">
+					<div class="mh-feat-head-info">
+						<div class="mh-feat-label" style="background:#f0fdf4;color:#15803d;border-color:#bbf7d0">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+							<?php esc_html_e( 'Payment Gateway', 'memberhub' ); ?>
+						</div>
+						<div class="mh-feat-title"><?php esc_html_e( 'Stripe', 'memberhub' ); ?></div>
+						<div class="mh-feat-sub"><?php esc_html_e( 'Accept credit and debit card payments with Stripe. Supports one-time and recurring subscription billing.', 'memberhub' ); ?></div>
+					</div>
+					<?php if ( $is_pro ) : ?>
+					<div class="mh-mtog-wrap">
+						<span class="mh-mtog-lbl<?php echo $stripe_on ? ' on' : ''; ?>" id="mh-stripe-lbl">
+							<?php echo $stripe_on ? esc_html__( 'Enabled', 'memberhub' ) : esc_html__( 'Disabled', 'memberhub' ); ?>
+						</span>
+						<div class="mh-mtog<?php echo $stripe_on ? ' on' : ''; ?>" id="mh-stripe-mtog" onclick="mhModuleToggle('stripe')"></div>
+					</div>
+					<?php else : ?>
+					<div class="mh-mtog-wrap">
+						<a class="mh-pro-badge" href="<?php echo esc_url( $pro_upgrade_url ); ?>" target="_blank"><?php esc_html_e( 'Upgrade to Pro', 'memberhub' ); ?></a>
+					</div>
+					<?php endif; ?>
+				</div>
+				<div class="mh-feat-divider"></div>
+				<div class="mh-feat-body<?php echo ( ! $stripe_on && $is_pro ) ? ' collapsed' : ''; ?>" id="mh-stripe-body">
+					<div class="mh-feat-grid">
+						<div class="mh-feat-card" style="--mh-accent:#635bff">
+							<div class="mh-feat-icon" style="background:#f0f0ff">
+								<svg viewBox="0 0 24 24" fill="none" stroke="#635bff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+							</div>
+							<div class="mh-feat-name"><?php esc_html_e( 'Card Payments', 'memberhub' ); ?></div>
+							<div class="mh-feat-desc"><?php esc_html_e( 'Visa, Mastercard, Amex and more via Stripe Checkout.', 'memberhub' ); ?></div>
+						</div>
+						<div class="mh-feat-card" style="--mh-accent:#0ea5e9">
+							<div class="mh-feat-icon" style="background:#f0f9ff">
+								<svg viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+							</div>
+							<div class="mh-feat-name"><?php esc_html_e( 'Recurring Billing', 'memberhub' ); ?></div>
+							<div class="mh-feat-desc"><?php esc_html_e( 'Auto-charge members on a daily, monthly, or yearly schedule.', 'memberhub' ); ?></div>
+						</div>
+						<div class="mh-feat-card" style="--mh-accent:#10b981">
+							<div class="mh-feat-icon" style="background:#f0fdf4">
+								<svg viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+							</div>
+							<div class="mh-feat-name"><?php esc_html_e( 'Secure & PCI Compliant', 'memberhub' ); ?></div>
+							<div class="mh-feat-desc"><?php esc_html_e( 'All transactions handled by Stripe — no card data on your server.', 'memberhub' ); ?></div>
+						</div>
+						<div class="mh-feat-card" style="--mh-accent:#f59e0b">
+							<div class="mh-feat-icon" style="background:#fffbeb">
+								<svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+							</div>
+							<div class="mh-feat-name"><?php esc_html_e( 'Test Mode', 'memberhub' ); ?></div>
+							<div class="mh-feat-desc"><?php esc_html_e( 'Use Stripe test keys to simulate payments before going live.', 'memberhub' ); ?></div>
+						</div>
+					</div>
+					<?php if ( $is_pro ) : ?>
+					<div class="mh-feat-divider"></div>
+					<div class="mh-payment-block-footer">
+						<a href="<?php echo esc_url( admin_url( 'admin.php?page=um-settings#payment' ) ); ?>" class="mh-btn-configure">
+							<?php esc_html_e( 'Configure Stripe →', 'memberhub' ); ?>
+						</a>
+					</div>
+					<?php endif; ?>
+				</div>
+			</div>
+
+			<!-- PayPal -->
+			<div class="mh-feat-block mh-payment-block<?php echo ! $paypal_on ? ' off' : ''; ?><?php echo ! $is_pro ? ' mh-pro-locked-block' : ''; ?>" id="mh-paypal-block">
+				<div class="mh-feat-head">
+					<div class="mh-feat-head-info">
+						<div class="mh-feat-label" style="background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+							<?php esc_html_e( 'Payment Gateway', 'memberhub' ); ?>
+						</div>
+						<div class="mh-feat-title"><?php esc_html_e( 'PayPal', 'memberhub' ); ?></div>
+						<div class="mh-feat-sub"><?php esc_html_e( 'Accept PayPal payments and cards via PayPal Checkout. Trusted by millions worldwide.', 'memberhub' ); ?></div>
+					</div>
+					<?php if ( $is_pro ) : ?>
+					<div class="mh-mtog-wrap">
+						<span class="mh-mtog-lbl<?php echo $paypal_on ? ' on' : ''; ?>" id="mh-paypal-lbl">
+							<?php echo $paypal_on ? esc_html__( 'Enabled', 'memberhub' ) : esc_html__( 'Disabled', 'memberhub' ); ?>
+						</span>
+						<div class="mh-mtog<?php echo $paypal_on ? ' on' : ''; ?>" id="mh-paypal-mtog" onclick="mhModuleToggle('paypal')"></div>
+					</div>
+					<?php else : ?>
+					<div class="mh-mtog-wrap">
+						<a class="mh-pro-badge" href="<?php echo esc_url( $pro_upgrade_url ); ?>" target="_blank"><?php esc_html_e( 'Upgrade to Pro', 'memberhub' ); ?></a>
+					</div>
+					<?php endif; ?>
+				</div>
+				<div class="mh-feat-divider"></div>
+				<div class="mh-feat-body<?php echo ( ! $paypal_on && $is_pro ) ? ' collapsed' : ''; ?>" id="mh-paypal-body">
+					<div class="mh-feat-grid">
+						<div class="mh-feat-card" style="--mh-accent:#003087">
+							<div class="mh-feat-icon" style="background:#eff6ff">
+								<svg viewBox="0 0 24 24" fill="none" stroke="#003087" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+							</div>
+							<div class="mh-feat-name"><?php esc_html_e( 'PayPal Checkout', 'memberhub' ); ?></div>
+							<div class="mh-feat-desc"><?php esc_html_e( 'Let buyers pay with their PayPal balance or linked cards.', 'memberhub' ); ?></div>
+						</div>
+						<div class="mh-feat-card" style="--mh-accent:#009cde">
+							<div class="mh-feat-icon" style="background:#f0f9ff">
+								<svg viewBox="0 0 24 24" fill="none" stroke="#009cde" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+							</div>
+							<div class="mh-feat-name"><?php esc_html_e( 'Recurring Payments', 'memberhub' ); ?></div>
+							<div class="mh-feat-desc"><?php esc_html_e( 'Automatic recurring billing via PayPal Subscriptions API.', 'memberhub' ); ?></div>
+						</div>
+						<div class="mh-feat-card" style="--mh-accent:#10b981">
+							<div class="mh-feat-icon" style="background:#f0fdf4">
+								<svg viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+							</div>
+							<div class="mh-feat-name"><?php esc_html_e( 'Buyer Protection', 'memberhub' ); ?></div>
+							<div class="mh-feat-desc"><?php esc_html_e( 'PayPal Buyer Protection builds trust and reduces chargebacks.', 'memberhub' ); ?></div>
+						</div>
+						<div class="mh-feat-card" style="--mh-accent:#f59e0b">
+							<div class="mh-feat-icon" style="background:#fffbeb">
+								<svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+							</div>
+							<div class="mh-feat-name"><?php esc_html_e( 'Sandbox Mode', 'memberhub' ); ?></div>
+							<div class="mh-feat-desc"><?php esc_html_e( 'Test payments with PayPal sandbox before going live.', 'memberhub' ); ?></div>
+						</div>
+					</div>
+					<?php if ( $is_pro ) : ?>
+					<div class="mh-feat-divider"></div>
+					<div class="mh-payment-block-footer">
+						<a href="<?php echo esc_url( admin_url( 'admin.php?page=um-settings#payment' ) ); ?>" class="mh-btn-configure">
+							<?php esc_html_e( 'Configure PayPal →', 'memberhub' ); ?>
+						</a>
+					</div>
+					<?php endif; ?>
+				</div>
+			</div>
+
+		</div>
+	</div>
+
 	<!-- More Plugins -->
 	<div class="mh-pg-section">
 		<div class="mh-pg-section-head">
@@ -313,7 +469,7 @@
 
 <script>
 var mhModulesNonce = '<?php echo esc_js( wp_create_nonce( 'mh_modules_nonce' ) ); ?>';
-var mhKeyMap = { wp: 'wp_modules', woo: 'woo_modules' };
+var mhKeyMap = { wp: 'wp_modules', woo: 'woo_modules', stripe: 'stripe_module', paypal: 'paypal_module' };
 
 function mhModuleToggle(id) {
 	var block = document.getElementById('mh-' + id + '-block');

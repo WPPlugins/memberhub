@@ -125,7 +125,10 @@ class Frontend {
 				$params['member_user']    = $order->get_customer_id();
 				$params['member_plan_id'] = $package_id;
 				$params['status']         = 'yes';
-				\Membership\Base\Actions::instance()->save_member( $params, false );
+				if ( ! empty( $is_user_exist ) ) {
+					$params['ID'] = $is_user_exist[0]->ID;
+				}
+				\Membership\Base\Actions::instance()->save_member( $params, true );
 			} else {
 				// create member
 				MemberModel::create_membership( $order, $user_id );
@@ -135,21 +138,9 @@ class Frontend {
 
 
 	/**
-	 * Send Email to customer
+	 * Send Email to customer — no-op, welcome email is sent from save_member() after member is created
 	 */
 	public function send_email_customer( $order, $sent_to_admin, $plain_text, $email ) {
-		if ( empty( $this->get_customer_user_id( $order ) ) ) {
-			return;
-		}
-
-		$user_id      = $this->get_customer_user_id( $order );
-		$is_mail_sent = get_user_meta( $user_id, MH_NEW_MEM_MAIL_SENT, true );
-		$plan_details = MemberModel::member_plan_details( $user_id );
-
-		if ( $is_mail_sent == '' && $plan_details !== '' ) {
-			echo MemberModel::new_member_mail_body( $plan_details['plan_id'], '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			update_user_meta( $user_id, MH_NEW_MEM_MAIL_SENT, true );
-		}
 	}
 
 	/**

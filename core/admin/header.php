@@ -35,8 +35,8 @@
 			),
 			array(
 				'name'   => esc_html__( 'Reports', 'memberhub' ),
-				'url'    => admin_url() . 'admin.php?page=um-reports',
-				'slug'   => 'um-reports',
+				'url'    => admin_url() . 'admin.php?page=um-overview',
+				'slug'   => 'um-overview',
 				'target' => '_blank',
 			),
 			array(
