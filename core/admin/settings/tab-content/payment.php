@@ -8,9 +8,55 @@ use Membership\Utils\Helper;
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 
+$woo_enabled    = Helper::is_module_enabled( 'woo_modules' );
 $stripe_enabled = Helper::is_module_enabled( 'stripe_module' );
 $paypal_enabled = Helper::is_module_enabled( 'paypal_module' );
 ?>
+<style>
+.mh-toggle {
+	position: relative;
+	display: inline-block;
+	width: 44px;
+	height: 24px;
+	flex-shrink: 0;
+}
+.mh-toggle input {
+	opacity: 0;
+	width: 0;
+	height: 0;
+	position: absolute;
+}
+.mh-toggle-slider {
+	position: absolute;
+	inset: 0;
+	background: #d1d5db;
+	border-radius: 999px;
+	cursor: pointer;
+	transition: background .2s ease;
+}
+.mh-toggle-slider::before {
+	content: '';
+	position: absolute;
+	left: 3px;
+	top: 3px;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 3px rgba(0,0,0,.2);
+	transition: transform .2s ease;
+}
+.mh-toggle input:checked + .mh-toggle-slider {
+	background: #2563eb;
+}
+.mh-toggle input:checked + .mh-toggle-slider::before {
+	transform: translateX(20px);
+}
+.mh-toggle input:focus-visible + .mh-toggle-slider {
+	outline: 2px solid #2563eb;
+	outline-offset: 2px;
+}
+</style>
 
 <div class="mh-section-header mb-2">
 	<h1 class="font_bold"><?php esc_html_e( 'Payment Settings', 'memberhub' ); ?></h1>
@@ -27,7 +73,9 @@ $paypal_enabled = Helper::is_module_enabled( 'paypal_module' );
 		</div>
 		<div class="input-wrap">
 			<select name="payment_gateway" id="mh_payment_gateway">
+				<?php if ( $woo_enabled ) : ?>
 				<option value="woocommerce" <?php selected( $payment_gateway, 'woocommerce' ); ?>><?php esc_html_e( 'WooCommerce Payment Gateway (Default)', 'memberhub' ); ?></option>
+				<?php endif; ?>
 				<?php if ( $stripe_enabled ) : ?>
 				<option value="stripe" <?php selected( $payment_gateway, 'stripe' ); ?>><?php esc_html_e( 'Stripe', 'memberhub' ); ?></option>
 				<?php endif; ?>
@@ -35,9 +83,9 @@ $paypal_enabled = Helper::is_module_enabled( 'paypal_module' );
 				<option value="paypal" <?php selected( $payment_gateway, 'paypal' ); ?>><?php esc_html_e( 'PayPal', 'memberhub' ); ?></option>
 				<?php endif; ?>
 			</select>
-			<?php if ( ! $stripe_enabled || ! $paypal_enabled ) : ?>
+			<?php if ( ! $woo_enabled || ! $stripe_enabled || ! $paypal_enabled ) : ?>
 			<div class="docs">
-				<?php esc_html_e( 'Enable Stripe or PayPal under ', 'memberhub' ); ?>
+				<?php esc_html_e( 'Enable WooCommerce, Stripe or PayPal under ', 'memberhub' ); ?>
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=um-modules' ) ); ?>"><?php esc_html_e( 'Modules → Payment Integration', 'memberhub' ); ?></a>
 				<?php esc_html_e( ' to unlock those gateways.', 'memberhub' ); ?>
 			</div>
@@ -46,6 +94,7 @@ $paypal_enabled = Helper::is_module_enabled( 'paypal_module' );
 	</div>
 
 	<!-- ===================== WOOCOMMERCE ===================== -->
+	<?php if ( $woo_enabled ) : ?>
 	<div class="mh-payment-section mh-woocommerce-section" id="mh-woocommerce-section" <?php echo $payment_gateway !== 'woocommerce' ? 'style="display:none;"' : ''; ?>>
 
 		<div class="mh-section-sub-header">
@@ -81,6 +130,7 @@ $paypal_enabled = Helper::is_module_enabled( 'paypal_module' );
 		<?php endif; ?>
 
 	</div>
+	<?php endif; ?>
 	<!-- /WOOCOMMERCE -->
 
 	<!-- ===================== STRIPE ===================== -->

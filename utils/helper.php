@@ -728,13 +728,10 @@ class Helper {
 			'woo_modules' => esc_html__( 'WooCommerce Membership', 'memberhub' ),
 			'wp_modules'  => esc_html__( 'WordPress Membership', 'memberhub' ),
 		);
-		if ( ! class_exists( 'MemberhubPro' ) ) {
-			return $options;
-		}
 
 		$modules = self::get_modules();
 		foreach ( $modules as $key => $value ) {
-			if ( $value == 'no' ) {
+			if ( 'no' === $value && isset( $options[ $key ] ) ) {
 				unset( $options[ $key ] );
 			}
 		}

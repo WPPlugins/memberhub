@@ -75,12 +75,15 @@ if ( empty( $notice ) && isset( $_GET['mh_saved'] ) ) {
 	$notice = esc_html__( 'Changes saved.', 'memberhub' );
 }
 
-$content_types = array(
-	'posts'      => esc_html__( 'Posts', 'memberhub' ),
-	'pages'      => esc_html__( 'Pages', 'memberhub' ),
-	'categories' => esc_html__( 'Post Categories', 'memberhub' ),
-	'products'   => esc_html__( 'WooCommerce Products', 'memberhub' ),
-);
+$content_types = array();
+if ( \Membership\Utils\Helper::is_module_enabled( 'wp_modules' ) ) {
+	$content_types['posts']      = esc_html__( 'Posts', 'memberhub' );
+	$content_types['pages']      = esc_html__( 'Pages', 'memberhub' );
+	$content_types['categories'] = esc_html__( 'Post Categories', 'memberhub' );
+}
+if ( \Membership\Utils\Helper::is_module_enabled( 'woo_modules' ) ) {
+	$content_types['products'] = esc_html__( 'WooCommerce Products', 'memberhub' );
+}
 $rule_actions = array(
 	'hide'     => esc_html__( 'Hide content', 'memberhub' ),
 	'redirect' => esc_html__( 'Redirect to login', 'memberhub' ),
