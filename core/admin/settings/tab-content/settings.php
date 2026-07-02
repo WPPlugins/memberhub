@@ -31,6 +31,25 @@ $pages_list = Helper::get_pages_for_select();
 		</div>
 	</div>
 
+	<!-- Thank you page -->
+	<div class="single-block">
+		<div class="mh-setting-info">
+			<div class="form-label"><?php esc_html_e( 'Thank you page', 'memberhub' ); ?></div>
+			<div class="mh-setting-info-desc"><?php esc_html_e( 'The page customers are redirected to after a successful purchase (Stripe/PayPal). Shows order details and, for courses, course info.', 'memberhub' ); ?></div>
+		</div>
+		<div class="input-wrap">
+			<select name="thank_you_page" id="thank_you_page">
+				<option value=""><?php esc_html_e( '— Select a page —', 'memberhub' ); ?></option>
+				<?php foreach ( $pages_list as $page_id => $page_title ) : ?>
+					<option value="<?php echo esc_attr( $page_id ); ?>" <?php selected( $thank_you_page, $page_id ); ?>>
+						<?php echo esc_html( $page_title ); ?>
+					</option>
+				<?php endforeach; ?>
+			</select>
+			<div class="docs"><?php esc_html_e( 'Place the [memberhub_thank_you] shortcode in any page to show the order summary.', 'memberhub' ); ?></div>
+		</div>
+	</div>
+
 	<!-- Subscription join URL -->
 	<div class="single-block">
 		<div class="mh-setting-info">
@@ -50,6 +69,28 @@ $pages_list = Helper::get_pages_for_select();
 			<?php echo mh_pro_tag_markup( 'disable' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			<?php endif; ?>
 			<div class="docs"><?php esc_html_e( 'Replaces {package_url} in the non-member message.', 'memberhub' ); ?></div>
+		</div>
+	</div>
+
+	<!-- Notify admin -->
+	<div class="single-block mh-notifications-block">
+		<div class="mh-setting-info">
+			<div class="form-label"><?php esc_html_e( 'Notify admin', 'memberhub' ); ?></div>
+			<div class="mh-setting-info-desc"><?php esc_html_e( 'Send a copy of member emails (welcome, expiry reminder, cancellation) to the admin.', 'memberhub' ); ?></div>
+		</div>
+		<div class="mh-notify-admin-fields">
+			<div class="mh-email-notifications">
+				<label class="mh-notification-item">
+					<input type="checkbox" name="notify_admin" id="notify_admin" value="yes" <?php checked( $notify_admin, 'yes' ); ?> />
+					<span class="mh-notification-content">
+						<strong><?php esc_html_e( 'Send to admin', 'memberhub' ); ?></strong>
+						<span class="mh-notification-desc"><?php esc_html_e( 'CC the admin on member notification emails', 'memberhub' ); ?></span>
+					</span>
+				</label>
+			</div>
+			<div class="input-wrap">
+				<input type="email" name="admin_notify_email" id="admin_notify_email" value="<?php echo esc_attr( $admin_notify_email ); ?>" placeholder="<?php echo esc_attr( get_option( 'admin_email' ) ); ?>" />
+			</div>
 		</div>
 	</div>
 

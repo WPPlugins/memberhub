@@ -472,7 +472,10 @@ class Account {
             'message'   => self::cancel_member_mail_body( $plan_id, $cancel_message ),
         ];
 
-        return ( new Send_Email( $args ) )->send();
+        $result = ( new Send_Email( $args ) )->send();
+        Helper::notify_admin_email( $args );
+
+        return $result;
     }
 
     /**

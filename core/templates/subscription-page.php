@@ -109,7 +109,7 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 	display: grid;
 	grid-template-columns: repeat(var(--mhp-cols, 3), 1fr);
 	gap: 18px;
-	align-items: start;
+	align-items: stretch;
 }
 @media (max-width: 900px) { .mhp-grid { grid-template-columns: repeat(2,1fr); } }
 @media (max-width: 560px) { .mhp-grid { grid-template-columns: 1fr; } }
@@ -143,12 +143,6 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 
 /* Card top */
 .mhp-card__top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
-.mhp-card__icon {
-	width: 42px; height: 42px; border-radius: 11px;
-	display: flex; align-items: center; justify-content: center;
-	font-size: 18px; font-weight: 800; color: #fff; flex-shrink: 0;
-	letter-spacing: -.5px;
-}
 .mhp-card__info { flex: 1; min-width: 0; }
 .mhp-card__name { font-size: 16px; font-weight: 700; color: #111827; margin: 0 0 4px; line-height: 1.2; }
 .mhp-card__cat { font-size: 11px; color: #9ca3af; font-weight: 500; }
@@ -359,7 +353,6 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 		<?php endif; ?>
 
 		<div class="mhp-card__top">
-			<div class="mhp-card__icon" style="background:<?php echo esc_attr( $color ); ?>"><?php echo esc_html( $initial ); ?></div>
 			<div class="mhp-card__info">
 				<div class="mhp-card__name"><?php echo esc_html( $plan['plan_name'] ); ?></div>
 				<?php if ( $cat_name ) : ?>

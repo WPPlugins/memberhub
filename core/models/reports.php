@@ -523,53 +523,26 @@ class Reports {
 	}
 
 	/**
-	 * All checkout orders across all members, newest first.
-	 * Queries wc_orders (HPOS) directly for all member user IDs.
+	 * All checkout orders that contain a plan/package line item, newest first.
+	 * Reads the order's own `_package_id` item meta directly — does not require
+	 * a MH_MEMBERSHIP_MEMBER post to already exist for the buyer, so orders show
+	 * up even when member-record creation happened late or failed (e.g. a
+	 * gateway completing checkout without the plugin's member-sync step).
 	 */
 	public static function get_all_checkout_orders( $per_page = 50, $paged = 1 ) {
 		if ( ! self::is_wc_active() ) {
 			return array( 'orders' => array(), 'total' => 0 );
 		}
 
-		// Build user_id → plan_name map from member posts.
-		$member_posts = get_posts( array(
-			'post_type'      => MH_MEMBERSHIP_MEMBER,
-			'posts_per_page' => -1,
-			'post_status'    => 'publish',
-			'fields'         => 'ids',
-		) );
-
-		$user_plan_map = array(); // user_id → first plan_name
-		$user_ids      = array();
-		foreach ( $member_posts as $post_id ) {
-			$uid = (int) get_post_meta( $post_id, 'member_user', true );
-			if ( ! $uid ) {
-				continue;
-			}
-			$user_ids[] = $uid;
-			if ( ! isset( $user_plan_map[ $uid ] ) ) {
-				$plan_id = (int) get_post_meta( $post_id, 'member_plan_id', true );
-				$user_plan_map[ $uid ] = $plan_id ? (string) get_post_meta( $plan_id, 'plan_name', true ) : '';
-			}
-		}
-
-		$user_ids = array_values( array_unique( array_filter( $user_ids ) ) );
-		if ( empty( $user_ids ) ) {
-			return array( 'orders' => array(), 'total' => 0 );
-		}
-
 		global $wpdb;
-
-		$id_placeholders = implode( ',', array_fill( 0, count( $user_ids ), '%d' ) );
 
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$total = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$wpdb->prefix}wc_orders
-				 WHERE type = 'shop_order'
-				   AND customer_id IN ($id_placeholders)",
-				$user_ids
-			)
+			"SELECT COUNT(DISTINCT o.id)
+			 FROM {$wpdb->prefix}wc_orders o
+			 INNER JOIN {$wpdb->prefix}woocommerce_order_items oi ON oi.order_id = o.id
+			 INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta im ON im.order_item_id = oi.order_item_id AND im.meta_key = '_package_id'
+			 WHERE o.type = 'shop_order'"
 		);
 
 		if ( $total === 0 ) {
@@ -579,12 +552,16 @@ class Reports {
 		$offset = ( $paged - 1 ) * $per_page;
 		$rows   = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, customer_id FROM {$wpdb->prefix}wc_orders
-				 WHERE type = 'shop_order'
-				   AND customer_id IN ($id_placeholders)
-				 ORDER BY date_created_gmt DESC
+				"SELECT o.id AS order_id, o.customer_id AS customer_id, MAX(im.meta_value) AS package_id
+				 FROM {$wpdb->prefix}wc_orders o
+				 INNER JOIN {$wpdb->prefix}woocommerce_order_items oi ON oi.order_id = o.id
+				 INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta im ON im.order_item_id = oi.order_item_id AND im.meta_key = '_package_id'
+				 WHERE o.type = 'shop_order'
+				 GROUP BY o.id, o.customer_id
+				 ORDER BY o.date_created_gmt DESC
 				 LIMIT %d OFFSET %d",
-				array_merge( $user_ids, array( $per_page, $offset ) )
+				$per_page,
+				$offset
 			),
 			ARRAY_A
 		);
@@ -592,27 +569,22 @@ class Reports {
 
 		$orders = array();
 		foreach ( (array) $rows as $row ) {
-			$order = wc_get_order( (int) $row['id'] );
+			$order = wc_get_order( (int) $row['order_id'] );
 			if ( ! $order ) {
 				continue;
 			}
 			$uid  = (int) $row['customer_id'];
 			$user = get_userdata( $uid );
 
+			$package_id = (int) $row['package_id'];
 			$plan_name  = '—';
-			$package_id = '';
-			foreach ( $order->get_items() as $item ) {
-				$pkg = $item->get_meta( '_package_id', true );
-				if ( ! is_null( $pkg ) && $pkg !== '' ) {
-					$package_id = $pkg;
-					break;
-				}
-			}
 			if ( $package_id ) {
-				$name = (string) get_post_meta( (int) $package_id, 'plan_name', true );
+				$name = (string) get_post_meta( $package_id, 'plan_name', true );
+				if ( $name === '' ) {
+					// Course packages (memberhub_course CPT) have no plan_name meta — use the post title.
+					$name = (string) get_the_title( $package_id );
+				}
 				$plan_name = $name !== '' ? $name : '—';
-			} elseif ( ! empty( $user_plan_map[ $uid ] ) ) {
-				$plan_name = $user_plan_map[ $uid ];
 			}
 
 			$orders[] = array(

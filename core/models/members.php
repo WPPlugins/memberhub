@@ -176,7 +176,14 @@ class Members {
 	 * @param [type] $mail_body
 	 */
 	public static function new_member_mail_body( $plan_id, $mail_body = '' ) {
+		// Membership plans store their display name in the `plan_name` meta, but
+		// courses (and other WooCommerce products purchased via the gateway
+		// checkout) don't have that meta — fall back to the post title so the
+		// email doesn't render a blank name for course purchases.
 		$plan_name = get_post_meta( $plan_id, 'plan_name', true );
+		if ( '' === $plan_name ) {
+			$plan_name = get_the_title( $plan_id );
+		}
 		$user_link = '<a href="' . esc_url( get_permalink( wc_get_page_id( 'myaccount' ) ) . 'memberhub-pro/' ) . '" target="_blank">' . esc_html__( 'Membership Details', 'memberhub' ) . '</a>';
 
 		$default_body = '<p class="email-p">
@@ -214,6 +221,7 @@ class Members {
 		$obj    = new Send_Email( $args );
 		$result = $obj->send();
 		update_user_meta( $user_id, MH_NEW_MEM_MAIL_SENT, $result );
+		Helper::notify_admin_email( $args );
 
 		return $result;
 	}
@@ -445,6 +453,7 @@ class Members {
 				'message'   => $message,
 			);
 			( new Send_Email( $args ) )->send();
+			Helper::notify_admin_email( $args );
 		}
 	}
 }

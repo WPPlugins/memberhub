@@ -375,11 +375,14 @@ class Helper {
 			'cancel_title'             => esc_html__( 'Cancelled Membership', 'memberhub' ),
 			'cancel_message'           => self::default_email_template( 'cancel_member' ),
 			'membership_page'          => '',
+			'thank_you_page'           => '',
 			'after_login_redirect'     => '',
 			'cancellation_behavior'    => 'end_of_period',
 			'email_welcome'            => 'yes',
 			'email_expiry_reminder'    => 'yes',
 			'email_cancellation'       => 'yes',
+			'notify_admin'             => 'yes',
+			'admin_notify_email'       => get_option( 'admin_email' ),
 			'from_name'                => get_bloginfo( 'name' ),
 			'from_email'               => get_option( 'admin_email' ),
 			'payment_gateway'          => 'woocommerce',
@@ -410,6 +413,26 @@ class Helper {
 		}
 
 		return $settings;
+	}
+
+	/**
+	 * Send a copy of a member notification email to the admin, if enabled.
+	 *
+	 * @param array $args Send_Email args (data, recipient, subject, title, message).
+	 */
+	public static function notify_admin_email( $args ) {
+		$settings = self::get_settings();
+		if ( empty( $settings['notify_admin'] ) || $settings['notify_admin'] !== 'yes' ) {
+			return;
+		}
+
+		$admin_email = ! empty( $settings['admin_notify_email'] ) ? $settings['admin_notify_email'] : get_option( 'admin_email' );
+		if ( empty( $admin_email ) || ! is_email( $admin_email ) ) {
+			return;
+		}
+
+		$args['recipient'] = $admin_email;
+		( new \Membership\Core\Modules\Members\Emails\Send_Email( $args ) )->send();
 	}
 
 
