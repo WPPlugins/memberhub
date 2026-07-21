@@ -214,6 +214,34 @@ $active_modules = Helper::membership_modules();
 				</div><!-- Subscription Features -->
 
 				<div class="mh-card">
+					<div class="mh-card-header"><?php esc_html_e( 'Access Rules', 'memberhub' ); ?></div>
+					<div class="mh-card-body">
+						<?php
+						$mh_all_rules   = array_values( array_filter( (array) get_option( 'mh_access_rules', array() ), function( $r ) { return is_array( $r ) && ! empty( $r['id'] ); } ) );
+						$selected_rules = is_array( $plan_access_rules ) ? $plan_access_rules : array();
+						?>
+						<div class="mh-field-group">
+							<?php if ( ! empty( $mh_all_rules ) ) : ?>
+							<select id="mh-plan-access-rules" name="plan_access_rules[]" class="mh-select" multiple>
+								<?php foreach ( $mh_all_rules as $rule ) : ?>
+								<option value="<?php echo esc_attr( $rule['id'] ); ?>"
+									<?php echo in_array( $rule['id'], $selected_rules, true ) ? 'selected' : ''; ?>>
+									<?php echo esc_html( $rule['name'] ?? $rule['id'] ); ?>
+								</option>
+								<?php endforeach; ?>
+							</select>
+							<span class="mh-field-hint"><?php esc_html_e( 'Select access rules that apply to this plan.', 'memberhub' ); ?> <a href="<?php echo esc_url( admin_url( 'admin.php?page=um-access-rules' ) ); ?>" target="_blank"><?php esc_html_e( '+ Create new rule', 'memberhub' ); ?></a></span>
+							<?php else : ?>
+							<p class="mh-field-hint" style="margin:4px 0 0;">
+								<?php esc_html_e( 'No access rules defined yet.', 'memberhub' ); ?>
+								<a href="<?php echo esc_url( admin_url( 'admin.php?page=um-access-rules' ) ); ?>" target="_blank"><?php esc_html_e( '+ Create new rule', 'memberhub' ); ?></a>
+							</p>
+							<?php endif; ?>
+						</div>
+					</div>
+				</div><!-- Access Rules -->
+
+				<div class="mh-card">
 					<div class="mh-card-header"><?php esc_html_e( 'Status', 'memberhub' ); ?></div>
 					<div class="mh-card-body">
 						<div class="mh-status-row">
@@ -871,8 +899,19 @@ $active_modules = Helper::membership_modules();
 				});
 			}
 
+			function initPlanAccessRulesSelect2() {
+				var $sel = $('#mh-plan-access-rules');
+				if ( $sel.length && ! $sel.hasClass('select2-hidden-accessible') ) {
+					$sel.select2({
+						placeholder: '<?php echo esc_js( esc_html__( 'Select access rules...', 'memberhub' ) ); ?>',
+						allowClear: true,
+						width: '100%'
+					});
+				}
+			}
+
 			// Init on page load — deferred so footer scripts (Select2) are loaded first
-			$(document).ready(function(){ initPkgSelect2(); });
+			$(document).ready(function(){ initPkgSelect2(); initPlanAccessRulesSelect2(); });
 
 			// Re-init after new package added
 			$(document).on('click', '#mh-add-package', function(){

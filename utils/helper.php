@@ -626,6 +626,13 @@ class Helper {
 	}
 
 	/**
+	 * Max access rules allowed on the free tier. Pro is unlimited.
+	 */
+	public static function max_free_access_rules() {
+		return 2;
+	}
+
+	/**
 	 * Pro Text
 	 */
 	public static function pro_text() {
@@ -781,7 +788,7 @@ class Helper {
 	public static function level_price($level) {
 		$price = '';
 		if (!empty($level['price'])) {
-			$price = $level['price'] . ' /' . esc_html__( 'now', 'memberhub' )
+			$price = self::currency_symbol() . $level['price'] . ' /' . esc_html__( 'now', 'memberhub' )
 			. $level['recurring_level_txt'];
 		}
 

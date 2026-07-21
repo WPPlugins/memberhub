@@ -25,7 +25,6 @@
 			'price'          => esc_html__( 'Price', 'memberhub' ),
 			'expire_date'    => esc_html__( 'Expiry Date', 'memberhub' ),
 			'status'         => esc_html__( 'Status', 'memberhub' ),
-			'actions'        => esc_html__( 'Actions', 'memberhub' ),
 		);
 
 		$lists = array(

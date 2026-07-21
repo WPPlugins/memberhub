@@ -57,6 +57,12 @@ class Table extends \WP_List_Table {
 				__( 'Edit', 'memberhub' ),
 				__( 'Edit', 'memberhub' )
 			),
+			'view'   => sprintf(
+				'<a href="%s" aria-label="%s">%s</a>',
+				esc_url( admin_url( 'admin.php?page=um-members&plan=' . absint( $item['ID'] ) ) ),
+				__( 'View Members', 'memberhub' ),
+				esc_html__( 'View Members', 'memberhub' )
+			),
 		);
 
 		return $item['plan_name'] . $this->row_actions( $actions );
@@ -196,7 +202,6 @@ class Table extends \WP_List_Table {
 	 */
 	public function get_sortable_columns() {
 		unset( $this->columns['cb'] );
-		unset( $this->columns['actions'] );
 
 		return $this->columns;
 	}

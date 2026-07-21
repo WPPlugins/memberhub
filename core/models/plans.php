@@ -54,9 +54,6 @@ class Plans {
 			foreach ( $all_plans as $key => $value ) {
 				$single_plan = self::get_plan( $value->ID );
 				if ( $action ) {
-					$single_plan['actions']     = '
-					<a class="action-link" href="' . esc_url( admin_url() . 'admin.php?page=um-members&plan=' . $value->ID ) . '">' . esc_html__( 'View Members', 'memberhub' ) . '</a>
-				';
 					$single_plan['status']      = self::status_col( $single_plan );
 					$single_plan['access_type'] = self::plan_access_col( $single_plan );
 				}
@@ -138,6 +135,7 @@ class Plans {
 			'access_level'                        => 'full',
 			'content_restriction'                 => '',
 			'woo_restriction'                     => '',
+			'plan_access_rules'                   => array(),
 		);
 
 		if ( ! empty( $id ) ) {
@@ -206,6 +204,7 @@ class Plans {
 			$rule_arr['access_level']                       = get_post_meta( $id, 'access_level', true ) ?: 'full';
 			$rule_arr['content_restriction']                = get_post_meta( $id, 'content_restriction', true );
 			$rule_arr['woo_restriction']                    = get_post_meta( $id, 'woo_restriction', true );
+			$rule_arr['plan_access_rules']                  = get_post_meta( $id, 'plan_access_rules', true );
 			$saved_billing_type                             = get_post_meta( $id, 'billing_type', true );
 			if ( empty( $saved_billing_type ) ) {
 				$recurring                  = get_post_meta( $id, 'recurring_subscription', true );
@@ -227,7 +226,7 @@ class Plans {
 		$recurring = get_post_meta( $id, 'recurring_subscription', true );
 		if ( $recurring == 'yes' ) {
 			$html .= ' ' . esc_html__( 'then', 'memberhub' );
-			$html .= ' ' . get_post_meta( $id, '_subscription_price', true ) . Helper::currency_symbol();
+			$html .= ' ' . Helper::currency_symbol() . get_post_meta( $id, '_subscription_price', true );
 			$html .= ' ' . esc_html__( 'per', 'memberhub' );
 			$html .= ' ' . get_post_meta( $id, '_subscription_period_interval', true );
 			$html .= ' ' . get_post_meta( $id, '_subscription_period', true );
