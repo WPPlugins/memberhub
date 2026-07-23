@@ -1,14 +1,14 @@
-=== MemberHub ===
+=== MemberHub - WooCommerce and WordPress Content Restriction ===
 Contributors: markutos987
 Donate link: https://wpbens.com/plugins/memberhub/
 Tags: woocommerce membership, membership plugin, subscription, restrict content, members only
 Tested up to: 7.0
-Stable tag: 1.0.27
+Stable tag: 1.0.28
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Sell product subscriptions, restrict content, and offer members-only pricing with this WooCommerce membership plugin.
+Restrict WooCommerce products and WordPress content to members only, with subscriptions and members-only pricing.
 
 == Description ==
 
@@ -104,6 +104,9 @@ If you like MemberHub, then consider checking out other WordPress plugins made b
 2. screenshot-2
 
 == Changelog ==
+
+= 1.0.28 (July 23, 2026) =
+New: WooCommerce Membership — Show Offer Message to Non-Members
 
 = 1.0.27 (July 21, 2026) =
 New: Access Rules — pick specific posts, pages, categories, or products per rule and assign to plans

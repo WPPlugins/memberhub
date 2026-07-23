@@ -26,13 +26,13 @@
 	);
 
 	$_modules = \Membership\Utils\Helper::get_modules();
-	if ( class_exists( 'MemberhubPro' ) && ( $_modules['woo_modules'] ?? 'yes' ) === 'yes' ) {
-		$tabs['product-membership'] = esc_html__( 'WooCommerce Membership', 'memberhub' );
-	}
 	if ( class_exists( 'MemberhubPro' ) && ( $_modules['wp_modules'] ?? 'yes' ) === 'yes' ) {
 		$tabs['content'] = esc_html__( 'Content Settings', 'memberhub' );
 	}
-	
+	if ( ( $_modules['woo_modules'] ?? 'yes' ) === 'yes' ) {
+		$tabs['product-membership'] = esc_html__( 'WooCommerce Membership', 'memberhub' );
+	}
+
 	$tabs['email'] = esc_html__( 'Email', 'memberhub' );
 	if ( class_exists( 'MemberhubPro' ) ) {
 		$tabs['payment'] = esc_html__( 'Payment', 'memberhub' );

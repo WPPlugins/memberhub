@@ -33,8 +33,7 @@ class Frontend {
 		
 		extract( Helper::instance()->get_settings() );
 
-		add_action( 'woocommerce_single_product_summary', array( $this, 'non_member_offer' ), 5 );
-		add_action( 'woocommerce_shop_loop_item_title', array( $this, 'non_member_offer' ), 10 );
+		add_filter( 'woocommerce_get_price_html', array( $this, 'non_member_offer' ), 20, 2 );
 		add_filter( 'woocommerce_product_is_visible', array( $this, 'product_visible_by_membership' ), 10, 2 );
 		add_filter( 'woocommerce_package_rates', array( $this, 'free_shipping_for_member' ), 100 );
 		add_action( 'template_redirect', array( $this, 'hide_page_for_members' ) );
@@ -271,31 +270,34 @@ class Frontend {
 	}
 
 	/**
-	 * Non member offer
+	 * Non member offer - appended inline next to the price so it renders on the same line.
 	 */
-	public function non_member_offer() {
+	public function non_member_offer( $price, $product ) {
 		extract( Helper::instance()->get_settings() );
 		$is_non_mem = MemberModel::is_non_member();
 		if ( $non_member_offer == 'yes' && $is_non_mem ) {
-			$product_id = get_the_ID();
+			$product_id = $product->get_id();
 
 			// Skip non-member message for products using alternate content restriction.
 			if ( ! empty( $product_id ) ) {
 				if ( ! $this->user_has_plan_access( $product_id ) && $this->should_use_alternate_content_for_product( $product_id ) ) {
-					return;
+					return $price;
 				}
 				if ( $this->is_product_alternate_content_restricted( $product_id ) ) {
-					return;
+					return $price;
 				}
 			}
 
 			$price_to_hide = $this->hide_product_content( 'restrict_prices' );
 			if ( empty( $price_to_hide['hide_prod_ids'] ) ||
 			in_array( $product_id, $price_to_hide['hide_prod_ids'], true ) == false ) {
-				$msg = '<div class="non_member_msg">' . $non_member_msg . '</div>';
-				echo Helper::kses( $msg ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				$msg     = '<span class="non_member_msg">' . $non_member_msg . '</span>';
+				$spacer  = empty( $price ) ? '' : ' ';
+				$price  .= $spacer . Helper::kses( $msg );
 			}
 		}
+
+		return $price;
 	}
 
 	public function get_customer_user_id( $order ) {

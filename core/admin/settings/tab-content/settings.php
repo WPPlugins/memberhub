@@ -10,6 +10,12 @@ use Membership\Utils\Helper;
 $pages_list = Helper::get_pages_for_select();
 ?>
 
+<?php
+if ( file_exists( \Memberhub::core_dir() . 'admin/settings/tab-content/short-codes.php' ) ) {
+	include_once \Memberhub::core_dir() . 'admin/settings/tab-content/short-codes.php';
+}
+?>
+
 <div class="mh-general-settings">
 
 	<!-- Subscription page -->
@@ -126,8 +132,3 @@ $pages_list = Helper::get_pages_for_select();
 	</div>
 
 </div>
-
-<?php
-if ( file_exists( \Memberhub::core_dir() . 'admin/settings/tab-content/short-codes.php' ) ) {
-	include_once \Memberhub::core_dir() . 'admin/settings/tab-content/short-codes.php';
-}

@@ -45,6 +45,7 @@ if ( ! function_exists( 'membership_checkbox_field' ) ) {
 		$data_label      = ! empty( $args['data_label'] ) ? $args['data_label'] : '';
 		$checkbox_label  = ! empty( $args['checkbox_label'] ) ? $args['checkbox_label'] : '';
 		$checked         = ( ! empty( $args['checked'] ) && $args['checked'] == 'yes' ) ? 'checked' : '';
+		$docs            = ! empty( $args['docs'] ) ? $args['docs'] : '';
 		extract( mh_pro_link_markup( $disable ) );
 
 		$html = '
@@ -53,7 +54,7 @@ if ( ! function_exists( 'membership_checkbox_field' ) ) {
 				' . $pro_link_start . '
 				<div class="check-wrap">
 					<label class="input-section custom-switcher ' . $disable . '">
-					<input type="'.esc_attr($input_type).'" class="switcher-ui-toggle '. esc_attr($input_class ) .'" 
+					<input type="'.esc_attr($input_type).'" class="switcher-ui-toggle '. esc_attr($input_class ) .'"
 					id="' . esc_attr($args['id']) . '"
 						name="' . esc_attr($name) . '" value="'.esc_attr($args['id']).'"  ' . esc_attr( $checked ) . '
 						data-label="' . esc_attr( $data_label ) . '"
@@ -61,6 +62,7 @@ if ( ! function_exists( 'membership_checkbox_field' ) ) {
 						<span class="slider round"></span>
 						<span class="ml-1" for="'.esc_attr($args['id']).'">' . $checkbox_label . '</span>
 					</label>
+					<div class="docs">' . $docs . '</div>
 				</div>
 				' . mh_pro_tag_markup( $disable ) . '
 				' . $pro_link_end . '

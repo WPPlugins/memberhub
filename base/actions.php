@@ -43,6 +43,9 @@ class Actions {
 			if ( isset( $_POST['params']['alternative_content'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
 				$params['alternative_content'] = wp_kses_post( wp_unslash( $_POST['params']['alternative_content'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 			}
+			if ( isset( $_POST['params']['non_member_msg'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+				$params['non_member_msg'] = wp_kses_post( wp_unslash( $_POST['params']['non_member_msg'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			}
 			$settings_key = Helper::get_settings_key();
 			foreach ( $settings_key as $key => $value ) {
 				$settings_key[ $key ] = ! empty( $params[ $key ] ) ? $params[ $key ] : '';
