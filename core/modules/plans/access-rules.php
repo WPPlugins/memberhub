@@ -22,17 +22,28 @@ if ( isset( $_POST['mh_save_rule'] ) && check_admin_referer( 'mh_rule_action' ) 
 
 	$content_ids_raw = isset( $_POST[ 'rule_items_' . $rule_type ] ) ? (array) wp_unslash( $_POST[ 'rule_items_' . $rule_type ] ) : array();
 	$content_ids      = array_map( 'sanitize_text_field', $content_ids_raw );
+	// "All Products" is exclusive with specific items — normalize to the
+	// same empty-array "applies to all" state every other content type uses.
+	if ( $rule_type === 'products' && in_array( 'all', $content_ids, true ) ) {
+		$content_ids = array();
+	}
+	$rule_value       = isset( $_POST['rule_value'] ) ? floatval( wp_unslash( $_POST['rule_value'] ) ) : 0;
 	$rule_message     = sanitize_textarea_field( wp_unslash( $_POST['rule_message'] ?? '' ) );
 	$redirect_type    = sanitize_text_field( wp_unslash( $_POST['rule_redirect_type'] ?? 'login' ) );
 	// Only persist a redirect URL when "Custom URL" is actually selected — otherwise a
 	// stale URL from a previous edit could linger and get used if the admin switches back.
 	$redirect_url     = ( $redirect_type === 'custom' ) ? esc_url_raw( wp_unslash( $_POST['rule_redirect_url'] ?? '' ) ) : '';
 
+	$pro_only_actions = array( 'change_price', 'percent_discount', 'fixed_discount', 'cart_discount', 'free_shipping' );
+
 	if ( $edit_id === '' && ! $is_pro && count( $rules ) >= \Membership\Utils\Helper::max_free_access_rules() ) {
 		$notice      = esc_html__( 'Free plan is limited to 2 access rules. Upgrade to Pro for unlimited rules.', 'memberhub' );
 		$notice_type = 'error';
+	} elseif ( ! $is_pro && in_array( $rule_action, $pro_only_actions, true ) ) {
+		$notice      = esc_html__( 'This restriction action requires MemberHub Pro.', 'memberhub' );
+		$notice_type = 'error';
 	} elseif ( ! empty( $rule_name ) ) {
-		$rule_data = array( 'name' => $rule_name, 'type' => $rule_type, 'action' => $rule_action, 'content_ids' => $content_ids, 'message' => $rule_message, 'redirect_type' => $redirect_type, 'redirect_url' => $redirect_url );
+		$rule_data = array( 'name' => $rule_name, 'type' => $rule_type, 'action' => $rule_action, 'content_ids' => $content_ids, 'value' => $rule_value, 'message' => $rule_message, 'redirect_type' => $redirect_type, 'redirect_url' => $redirect_url );
 		if ( $edit_id !== '' ) {
 			foreach ( $rules as $i => $r ) {
 				if ( is_array( $r ) && isset( $r['id'] ) && $r['id'] === $edit_id ) {
@@ -58,12 +69,32 @@ if ( isset( $_GET['mh_delete'] ) && $rule_id !== '' &&
 	isset( $_GET['_wpnonce'] ) &&
 	wp_verify_nonce( sanitize_key( $_GET['_wpnonce'] ), 'mh_delete_rule_' . $rule_id )
 ) {
-	$rules = get_option( 'mh_access_rules', array() );
-	$rules = array_values( array_filter( $rules, function( $r ) use ( $rule_id ) {
-		return ! ( is_array( $r ) && isset( $r['id'] ) && $r['id'] === $rule_id );
-	} ) );
-	update_option( 'mh_access_rules', $rules );
-	$notice  = esc_html__( 'Access rule deleted.', 'memberhub' );
+	// Find plans (Subscriptions) this rule is assigned to via `plan_access_rules` —
+	// deleting it out from under an assigned plan would silently break that plan's
+	// restriction, so block the delete and name the plans instead.
+	$assigning_plans = array();
+	foreach ( \Membership\Core\Models\Plans::get_all_plans( -1, false, false ) as $plan ) {
+		$plan_rules = isset( $plan['plan_access_rules'] ) && is_array( $plan['plan_access_rules'] ) ? $plan['plan_access_rules'] : array();
+		if ( in_array( $rule_id, $plan_rules, true ) ) {
+			$assigning_plans[] = $plan['plan_name'];
+		}
+	}
+
+	if ( ! empty( $assigning_plans ) ) {
+		$notice      = sprintf(
+			/* translators: %s: comma-separated list of subscription/plan names */
+			esc_html__( 'This access rule can\'t be deleted — it\'s assigned to: %s. Remove it from those subscriptions first.', 'memberhub' ),
+			esc_html( implode( ', ', $assigning_plans ) )
+		);
+		$notice_type = 'error';
+	} else {
+		$rules = get_option( 'mh_access_rules', array() );
+		$rules = array_values( array_filter( $rules, function( $r ) use ( $rule_id ) {
+			return ! ( is_array( $r ) && isset( $r['id'] ) && $r['id'] === $rule_id );
+		} ) );
+		update_option( 'mh_access_rules', $rules );
+		$notice = esc_html__( 'Access rule deleted.', 'memberhub' );
+	}
 	$rule_id = '';
 	$action  = '';
 }
@@ -71,7 +102,7 @@ if ( isset( $_GET['mh_delete'] ) && $rule_id !== '' &&
 $rules = get_option( 'mh_access_rules', array() );
 
 $editing   = false;
-$edit_rule = array( 'id' => '', 'name' => '', 'type' => 'posts', 'action' => 'hide', 'content_ids' => array(), 'message' => '', 'redirect_type' => 'login', 'redirect_url' => '' );
+$edit_rule = array( 'id' => '', 'name' => '', 'type' => 'posts', 'action' => 'hide', 'content_ids' => array(), 'value' => '', 'message' => '', 'redirect_type' => 'login', 'redirect_url' => '' );
 if ( $action === 'edit' && $rule_id !== '' ) {
 	foreach ( $rules as $r ) {
 		if ( is_array( $r ) && isset( $r['id'] ) && $r['id'] === $rule_id ) {
@@ -101,6 +132,25 @@ $rule_actions = array(
 	'redirect' => esc_html__( 'Redirect to URL', 'memberhub' ),
 	'message'  => esc_html__( 'Show restricted message', 'memberhub' ),
 );
+
+// WooCommerce Products-only actions. "Hide" actions restrict non-members of the
+// assigned plans; price/discount/shipping actions are benefits applied to members
+// of the assigned plans (enforced by the Pro plugin).
+$woo_rule_actions = array(
+	'hide_prices'      => array( 'label' => esc_html__( 'Hide Prices', 'memberhub' ), 'pro' => false ),
+	'hide_product'     => array( 'label' => esc_html__( 'Hide Product', 'memberhub' ), 'pro' => false ),
+	'change_price'     => array( 'label' => esc_html__( 'Change Price', 'memberhub' ), 'pro' => true ),
+	'percent_discount' => array( 'label' => esc_html__( 'Percentage Discount', 'memberhub' ), 'pro' => true ),
+	'fixed_discount'   => array( 'label' => esc_html__( 'Fixed Discount', 'memberhub' ), 'pro' => true ),
+	'cart_discount'    => array( 'label' => esc_html__( 'Cart Discount', 'memberhub' ), 'pro' => true ),
+	'free_shipping'    => array( 'label' => esc_html__( 'Free Shipping', 'memberhub' ), 'pro' => true ),
+);
+if ( ! \Membership\Utils\Helper::is_module_enabled( 'woo_modules' ) ) {
+	$woo_rule_actions = array();
+}
+$woo_action_labels = wp_list_pluck( $woo_rule_actions, 'label' );
+$woo_pro_actions   = array_keys( array_filter( $woo_rule_actions, function( $a ) { return ! empty( $a['pro'] ); } ) );
+$woo_value_actions = array( 'change_price', 'percent_discount', 'fixed_discount', 'cart_discount' );
 
 $item_posts      = \Membership\Utils\Helper::get_all_post( 'post' );
 $item_pages      = \Membership\Utils\Helper::get_pages_for_select();
@@ -225,6 +275,12 @@ $limit_reached = ! $is_pro && ! $editing && $rule_count >= $max_free;
 								<select id="rule_items_products" name="rule_items_products[]" multiple
 									class="mh-select mh-rule-items<?php echo $limit_reached ? ' mh-select--disabled' : ''; ?>"
 									<?php echo esc_attr( $dis ); ?>>
+									<?php
+									// "All" is exclusive with specific items — selected by default for a new
+									// rule, and whenever content_ids is empty (the "applies to all" state).
+									$products_all_selected = empty( $edit_content_ids ) || in_array( 'all', $edit_content_ids, true );
+									?>
+									<option value="all" <?php echo $products_all_selected ? 'selected' : ''; ?>><?php esc_html_e( 'All Products', 'memberhub' ); ?></option>
 									<?php foreach ( $item_products as $key => $label ) : ?>
 									<option value="<?php echo esc_attr( $key ); ?>" <?php echo in_array( (string) $key, array_map( 'strval', $edit_content_ids ), true ) ? 'selected' : ''; ?>><?php echo esc_html( $label ); ?></option>
 									<?php endforeach; ?>
@@ -243,8 +299,28 @@ $limit_reached = ! $is_pro && ! $editing && $rule_count >= $max_free;
 								<?php foreach ( $rule_actions as $key => $label ) : ?>
 								<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $edit_rule['action'] ?? 'hide', $key ); ?>><?php echo esc_html( $label ); ?></option>
 								<?php endforeach; ?>
+								<?php foreach ( $woo_rule_actions as $key => $w_action ) :
+									$is_pro_action = ! empty( $w_action['pro'] );
+									$locked        = $is_pro_action && ! $is_pro;
+								?>
+								<option value="<?php echo esc_attr( $key ); ?>"
+									class="mh-woo-action"
+									<?php disabled( $locked ); ?>
+									<?php selected( $edit_rule['action'] ?? 'hide', $key ); ?>>
+									<?php echo esc_html( $w_action['label'] . ( $locked ? ' (' . __( 'Pro', 'memberhub' ) . ')' : '' ) ); ?>
+								</option>
+								<?php endforeach; ?>
 							</select>
 							<span class="mh-field-hint"><?php esc_html_e( 'What happens when a non-member accesses restricted content.', 'memberhub' ); ?></span>
+						</div>
+
+						<div class="mh-field-group" id="mh-rule-value-wrap">
+							<label class="mh-label" for="rule_value"><?php esc_html_e( 'Value', 'memberhub' ); ?></label>
+							<input type="number" id="rule_value" name="rule_value" step="0.01" min="0"
+								class="mh-input<?php echo $limit_reached ? ' mh-select--disabled' : ''; ?>"
+								value="<?php echo esc_attr( $edit_rule['value'] ?? '' ); ?>"
+								<?php echo esc_attr( $dis ); ?>>
+							<span class="mh-field-hint" id="mh-rule-value-hint"></span>
 						</div>
 
 						<div class="mh-field-group" id="mh-rule-message-wrap">
@@ -324,7 +400,7 @@ $limit_reached = ! $is_pro && ! $editing && $rule_count >= $max_free;
 								'mh_delete_rule_' . $rule['id']
 							);
 							$type_label    = $content_types[ $rule['type'] ?? 'posts' ] ?? $rule['type'];
-							$action_label  = $rule_actions[ $rule['action'] ?? 'hide' ] ?? $rule['action'];
+							$action_label  = $rule_actions[ $rule['action'] ?? 'hide' ] ?? $woo_action_labels[ $rule['action'] ?? '' ] ?? $rule['action'];
 							$rule_items    = is_array( $rule['content_ids'] ?? null ) ? $rule['content_ids'] : array();
 							$items_label   = empty( $rule_items )
 								? esc_html__( 'All', 'memberhub' )
@@ -368,29 +444,67 @@ $limit_reached = ! $is_pro && ! $editing && $rule_count >= $max_free;
 			$(this).toggle( $(this).data('rule-type') === type );
 		});
 	}
+	var wooProLocked = <?php echo $is_pro ? 'false' : 'true'; ?>;
+	var wooProActions = <?php echo wp_json_encode( $woo_pro_actions ); ?>;
 	function syncActionOptions() {
 		// For Pages, only "Redirect to URL" is offered — "Hide content" and
 		// "Show restricted message" are hidden to keep Page restriction simple.
+		// For Products, only the WooCommerce actions are offered — the generic
+		// "Hide content" / "Redirect to URL" / "Show restricted message" are hidden.
 		var type = $('#rule_type').val();
-		var $hideOpt = $('#rule_action option[value="hide"]');
-		var $msgOpt  = $('#rule_action option[value="message"]');
+		var $hideOpt     = $('#rule_action option[value="hide"]');
+		var $redirectOpt = $('#rule_action option[value="redirect"]');
+		var $msgOpt      = $('#rule_action option[value="message"]');
+		var $wooOpts     = $('#rule_action option.mh-woo-action');
 		if ( type === 'pages' ) {
 			if ( $('#rule_action').val() !== 'redirect' ) {
 				$('#rule_action').val('redirect');
 			}
 			$hideOpt.hide().prop('disabled', true);
 			$msgOpt.hide().prop('disabled', true);
+			$redirectOpt.show().prop('disabled', false);
+		} else if ( type === 'products' ) {
+			$hideOpt.hide().prop('disabled', true);
+			$msgOpt.hide().prop('disabled', true);
+			$redirectOpt.hide().prop('disabled', true);
 		} else {
 			$hideOpt.show().prop('disabled', false);
 			$msgOpt.show().prop('disabled', false);
+			$redirectOpt.show().prop('disabled', false);
+		}
+		if ( type === 'products' ) {
+			$wooOpts.show().each(function(){
+				var locked = wooProLocked && wooProActions.indexOf( $(this).val() ) !== -1;
+				$(this).prop('disabled', locked);
+			});
+			if ( ! $wooOpts.filter(':selected').length || $('#rule_action option:selected').prop('disabled') ) {
+				$('#rule_action').val('hide_prices');
+			}
+		} else {
+			if ( $wooOpts.filter(':selected').length ) {
+				$('#rule_action').val( type === 'pages' ? 'redirect' : 'hide' );
+			}
+			$wooOpts.hide().prop('disabled', true);
 		}
 	}
+	var valueActions = <?php echo wp_json_encode( $woo_value_actions ); ?>;
+	var valueHints = {
+		change_price:     '<?php echo esc_js( __( 'New product price shown to members of the assigned plans.', 'memberhub' ) ); ?>',
+		percent_discount: '<?php echo esc_js( __( 'Discount percentage applied to product price for members of the assigned plans.', 'memberhub' ) ); ?>',
+		fixed_discount:   '<?php echo esc_js( __( 'Fixed amount deducted from product price for members of the assigned plans.', 'memberhub' ) ); ?>',
+		cart_discount:    '<?php echo esc_js( __( 'Amount deducted from the cart total for members of the assigned plans.', 'memberhub' ) ); ?>'
+	};
 	function syncRuleMessage() {
 		var action = $('#rule_action').val();
 		var isRedirect = ( action === 'redirect' );
 		$('#mh-rule-message-wrap').toggle( action === 'message' );
 		$('#mh-rule-redirect-wrap').toggle( isRedirect );
 		$('#mh-rule-redirect-url-wrap').toggle( isRedirect && $('#rule_redirect_type').val() === 'custom' );
+		var needsValue = valueActions.indexOf( action ) !== -1;
+		$('#mh-rule-value-wrap').toggle( needsValue );
+		if ( needsValue ) {
+			$('#mh-rule-value-hint').text( valueHints[ action ] || '' );
+		}
 	}
 	function initRuleItemsSelect2() {
 		$('.mh-rule-items').each(function(){
@@ -403,6 +517,21 @@ $limit_reached = ! $is_pro && ! $editing && $rule_count >= $max_free;
 			}
 		});
 	}
+	// "All Products" is exclusive with picking specific products.
+	$('#rule_items_products').on('select2:select', function( e ){
+		var $opts = $(this).find('option');
+		if ( e.params.data.id === 'all' ) {
+			$opts.not('[value="all"]').prop('selected', false);
+		} else {
+			$opts.filter('[value="all"]').prop('selected', false);
+		}
+		$(this).trigger('change');
+	});
+	$('#rule_items_products').on('select2:unselect', function( e ){
+		if ( ! $(this).val() || ! $(this).val().length ) {
+			$(this).find('option[value="all"]').prop('selected', true).trigger('change');
+		}
+	});
 	$('#rule_type').on('change', function(){
 		syncRuleItems();
 		syncActionOptions();

@@ -81,17 +81,3 @@ $args = array(
 );
 membership_select_field( $args );
 
-$args = array(
-	'label'    => esc_html__( 'Alternative Content for Restricted Product', 'memberhub' ),
-	'id'       => 'alternative_content',
-	'value'    => $alternative_content,
-	'settings' => array(
-		'textarea_name' => 'alternative_content',
-		'media_buttons' => false,
-		'teeny'         => false,
-		'quicktags'     => true,
-	),
-);
-membership_wp_editor( $args );
-
-

@@ -59,6 +59,13 @@ class Frontend {
 		add_filter( 'woocommerce_is_purchasable', array( $this, 'alternate_content_not_purchasable' ), 10, 2 );
 		add_filter( 'woocommerce_loop_add_to_cart_link', array( $this, 'alternate_content_hide_loop_add_to_cart' ), 11, 2 );
 		add_filter( 'woocommerce_product_tabs', array( $this, 'alternate_content_filter_product_tabs' ), 98 );
+
+		// Access Rule (WooCommerce Products content type) actions — free tier.
+		add_filter( 'woocommerce_product_is_visible', array( $this, 'access_rule_product_visible' ), 30, 2 );
+		add_filter( 'woocommerce_is_purchasable', array( $this, 'access_rule_purchasable' ), 20, 2 );
+		add_filter( 'woocommerce_get_price_html', array( $this, 'access_rule_hide_prices' ), 30, 2 );
+		add_action( 'woocommerce_product_query', array( $this, 'access_rule_exclude_products_query' ), 20 );
+		add_action( 'template_redirect', array( $this, 'access_rule_redirect_hidden_product' ) );
 	}
 
 	/**
@@ -625,57 +632,33 @@ class Frontend {
 	}
 
 	/**
-	 * Replace product description with alternative content for restricted products.
+	 * Hide product description for restricted products.
 	 */
 	public function alternate_content_filter_description( $content ) {
 		if ( ! function_exists( 'is_product' ) || ! \is_product() ) {
 			return $content;
 		}
 
-		$product_id = get_the_ID();
-
-		if ( ! $this->is_product_alternate_content_restricted( $product_id ) ) {
+		if ( ! $this->is_product_alternate_content_restricted( get_the_ID() ) ) {
 			return $content;
 		}
 
-		$plan_restrictions = $this->get_plan_level_restrictions();
-
-		// If hide description is on for this product, show nothing.
-		if ( in_array( (int) $product_id, $plan_restrictions['alternate_content_hide_description_products'], true ) ) {
-			return '';
-		}
-
-		// Replace description with alternative content.
-		$settings = Helper::instance()->get_settings();
-		$alternative_content = ! empty( $settings['alternative_content'] ) ? $settings['alternative_content'] : '';
-		return wp_kses_post( $alternative_content );
+		return '';
 	}
 
 	/**
-	 * Filter short description for alternate-content restricted products.
+	 * Hide short description for alternate-content restricted products.
 	 */
 	public function alternate_content_filter_short_description( $description ) {
 		if ( ! function_exists( 'is_product' ) || ! \is_product() ) {
 			return $description;
 		}
 
-		$product_id = get_the_ID();
-
-		if ( ! $this->is_product_alternate_content_restricted( $product_id ) ) {
+		if ( ! $this->is_product_alternate_content_restricted( get_the_ID() ) ) {
 			return $description;
 		}
 
-		$plan_restrictions = $this->get_plan_level_restrictions();
-
-		// If hide short description is on for this product, show nothing.
-		if ( in_array( (int) $product_id, $plan_restrictions['alternate_content_hide_short_description_products'], true ) ) {
-			return '';
-		}
-
-		// Replace short description with alternative content.
-		$settings = Helper::instance()->get_settings();
-		$alternative_content = ! empty( $settings['alternative_content'] ) ? $settings['alternative_content'] : '';
-		return wp_kses_post( $alternative_content );
+		return '';
 	}
 
 	/**
@@ -692,26 +675,9 @@ class Frontend {
 			return $tabs;
 		}
 
-		$plan_restrictions = $this->get_plan_level_restrictions();
-
-		// If hide description is on for this product, remove the description tab entirely.
-		if ( in_array( (int) $product_id, $plan_restrictions['alternate_content_hide_description_products'], true ) ) {
-			unset( $tabs['description'] );
-		} elseif ( isset( $tabs['description'] ) ) {
-			// Replace description tab callback with alternate content.
-			$tabs['description']['callback'] = array( $this, 'alternate_content_tab_callback' );
-		}
+		unset( $tabs['description'] );
 
 		return $tabs;
-	}
-
-	/**
-	 * Callback for the description tab showing alternative content.
-	 */
-	public function alternate_content_tab_callback() {
-		$settings = Helper::instance()->get_settings();
-		$alternative_content = ! empty( $settings['alternative_content'] ) ? $settings['alternative_content'] : '';
-		echo '<div class="memberhub-alternate-content">' . wp_kses_post( $alternative_content ) . '</div>';
 	}
 
 	/**
@@ -724,6 +690,190 @@ class Frontend {
 		}
 
 		return $price;
+	}
+
+	/**
+	 * Resolve Access Rules of the "WooCommerce Products" content type for the
+	 * current user. A rule is active only when assigned to at least one plan
+	 * (`plan_access_rules`). Hide actions apply to users who are NOT members of
+	 * an assigned plan; the remaining (Pro) actions are member benefits and are
+	 * collected in `member_rules` for the Pro plugin to enforce.
+	 *
+	 * @return array {
+	 *     @type bool  $hide_all       A hide rule with no specific items applies.
+	 *     @type array $hide_ids       Product IDs hidden from the current user.
+	 *     @type bool  $hide_price_all A hide-prices rule with no specific items applies.
+	 *     @type array $hide_price_ids Product IDs whose price is hidden.
+	 *     @type array $member_rules   Benefit rules for the current member: {action, value, ids, all}.
+	 * }
+	 */
+	private $product_rule_cache = null;
+
+	public function get_product_access_rules() {
+		if ( $this->product_rule_cache !== null ) {
+			return $this->product_rule_cache;
+		}
+
+		$data = array(
+			'hide_all'       => false,
+			'hide_ids'       => array(),
+			'hide_price_all' => false,
+			'hide_price_ids' => array(),
+			'member_rules'   => array(),
+		);
+
+		$rules = get_option( 'mh_access_rules', array() );
+		if ( empty( $rules ) ) {
+			$this->product_rule_cache = $data;
+			return $data;
+		}
+
+		$plans = PlanModel::get_all_plans( -1, false, false );
+		$rule_plans = array();
+		if ( ! empty( $plans ) ) {
+			foreach ( $plans as $plan ) {
+				$plan_rules = isset( $plan['plan_access_rules'] ) && is_array( $plan['plan_access_rules'] ) ? $plan['plan_access_rules'] : array();
+				foreach ( $plan_rules as $rule_id ) {
+					$rule_plans[ $rule_id ][] = (int) $plan['ID'];
+				}
+			}
+		}
+
+		// Membership is checked per-plan against actual Member records (not a single
+		// cached "latest plan" value) — a user can hold an active membership in a plan
+		// that isn't their most-recently-saved one, e.g. after signing up for a second
+		// plan later. Matches the check `get_plan_level_restrictions()` already uses.
+		$user_id = is_user_logged_in() ? get_current_user_id() : 0;
+		$member_plan_ids = array();
+		if ( ! empty( $user_id ) ) {
+			foreach ( array_unique( array_merge( ...array_values( $rule_plans ?: array( array() ) ) ) ) as $plan_id ) {
+				$meta_data = array(
+					array(
+						'key'     => 'member_user',
+						'value'   => $user_id,
+						'compare' => '=',
+					),
+					array(
+						'key'     => 'member_plan_id',
+						'value'   => $plan_id,
+						'compare' => '=',
+					),
+				);
+				if ( ! empty( MemberModel::get_all_data( -1, false, $meta_data ) ) ) {
+					$member_plan_ids[] = $plan_id;
+				}
+			}
+		}
+
+		foreach ( $rules as $rule ) {
+			if ( ! is_array( $rule ) || empty( $rule['id'] ) || ( $rule['type'] ?? '' ) !== 'products' ) {
+				continue;
+			}
+			$plan_ids = $rule_plans[ $rule['id'] ] ?? array();
+			if ( empty( $plan_ids ) ) {
+				continue;
+			}
+
+			$is_member = (bool) array_intersect( $plan_ids, $member_plan_ids );
+			$action    = ! empty( $rule['action'] ) ? $rule['action'] : 'hide';
+			$ids       = isset( $rule['content_ids'] ) && is_array( $rule['content_ids'] ) ? array_filter( array_map( 'absint', $rule['content_ids'] ) ) : array();
+
+			// 'hide' kept for rules saved before the dedicated 'hide_product' action existed.
+			if ( $action === 'hide' || $action === 'hide_product' || $action === 'hide_prices' ) {
+				if ( $is_member ) {
+					continue;
+				}
+				$all_key = $action === 'hide_prices' ? 'hide_price_all' : 'hide_all';
+				$ids_key = $action === 'hide_prices' ? 'hide_price_ids' : 'hide_ids';
+				if ( empty( $ids ) ) {
+					$data[ $all_key ] = true;
+				} else {
+					$data[ $ids_key ] = array_unique( array_merge( $data[ $ids_key ], $ids ) );
+				}
+			} elseif ( $is_member ) {
+				$data['member_rules'][] = array(
+					'action' => $action,
+					'value'  => isset( $rule['value'] ) ? (float) $rule['value'] : 0,
+					'ids'    => $ids,
+					'all'    => empty( $ids ),
+				);
+			}
+		}
+
+		$this->product_rule_cache = $data;
+		return $data;
+	}
+
+	/**
+	 * Whether a product is hidden from the current user by an Access Rule.
+	 */
+	private function is_access_rule_hidden_product( $product_id ) {
+		$data = $this->get_product_access_rules();
+		return $data['hide_all'] || in_array( (int) $product_id, $data['hide_ids'], true );
+	}
+
+	/**
+	 * Hide rule-restricted products from shop/category listings.
+	 */
+	public function access_rule_product_visible( $visible, $product_id ) {
+		if ( ! $visible ) {
+			return $visible;
+		}
+		return $this->is_access_rule_hidden_product( $product_id ) ? false : $visible;
+	}
+
+	/**
+	 * Make rule-hidden products not purchasable.
+	 */
+	public function access_rule_purchasable( $purchasable, $product ) {
+		if ( ! $purchasable ) {
+			return $purchasable;
+		}
+		return $this->is_access_rule_hidden_product( $product->get_id() ) ? false : $purchasable;
+	}
+
+	/**
+	 * Hide price HTML for products under a "Hide Prices" Access Rule.
+	 */
+	public function access_rule_hide_prices( $price, $product ) {
+		$data = $this->get_product_access_rules();
+		if ( $data['hide_price_all'] || in_array( (int) $product->get_id(), $data['hide_price_ids'], true ) ) {
+			return '';
+		}
+		return $price;
+	}
+
+	/**
+	 * Exclude rule-hidden products from the main shop query.
+	 */
+	public function access_rule_exclude_products_query( $query ) {
+		$data = $this->get_product_access_rules();
+		if ( $data['hide_all'] ) {
+			$query->set( 'post__in', array( 0 ) );
+			return;
+		}
+		if ( ! empty( $data['hide_ids'] ) ) {
+			$existing = $query->get( 'post__not_in' );
+			if ( ! is_array( $existing ) ) {
+				$existing = array();
+			}
+			$query->set( 'post__not_in', array_unique( array_merge( $existing, $data['hide_ids'] ) ) );
+		}
+	}
+
+	/**
+	 * Redirect away from single product pages hidden by an Access Rule.
+	 */
+	public function access_rule_redirect_hidden_product() {
+		if ( ! function_exists( 'is_product' ) || ! \is_product() ) {
+			return;
+		}
+		if ( ! $this->is_access_rule_hidden_product( get_the_ID() ) ) {
+			return;
+		}
+		$shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : '';
+		wp_safe_redirect( $shop_url ? $shop_url : home_url() );
+		exit;
 	}
 
 	/**

@@ -361,7 +361,6 @@ class Helper {
 			'subscription_page'        => '',
 			'filter_queries'           => 'no',
 			'notification_type'        => 'all_members',
-			'alternative_content'      => '',
 			'non_member_offer'         => '',
 			'non_member_msg'           => __( 'Become a member to get access to this offer.', 'memberhub' ),
 			'hide_prices'              => '',
@@ -564,6 +563,11 @@ class Helper {
 		);
 
 		foreach ( $products as $value ) {
+			// Exclude MemberHub Pro's internal "mh_plan" subscription-plan product
+			// type (Recurring Level module) — not a real, sellable store product.
+			if ( $value->get_type() === 'mh_plan' ) {
+				continue;
+			}
 			$products_arr[ $value->get_id() ] = $value->get_name();
 		}
 

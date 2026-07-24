@@ -3,7 +3,7 @@ Contributors: markutos987
 Donate link: https://wpbens.com/plugins/memberhub/
 Tags: woocommerce membership, membership plugin, subscription, restrict content, members only
 Tested up to: 7.0
-Stable tag: 1.0.28
+Stable tag: 1.0.29
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -104,6 +104,12 @@ If you like MemberHub, then consider checking out other WordPress plugins made b
 2. screenshot-2
 
 == Changelog ==
+
+= 1.0.29 (July 24, 2026) =
+New: Access Rules — WooCommerce Products restriction actions: Hide Prices, Hide Product (free), Change Price, Percentage Discount, Fixed Discount, Cart Discount, Free Shipping (Pro)
+New: Access Rules — "All Products" option for the Specific Items picker, selected by default
+Fix: Access Rules — deleting a rule assigned to a subscription is now blocked with a clear message instead of silently breaking that plan
+Fix: Access Rules — product price could be wrongly hidden for a member holding an active plan other than their most-recently-saved one
 
 = 1.0.28 (July 23, 2026) =
 New: WooCommerce Membership — Show Offer Message to Non-Members
