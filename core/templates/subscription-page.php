@@ -11,9 +11,10 @@ use Membership\Core\Models\Plans as PlansModel;
 use Membership\Utils\Helper;
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
-$columns  = isset( $columns ) ? absint( $columns ) : 3;
-$per_page = 6;
-$plans    = PlansModel::get_all_plans( -1, false );
+$columns   = isset( $columns ) ? absint( $columns ) : 3;
+$per_page  = 6;
+$plan_slug = isset( $plan_slug ) ? sanitize_title( $plan_slug ) : '';
+$plans     = PlansModel::get_all_plans( -1, false );
 
 // Payment gateway detection.
 $_mh_settings       = Helper::get_settings();
@@ -26,6 +27,18 @@ if ( $_mh_gateway === 'stripe' ) {
 }
 
 if ( empty( $plans ) ) { return; }
+
+// Single-plan permalink (e.g. /new-plan-2) — narrow the grid down to the one
+// matching plan. The listing page ($_mh_settings['membership_page']) is the
+// full grid; this same template renders just one card when a slug is passed in.
+$mhp_listing_url = ! empty( $_mh_settings['membership_page'] ) ? get_permalink( $_mh_settings['membership_page'] ) : '';
+if ( $plan_slug !== '' ) {
+	$plans = array_values( array_filter( $plans, function( $p ) use ( $plan_slug ) {
+		$slug = ! empty( $p['plan_slug'] ) ? $p['plan_slug'] : (string) $p['ID'];
+		return $slug === $plan_slug;
+	} ) );
+	if ( empty( $plans ) ) { return; }
+}
 
 $all_cats = get_option( 'mh_plan_categories', array() );
 $cat_map  = array();
@@ -51,11 +64,12 @@ $palette = array(
 $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 ?>
 <style>
-.mhp-wrap { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #111827; }
+.mhp-wrap { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #111827; padding-top: 32px; }
 .mhp-wrap *, .mhp-wrap *::before, .mhp-wrap *::after { box-sizing: border-box; }
 .entry-title, .page-title, h1.page-header { display: none !important; }
 
-.mhp-head { margin-bottom: 20px; }
+.mhp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.mhp-head--single { max-width: 460px; }
 .mhp-head__title { font-size: 24px; font-weight: 700; color: #111827; margin: 0 0 4px; }
 .mhp-head__sub { font-size: 14px; color: #6b7280; margin: 0; }
 
@@ -114,6 +128,9 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 @media (max-width: 900px) { .mhp-grid { grid-template-columns: repeat(2,1fr); } }
 @media (max-width: 560px) { .mhp-grid { grid-template-columns: 1fr; } }
 
+/* Single-plan detail page (/{slug}) — one prominent card instead of a grid cell */
+.mhp-grid--single { grid-template-columns: minmax(0, 460px); justify-content: start; }
+
 /* Card */
 .mhp-card {
 	background: #fff;
@@ -126,6 +143,14 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 	transition: box-shadow .18s, transform .18s;
 }
 .mhp-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,.06); transform: translateY(-1px); }
+.mhp-card--highlight { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.25); }
+.mhp-card--single { padding: 36px 36px 30px; box-shadow: 0 8px 24px rgba(17,24,39,.06); }
+.mhp-card--single:hover { transform: none; }
+.mhp-card--single .mhp-card__name { font-size: 24px; }
+.mhp-card--single .mhp-amount { font-size: 38px; }
+.mhp-card--single .mhp-desc { font-size: 14px; }
+.mhp-back { flex-shrink: 0; display: inline-flex; align-items: center; padding: 8px 14px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; font-size: 13px; font-weight: 500; color: #1a56db; text-decoration: none; white-space: nowrap; transition: background .12s, border-color .12s; }
+.mhp-back:hover { background: #f8faff; border-color: #c7d7fe; text-decoration: none; }
 /* Badge */
 .mhp-badge {
 	position: absolute;
@@ -262,14 +287,22 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 
 <div class="mhp-wrap">
 
-	<div class="mhp-head">
-		<h2 class="mhp-head__title"><?php esc_html_e( 'Membership Plans', 'memberhub' ); ?></h2>
-		<p class="mhp-head__sub"><?php esc_html_e( 'Choose the perfect plan that fits your needs and unlock premium benefits.', 'memberhub' ); ?></p>
+	<div class="mhp-head<?php echo $plan_slug !== '' ? ' mhp-head--single' : ''; ?>">
+		<div class="mhp-head__text">
+			<h2 class="mhp-head__title"><?php esc_html_e( 'Membership Plans', 'memberhub' ); ?></h2>
+			<p class="mhp-head__sub"><?php esc_html_e( 'Choose the perfect plan that fits your needs and unlock premium benefits.', 'memberhub' ); ?></p>
+		</div>
+		<?php if ( $plan_slug !== '' ) : ?>
+		<a href="<?php echo esc_url( $mhp_listing_url ? $mhp_listing_url : '#' ); ?>" id="mhp-back" class="mhp-back"><?php esc_html_e( '← Back to all plans', 'memberhub' ); ?></a>
+		<?php else : ?>
+		<a href="#" id="mhp-back" class="mhp-back" style="display:none"><?php esc_html_e( '← Back to all plans', 'memberhub' ); ?></a>
+		<?php endif; ?>
 	</div>
 
 	<?php if ( function_exists( 'wc_print_notices' ) ) wc_print_notices(); ?>
 
-	<div class="mhp-toolbar">
+	<?php if ( $plan_slug === '' ) : ?>
+	<div class="mhp-toolbar" id="mhp-toolbar">
 		<div class="mhp-tabs" id="mhp-tabs">
 			<button class="mhp-tab mhp-tab--active" data-cat=""><?php esc_html_e( 'All Plans', 'memberhub' ); ?></button>
 			<?php foreach ( $used_cats as $cid => $cname ) : ?>
@@ -286,12 +319,14 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 			<span class="mhp-count" id="mhp-count"></span>
 		</div>
 	</div>
+	<?php endif; ?>
 
-	<div class="mhp-grid" id="mhp-grid" style="--mhp-cols:<?php echo esc_attr( $columns ); ?>">
+	<div class="mhp-grid<?php echo $plan_slug !== '' ? ' mhp-grid--single' : ''; ?>" id="mhp-grid" style="--mhp-cols:<?php echo esc_attr( $columns ); ?>">
 	<?php foreach ( $plans as $idx => $plan ) :
 		if ( empty( $plan['plan_name'] ) ) continue;
 
 		$pid      = ! empty( $plan['ID'] ) ? (int) $plan['ID'] : 0;
+		$panchor  = ! empty( $plan['plan_slug'] ) ? $plan['plan_slug'] : $pid;
 		$price    = '';
 		if ( isset( $plan['subscription_price'] ) && $plan['subscription_price'] !== '' ) {
 			$price = $plan['subscription_price'];
@@ -344,7 +379,8 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 			}
 		}
 	?>
-	<div class="mhp-card<?php echo $featured ? ' mhp-card--featured' : ''; ?>"
+	<div class="mhp-card<?php echo $featured ? ' mhp-card--featured' : ''; ?><?php echo $plan_slug !== '' ? ' mhp-card--single' : ''; ?>"
+		 id="mhp-plan-<?php echo esc_attr( $panchor ); ?>"
 		 data-name="<?php echo esc_attr( strtolower( $plan['plan_name'] ) ); ?>"
 		 data-cat="<?php echo esc_attr( $cat_id ); ?>">
 
@@ -396,6 +432,19 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 
 		<?php if ( $desc ) : ?>
 		<p class="mhp-desc"><?php echo wp_kses_post( $desc ); ?></p>
+		<?php endif; ?>
+
+		<?php if ( $plan_slug !== '' && ! empty( $features ) ) : ?>
+		<ul class="mhp-features">
+			<?php foreach ( $features as $feature ) :
+				if ( ! is_string( $feature ) || $feature === '' ) continue;
+			?>
+			<li class="mhp-feature">
+				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><polyline points="20 6 9 17 4 12"/></svg>
+				<span><?php echo esc_html( $feature ); ?></span>
+			</li>
+			<?php endforeach; ?>
+		</ul>
 		<?php endif; ?>
 
 		<hr class="mhp-divider">
@@ -577,6 +626,54 @@ window.mh_gateway_config = {
 
 	if(search) search.addEventListener('input', applyFilter);
 	applyFilter();
+
+	// Single-plan view via #mhp-plan-{slug} — hide every other plan and the
+	// browse UI (tabs/search/pagination), show a link back to the full list.
+	var toolbar = document.getElementById('mhp-toolbar');
+	var backLnk = document.getElementById('mhp-back');
+	// PHP already rendered a single-plan permalink (/{slug}) — no toolbar means
+	// there's nothing to filter down to, so don't let hash logic touch the UI.
+	var serverSingleMode = !toolbar;
+
+	function showSinglePlan( target ){
+		cards().forEach(function(c){ c.style.display = (c === target) ? '' : 'none'; });
+		if (toolbar) toolbar.style.display = 'none';
+		if (pag) pag.style.display = 'none';
+		if (countEl) countEl.textContent = '';
+		if (empty) empty.style.display = 'none';
+		if (backLnk) backLnk.style.display = '';
+		target.classList.add('mhp-card--highlight');
+		target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+	}
+
+	function exitSinglePlan(){
+		if (toolbar) toolbar.style.display = '';
+		if (pag) pag.style.display = '';
+		if (backLnk) backLnk.style.display = 'none';
+		cards().forEach(function(c){ c.classList.remove('mhp-card--highlight'); });
+		applyFilter();
+	}
+
+	function jumpToHash(){
+		if (serverSingleMode) return;
+		var hash = window.location.hash;
+		if (!hash || hash.indexOf('#mhp-plan-') !== 0) { exitSinglePlan(); return; }
+		var target = document.getElementById(hash.slice(1));
+		if (!target) { exitSinglePlan(); return; }
+		showSinglePlan(target);
+	}
+	jumpToHash();
+	window.addEventListener('hashchange', jumpToHash);
+
+	// In permalink mode the back link's href is a real URL to the listing page —
+	// let the browser navigate normally instead of intercepting the click.
+	if (backLnk && !serverSingleMode) {
+		backLnk.addEventListener('click', function(e){
+			e.preventDefault();
+			history.pushState('', document.title, window.location.pathname + window.location.search);
+			exitSinglePlan();
+		});
+	}
 
 	// Package selector — update form price on click
 	document.querySelectorAll('.mhp-pkg-selector').forEach(function(sel){

@@ -38,8 +38,31 @@ class Table extends \WP_List_Table {
 	}
 
 	protected function column_plan_name( $item ) {
-		$_wpnonce = esc_attr( wp_create_nonce( 'delete-plan-nonce' ) );
-		$actions  = array(
+		$_wpnonce      = esc_attr( wp_create_nonce( 'delete-plan-nonce' ) );
+		$plans_page_id = Helper::get_settings()['membership_page'];
+		$plans_page_url = $plans_page_id ? get_permalink( $plans_page_id ) : '';
+		$actions       = array();
+
+		$plan_anchor = ! empty( $item['plan_slug'] ) ? $item['plan_slug'] : $item['ID'];
+
+		// A plan with a Subscription Slug gets its own clean permalink
+		// (home_url/{slug}) served by ShortCodes::maybe_render_plan_permalink();
+		// without a slug there's nothing to route on, so fall back to the
+		// hash-anchor jump on the listing page.
+		$plan_view_url = ! empty( $item['plan_slug'] )
+			? home_url( '/' . $item['plan_slug'] . '/' )
+			: ( ! empty( $plans_page_url ) ? trailingslashit( $plans_page_url ) . '#mhp-plan-' . $plan_anchor : '' );
+
+		if ( ! empty( $plan_view_url ) ) {
+			$actions['view_page'] = sprintf(
+				'<a href="%s" target="_blank" aria-label="%s">%s</a>',
+				esc_url( $plan_view_url ),
+				__( 'View', 'memberhub' ),
+				__( 'View', 'memberhub' )
+			);
+		}
+
+		$actions += array(
 			'delete' => sprintf(
 				'<a href="?page=%s&action=%s&id=%s&_wpnonce=%s" aria-label="%s" role="button">%s</a>',
 				'um-plans',

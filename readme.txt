@@ -3,7 +3,7 @@ Contributors: markutos987
 Donate link: https://wpbens.com/plugins/memberhub/
 Tags: woocommerce membership, membership plugin, subscription, restrict content, members only
 Tested up to: 7.0
-Stable tag: 1.0.29
+Stable tag: 1.0.30
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -104,6 +104,12 @@ If you like MemberHub, then consider checking out other WordPress plugins made b
 2. screenshot-2
 
 == Changelog ==
+
+= 1.0.30 (August 26, 2026) =
+New: Single Subscription details page — each plan with a Subscription Slug gets its own clean URL (e.g. yoursite.com/plan-slug), showing just that plan with a "Back to all plans" link
+New: Subscriptions list — "View" row action opens the plan's single details page
+Fix: Subscription Slug is now editable after creation on Pro (was locked once saved)
+Fix: Subscriptions list — Status column badge and header label misaligned; header's floated sort-icon span was escaping the column's centering
 
 = 1.0.29 (July 24, 2026) =
 New: Access Rules — WooCommerce Products restriction actions: Hide Prices, Hide Product (free), Change Price, Percentage Discount, Fixed Discount, Cart Discount, Free Shipping (Pro)

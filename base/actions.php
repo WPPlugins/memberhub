@@ -156,6 +156,10 @@ class Actions {
 			 && $params['subscription_price'] !== '' ) ) {
 				Plans::set_package_price( $id, $params['subscription_price'] );
 			}
+			// Changing the slug of an existing plan is a Pro feature.
+			if ( $post_type == MH_MEMBER_PLAN && $ID !== '' && ! class_exists( 'MemberHubPro' ) && isset( $params['plan_slug'] ) ) {
+				$params['plan_slug'] = get_post_meta( $ID, 'plan_slug', true );
+			}
 			foreach ( $params as $key => $value ) {
 				update_post_meta( $id, $key, $value );
 			}

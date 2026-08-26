@@ -137,17 +137,25 @@ $active_modules = Helper::membership_modules();
 								class="mh-input" required>
 						</div>
 
+						<?php $slug_locked = ! $is_new && ! class_exists( 'MemberHubPro' ); ?>
 						<div class="mh-field-group">
-							<label class="mh-label mh-required" for="plan_slug"><?php esc_html_e( 'Subscription Slug', 'memberhub' ); ?></label>
+							<label class="mh-label mh-required" for="plan_slug">
+								<?php esc_html_e( 'Subscription Slug', 'memberhub' ); ?>
+								<?php if ( $slug_locked ) : ?>
+								<a href="https://wpbens.com/plugin/memberhub" target="_blank" class="mh-pro-badge"><?php esc_html_e( 'PRO', 'memberhub' ); ?></a>
+								<?php endif; ?>
+							</label>
 							<input type="text" id="plan_slug" name="plan_slug"
 								value="<?php echo esc_attr( $plan_slug ); ?>"
 								placeholder="<?php esc_attr_e( 'e.g. pro-plan', 'memberhub' ); ?>"
 								class="mh-input"
-								<?php echo ! $is_new ? 'readonly' : ''; ?>>
+								<?php echo $slug_locked ? 'readonly title="' . esc_attr__( 'Upgrade to Pro to change slug', 'memberhub' ) . '"' : ''; ?>>
 							<span class="mh-field-hint">
 								<?php esc_html_e( 'URL-friendly version of the name.', 'memberhub' ); ?>
-								<?php if ( ! $is_new ) : ?>
-								<?php esc_html_e( 'This cannot be changed later.', 'memberhub' ); ?>
+								<?php if ( $slug_locked ) : ?>
+								<?php esc_html_e( 'Upgrade to Pro to change the slug after creation.', 'memberhub' ); ?>
+								<?php elseif ( ! $is_new ) : ?>
+								<?php esc_html_e( 'Editing slug on Pro. Changing it breaks existing links to this plan.', 'memberhub' ); ?>
 								<?php endif; ?>
 							</span>
 						</div>
@@ -250,7 +258,7 @@ $active_modules = Helper::membership_modules();
 								<span class="mh-field-hint"><?php esc_html_e( 'Inactive plans are hidden from the pricing page.', 'memberhub' ); ?></span>
 							</div>
 							<label class="input-section custom-switcher">
-								<input type="checkbox" id="status" name="status" value="status"
+								<input type="checkbox" id="status" name="status" value="yes"
 									class="switcher-ui-toggle"
 									<?php checked( $status, 'yes' ); ?>>
 								<span class="slider round"></span>

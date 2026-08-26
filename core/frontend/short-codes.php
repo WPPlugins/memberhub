@@ -32,6 +32,54 @@ class ShortCodes {
 				add_shortcode( $key, [$this, $value] );
 			}
 		}
+
+		add_action( 'template_redirect', array( $this, 'maybe_render_plan_permalink' ) );
+	}
+
+	/**
+	 * Serve a clean single-plan URL (e.g. /new-plan-2) for any plan that has a
+	 * Subscription Slug set. Only runs on an actual 404 — a real page/post at
+	 * that path always wins, so this can never shadow existing content.
+	 */
+	public function maybe_render_plan_permalink() {
+		if ( ! is_404() ) {
+			return;
+		}
+
+		$path = trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash
+		$home_path = trim( (string) wp_parse_url( home_url(), PHP_URL_PATH ), '/' );
+		if ( $home_path !== '' && strpos( $path, $home_path ) === 0 ) {
+			$path = trim( substr( $path, strlen( $home_path ) ), '/' );
+		}
+
+		// Only a single path segment — never touch multi-segment URLs, so this
+		// can't collide with WooCommerce endpoints, nested pages, etc.
+		if ( $path === '' || strpos( $path, '/' ) !== false ) {
+			return;
+		}
+
+		$slug  = sanitize_title( $path );
+		$found = get_posts( array(
+			'post_type'      => MH_MEMBER_PLAN,
+			'post_status'    => 'publish',
+			'posts_per_page' => 1,
+			'fields'         => 'ids',
+			'meta_key'       => 'plan_slug', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			'meta_value'     => $slug, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+		) );
+
+		if ( empty( $found ) ) {
+			return;
+		}
+
+		status_header( 200 );
+		global $wp_query;
+		$wp_query->is_404 = false;
+
+		get_header();
+		\Membership\Utils\Helper::get_template( 'subscription-page.php', array( 'plan_slug' => $slug ) );
+		get_footer();
+		exit;
 	}
 
 	public function plans_list( $atts ) {
