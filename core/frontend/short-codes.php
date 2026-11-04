@@ -34,6 +34,27 @@ class ShortCodes {
 		}
 
 		add_action( 'template_redirect', array( $this, 'maybe_render_plan_permalink' ) );
+		add_filter( 'the_content', array( $this, 'maybe_render_subscription_page' ), 20 );
+	}
+
+	/**
+	 * Auto-render the plans list on the page chosen in
+	 * Settings → General Settings → Subscription page, so selecting the page
+	 * is enough. Skipped when the page already contains the shortcode.
+	 */
+	public function maybe_render_subscription_page( $content ) {
+		if ( is_admin() || ! is_singular( 'page' ) || ! in_the_loop() || ! is_main_query() ) {
+			return $content;
+		}
+
+		$settings = \Membership\Utils\Helper::get_settings();
+		$page_id  = ! empty( $settings['membership_page'] ) ? absint( $settings['membership_page'] ) : 0;
+
+		if ( ! $page_id || get_the_ID() !== $page_id || has_shortcode( (string) get_post_field( 'post_content', $page_id ), 'memberhub_plans' ) ) {
+			return $content;
+		}
+
+		return $content . $this->plans_list( array() );
 	}
 
 	/**

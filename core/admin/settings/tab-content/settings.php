@@ -33,28 +33,14 @@ if ( file_exists( \Memberhub::core_dir() . 'admin/settings/tab-content/short-cod
 					</option>
 				<?php endforeach; ?>
 			</select>
-			<div class="docs"><?php esc_html_e( 'Place the [memberhub_plans] shortcode in any page to show the subscription form.', 'memberhub' ); ?></div>
+			<div class="docs"><?php esc_html_e( 'Plans are shown automatically on the selected page. You can also place the [memberhub_plans] shortcode on any other page.', 'memberhub' ); ?></div>
 		</div>
 	</div>
 
-	<!-- Thank you page -->
-	<div class="single-block">
-		<div class="mh-setting-info">
-			<div class="form-label"><?php esc_html_e( 'Thank you page', 'memberhub' ); ?></div>
-			<div class="mh-setting-info-desc"><?php esc_html_e( 'The page customers are redirected to after a successful purchase (Stripe/PayPal). Shows order details and, for courses, course info.', 'memberhub' ); ?></div>
-		</div>
-		<div class="input-wrap">
-			<select name="thank_you_page" id="thank_you_page">
-				<option value=""><?php esc_html_e( '— Select a page —', 'memberhub' ); ?></option>
-				<?php foreach ( $pages_list as $page_id => $page_title ) : ?>
-					<option value="<?php echo esc_attr( $page_id ); ?>" <?php selected( $thank_you_page, $page_id ); ?>>
-						<?php echo esc_html( $page_title ); ?>
-					</option>
-				<?php endforeach; ?>
-			</select>
-			<div class="docs"><?php esc_html_e( 'Place the [memberhub_thank_you] shortcode in any page to show the order summary.', 'memberhub' ); ?></div>
-		</div>
-	</div>
+	<?php if ( ! isset( $tabs['payment'] ) ) : ?>
+		<!-- Thank you page lives in the Payment tab; keep its value when that tab is not shown. -->
+		<input type="hidden" name="thank_you_page" value="<?php echo esc_attr( $thank_you_page ); ?>">
+	<?php endif; ?>
 
 	<!-- Subscription join URL -->
 	<div class="single-block">

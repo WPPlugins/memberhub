@@ -487,7 +487,16 @@ class Plans {
 				if ( $type == 'select' ) {
 					$recurring = get_post_meta( $id, 'recurring_subscription', true );
 					$subscription_price =  get_post_meta( $id, 'subscription_price', true ) ;
-					if ( $recurring == '' ) {
+					$ml_pkgs   = self::get_plan_packages( $id );
+					if ( ! empty( $ml_pkgs ) ) {
+						// Multi-level: base price is unused, show the cheapest package.
+						$data[ $id ] = get_post_meta( $id, 'plan_name', true ) . ' - ' .
+							sprintf(
+								/* translators: %s: lowest package price */
+								esc_html__( 'from %s', 'memberhub' ),
+								Helper::currency_symbol() . number_format( min( wp_list_pluck( $ml_pkgs, 'price' ) ), 2 )
+							);
+					} elseif ( $recurring == '' ) {
 						$data[ $id ] = get_post_meta( $id, 'plan_name', true ) .
 						' - ' . $subscription_price .
 						' - ' . self::format_duration( $id );
@@ -524,7 +533,16 @@ class Plans {
 				if ( $type == 'select' ) {
 					$recurring = get_post_meta( $id, 'recurring_subscription', true );
 					$subscription_price =  get_post_meta( $id, 'subscription_price', true ) ;
-					if ( $recurring == '' ) {
+					$ml_pkgs   = self::get_plan_packages( $id );
+					if ( ! empty( $ml_pkgs ) ) {
+						// Multi-level: base price is unused, show the cheapest package.
+						$data[ $id ] = get_post_meta( $id, 'plan_name', true ) . ' - ' .
+							sprintf(
+								/* translators: %s: lowest package price */
+								esc_html__( 'from %s', 'memberhub' ),
+								Helper::currency_symbol() . number_format( min( wp_list_pluck( $ml_pkgs, 'price' ) ), 2 )
+							);
+					} elseif ( $recurring == '' ) {
 						$data[ $id ] = get_post_meta( $id, 'plan_name', true ) .
 						' - ' . $subscription_price .
 						' - ' . self::format_duration( $id );
@@ -580,6 +598,36 @@ class Plans {
 		$result   = $duration == '' ? '' : $period . '(s)';
 
 		return $result;
+	}
+
+	/**
+	 * Valid multi-level packages of a plan (price > 0).
+	 * Empty array when multi-level is disabled.
+	 *
+	 * @return array List of [ 'name' => string, 'badge' => string, 'price' => float ].
+	 */
+	public static function get_plan_packages( $id ) {
+		if ( get_post_meta( $id, 'multilevel_enabled', true ) !== 'yes' ) {
+			return array();
+		}
+
+		$raw     = get_post_meta( $id, 'plan_packages', true );
+		$decoded = ! empty( $raw ) ? json_decode( wp_specialchars_decode( (string) $raw, ENT_QUOTES ), true ) : array();
+		$pkgs    = array();
+
+		foreach ( (array) $decoded as $pkg ) {
+			$price = isset( $pkg['price'] ) ? (float) $pkg['price'] : 0;
+			if ( ! is_array( $pkg ) || $price <= 0 ) {
+				continue;
+			}
+			$pkgs[] = array(
+				'name'  => ! empty( $pkg['name'] ) ? (string) $pkg['name'] : esc_html__( 'Package', 'memberhub' ),
+				'badge' => ! empty( $pkg['badge'] ) ? (string) $pkg['badge'] : '',
+				'price' => $price,
+			);
+		}
+
+		return $pkgs;
 	}
 
 	/**

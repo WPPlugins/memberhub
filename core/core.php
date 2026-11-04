@@ -44,9 +44,13 @@ class Core {
 			add_action( 'admin_init', array( '\Membership\Utils\Helper', 'migrate_email_templates' ) );
 			\Membership\Core\Admin\Hooks::instance()->init();
 			\Membership\Core\Models\Modules::instance()->init();
+			// Plans import / export (Pro).
+			\Membership\Core\Modules\Plans\Import_Export::instance()->init();
 
 			// Load admin menus
 			\Membership\Core\Admin\Menus::instance()->init();
+			// Pro discount banner
+			\Membership\Base\PromoBanner::instance()->init();
 			// Ajax submit
 			if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
 				\Membership\Base\Actions::instance()->init();

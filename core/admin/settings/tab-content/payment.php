@@ -93,6 +93,25 @@ $paypal_enabled = Helper::is_module_enabled( 'paypal_module' );
 		</div>
 	</div>
 
+	<!-- Thank you page -->
+	<div class="single-block">
+		<div class="mh-setting-info">
+			<div class="form-label"><?php esc_html_e( 'Thank you page', 'memberhub' ); ?></div>
+			<div class="mh-setting-info-desc"><?php esc_html_e( 'The page customers are redirected to after a successful purchase (Stripe/PayPal). Shows order details and, for courses, course info.', 'memberhub' ); ?></div>
+		</div>
+		<div class="input-wrap">
+			<select name="thank_you_page" id="thank_you_page">
+				<option value=""><?php esc_html_e( '— Select a page —', 'memberhub' ); ?></option>
+				<?php foreach ( Helper::get_pages_for_select() as $page_id => $page_title ) : ?>
+					<option value="<?php echo esc_attr( $page_id ); ?>" <?php selected( $thank_you_page, $page_id ); ?>>
+						<?php echo esc_html( $page_title ); ?>
+					</option>
+				<?php endforeach; ?>
+			</select>
+			<div class="docs"><?php esc_html_e( 'Place the [memberhub_thank_you] shortcode in any page to show the order summary.', 'memberhub' ); ?></div>
+		</div>
+	</div>
+
 	<!-- ===================== WOOCOMMERCE ===================== -->
 	<?php if ( $woo_enabled ) : ?>
 	<div class="mh-payment-section mh-woocommerce-section" id="mh-woocommerce-section" <?php echo $payment_gateway !== 'woocommerce' ? 'style="display:none;"' : ''; ?>>

@@ -25,6 +25,31 @@ if ( file_exists( \Memberhub::base_dir(). 'input-fields.php' ) ) {
             <div class="price-<?php echo esc_attr($value['ID'])?>" data-price="<?php echo esc_html($value['price'])?>"></div>
             <div class="plan_name-<?php echo esc_attr($value['ID'])?>" data-plan_name="<?php echo esc_html($value['plan_name'])?>"></div>
             <div class="plan-desc-<?php echo esc_attr($value['ID'])?>" data-desc="<?php echo esc_html($value['description'])?>"></div>
+            <?php
+            // Multi-level packages: shown only when this plan is selected.
+            $mh_pkgs = Plans::get_plan_packages( $id );
+            if ( ! empty( $mh_pkgs ) ) :
+                $mh_sym = \Membership\Utils\Helper::currency_symbol();
+                ?>
+                <div class="mh-reg-pkgs" data-plan="<?php echo absint( $id ); ?>" hidden>
+                    <div class="mh-reg-pkgs__label"><?php esc_html_e( 'Choose a package', 'memberhub' ); ?></div>
+                    <?php foreach ( $mh_pkgs as $pi => $pkg ) : ?>
+                        <label class="mh-reg-pkg<?php echo 0 === $pi ? ' is-selected' : ''; ?>">
+                            <input type="radio" class="mh-reg-pkg__radio" name="mh_reg_pkg_<?php echo absint( $id ); ?>"
+                                value="<?php echo esc_attr( $pkg['price'] ); ?>"
+                                data-name="<?php echo esc_attr( $pkg['name'] ); ?>"
+                                <?php checked( 0, $pi ); ?>>
+                            <span class="mh-reg-pkg__name">
+                                <?php echo esc_html( $pkg['name'] ); ?>
+                                <?php if ( $pkg['badge'] ) : ?>
+                                    <span class="mh-reg-pkg__badge"><?php echo esc_html( $pkg['badge'] ); ?></span>
+                                <?php endif; ?>
+                            </span>
+                            <span class="mh-reg-pkg__price"><?php echo esc_html( $mh_sym . number_format( $pkg['price'], 2 ) ); ?></span>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
         <?php
         }
         ?>

@@ -335,6 +335,7 @@ class Helper {
 			'memberhub_page_um-members',
 			'memberhub_page_um-plan-categories',
 			'memberhub_page_um-access-rules',
+			'memberhub_page_um-drip-content',
 			'memberhub_page_um-license',
 			'woocommerce_page_wc-orders',
 			'memberhub_page_um-onboard',

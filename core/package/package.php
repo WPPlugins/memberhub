@@ -16,6 +16,7 @@ class Package {
 		add_filter( 'woocommerce_cart_item_quantity', [$this, 'wc_cart_item_quantity'], 10, 3 );
         add_filter( 'woocommerce_add_cart_item_data',[ $this, 'add_cart_item_data' ], 10, 2 );
         add_action( 'woocommerce_new_order_item', array( $this , 'add_order_item_meta' ) , 10, 3 );
+        add_action( 'woocommerce_before_calculate_totals', array( $this, 'apply_package_price' ), 20 );
 
 	}
 
@@ -83,6 +84,30 @@ class Package {
         }
 
         return $cart_item_data;
+    }
+
+    /**
+     * Charge the selected multi-level package price.
+     * Price is only applied when it matches one of the plan's saved packages,
+     * so a tampered package_price from the form is ignored.
+     */
+    public function apply_package_price( $cart ) {
+        if ( is_admin() && ! defined( 'DOING_AJAX' ) ) {
+            return;
+        }
+
+        foreach ( $cart->get_cart() as $item ) {
+            if ( empty( $item['package_price'] ) || get_post_type( $item['product_id'] ) !== MH_MEMBER_PLAN ) {
+                continue;
+            }
+            $wanted = (float) $item['package_price'];
+            foreach ( \Membership\Core\Models\Plans::get_plan_packages( $item['product_id'] ) as $pkg ) {
+                if ( abs( $pkg['price'] - $wanted ) < 0.001 ) {
+                    $item['data']->set_price( $pkg['price'] );
+                    break;
+                }
+            }
+        }
     }
 
     /**

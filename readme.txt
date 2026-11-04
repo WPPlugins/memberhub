@@ -3,7 +3,7 @@ Contributors: markutos987
 Donate link: https://wpbens.com/plugins/memberhub/
 Tags: woocommerce membership, membership plugin, subscription, restrict content, members only
 Tested up to: 7.0
-Stable tag: 1.0.30
+Stable tag: 1.0.31
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -96,6 +96,7 @@ If you like MemberHub, then consider checking out other WordPress plugins made b
 🔔 **[Discountify](https://wordpress.org/plugins/discountify/)** – Discount Rules, Dynamic Pricing & BOGO for WooCommerce
 🔔 **[Quicker](https://wordpress.org/plugins/quicker/)** – Convert Your Browsers into Buyers and Maximize Conversions
 🔔 **[Bens Email Marketing & Automation](https://wordpress.org/plugins/bens-email-marketing-automation/)** – Fast and simple Email Marketing, Newsletters, Automation & CRM for WordPress
+🔔 **[MenuBook](https://wpbens.com/plugins/menubook/)** – Restaurant Reservations & Set Menu Management for WordPress
 
 
 == Screenshots ==
@@ -104,6 +105,19 @@ If you like MemberHub, then consider checking out other WordPress plugins made b
 2. screenshot-2
 
 == Changelog ==
+
+= 1.0.31 (November 04, 2026) =
+New: Subscriptions — Import / Export all subscription plans as JSON (Pro)
+New: Subscription Form shortcode ([reg_form]) now shows Multi-Level packages with a package picker
+New: Subscription page selected in General Settings now shows plans automatically, no shortcode needed
+New: Subscriptions page — note on how to display the Subscription Form
+New: MemberHub Pro discount banner on MemberHub admin pages (dismissible)
+Fix: Multi-Level package price was ignored in the WooCommerce cart; the selected package price is now charged
+Fix: Multi-Level plans showed "0.00 now then $ per 1 month" in plan dropdowns; now shows "from" lowest package price
+Fix: Subscription Form with a single plan no longer shows a checkbox
+Fix: Subscription page showed an empty page when no plans matched; now shows "No subscriptions found"
+Tweak: Thank you page setting moved to Settings → Payment
+Tweak: Subscriptions page — "+ New Subscription" button moved next to the title; restyled bulk actions toolbar
 
 = 1.0.30 (August 26, 2026) =
 New: Single Subscription details page — each plan with a Subscription Slug gets its own clean URL (e.g. yoursite.com/plan-slug), showing just that plan with a "Back to all plans" link

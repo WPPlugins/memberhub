@@ -26,7 +26,7 @@ if ( $_mh_gateway === 'stripe' ) {
 	$_mh_stripe_pub_key = $_mh_test_mode ? ( $_mh_settings['stripe_test_publishable_key'] ?? '' ) : ( $_mh_settings['stripe_publishable_key'] ?? '' );
 }
 
-if ( empty( $plans ) ) { return; }
+if ( empty( $plans ) ) { echo '<p class="mh-no-plans">' . esc_html__( 'No subscriptions found.', 'memberhub' ) . '</p>'; return; }
 
 // Single-plan permalink (e.g. /new-plan-2) — narrow the grid down to the one
 // matching plan. The listing page ($_mh_settings['membership_page']) is the
@@ -37,7 +37,7 @@ if ( $plan_slug !== '' ) {
 		$slug = ! empty( $p['plan_slug'] ) ? $p['plan_slug'] : (string) $p['ID'];
 		return $slug === $plan_slug;
 	} ) );
-	if ( empty( $plans ) ) { return; }
+	if ( empty( $plans ) ) { echo '<p class="mh-no-plans">' . esc_html__( 'No subscriptions found.', 'memberhub' ) . '</p>'; return; }
 }
 
 $all_cats = get_option( 'mh_plan_categories', array() );
