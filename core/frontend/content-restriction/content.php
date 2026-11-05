@@ -186,7 +186,7 @@ class Content {
         $rules = get_option( 'mh_access_rules', array() );
         $has_hide_posts_rule = false;
         foreach ( $rules as $rule ) {
-            if ( is_array( $rule ) && ! empty( $rule['id'] ) && ( $rule['type'] ?? '' ) === 'posts'
+            if ( is_array( $rule ) && ! empty( $rule['id'] ) && empty( $rule['disabled'] ) && ( $rule['type'] ?? '' ) === 'posts'
                 && ( ! empty( $rule['action'] ) ? $rule['action'] : 'hide' ) === 'hide' ) {
                 $has_hide_posts_rule = true;
                 break;
@@ -309,7 +309,7 @@ class Content {
             return $content;
         }
 
-        $content = $this->get_no_access_message( '', $level_ids, $level_names, $rule_message ?? '' );
+        $content = $this->get_no_access_message( '', $level_ids, $level_names, $rule_message ?? '', $rule_subscription_url ?? '' );
         return $content;
     }
 
@@ -355,14 +355,21 @@ class Content {
      * @param mixed $level_ids
      * @param mixed $level_names
      * @param string $custom_message
+     * @param string $subscription_url Rule-level purchase URL; adds a "Become a Member" button.
      * @return mixed
      */
-    public function get_no_access_message( $content, $level_ids, $level_names, $custom_message = '' ) {
+    public function get_no_access_message( $content, $level_ids, $level_names, $custom_message = '', $subscription_url = '' ) {
         extract(Helper::instance()->get_settings());
         $message_pre    = '<div class="mh-non-mem-msg">';
         $message_post   = '</div>';
+        if ( ! empty( $subscription_url ) ) {
+            $message_post = '<p class="mh-non-mem-cta"><a class="mh-non-mem-btn" href="' . esc_url( $subscription_url ) . '">'
+                . esc_html( apply_filters( 'memberhub_become_member_label', __( 'Become a Member', 'memberhub' ) ) )
+                . '</a></p>' . $message_post;
+        }
+        $package_url    = ! empty( $subscription_url ) ? esc_url( $subscription_url ) : $subscription_page;
         $sr_search      = array( '{package}','{package_url}' );
-        $sr_replace     = array(implode(',',$level_names),$subscription_page);
+        $sr_replace     = array(implode(',',$level_names),$package_url);
         $base_text      = ! empty( $custom_message ) ? $custom_message : stripslashes( html_entity_decode($non_member_text) );
         $new_content    = apply_filters( 'um_non_member_text_filter', $base_text ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
         $content        .= $message_pre . str_replace( $sr_search, $sr_replace, $new_content ) . $message_post;
@@ -431,7 +438,7 @@ class Content {
      * @return array
      */
     public function find_restrict_post( $my_post , $my_user , $plans ) {
-        $result = array( 'level_ids' => array() , 'level_names' => array() , 'has_access' => true, 'rule_action' => '', 'rule_message' => '', 'rule_redirect_url' => '' );
+        $result = array( 'level_ids' => array() , 'level_names' => array() , 'has_access' => true, 'rule_action' => '', 'rule_message' => '', 'rule_redirect_url' => '', 'rule_subscription_url' => '' );
         /**
          * Restrict Post categories,tags start
          */
@@ -507,7 +514,7 @@ class Content {
         return $this->check_membership_access($my_user,$result);
     }
     public function find_restrict_pages( $id , $my_user , $plans ) {
-        $result = array( 'level_ids' => array() , 'level_names' => array() , 'has_access' => true, 'rule_action' => '', 'rule_message' => '', 'rule_redirect_url' => '' );
+        $result = array( 'level_ids' => array() , 'level_names' => array() , 'has_access' => true, 'rule_action' => '', 'rule_message' => '', 'rule_redirect_url' => '', 'rule_subscription_url' => '' );
         $pages = $this->get_membership_data( $id , $plans , 'wp_hide_pages' );
         if ( ! empty( $pages['level_ids'] ) ) {
             $result['level_names']  = $pages['level_names'];
@@ -587,6 +594,7 @@ class Content {
             $result['rule_action']       = $restriction['action'];
             $result['rule_message']      = $restriction['message'];
             $result['rule_redirect_url'] = $restriction['redirect_url'];
+            $result['rule_subscription_url'] = $restriction['subscription_url'];
         }
     }
 
@@ -603,7 +611,7 @@ class Content {
      * @return array
      */
     private function get_access_rule_restriction( $type, $item_id, $only_action = null ) {
-        $result = array( 'level_ids' => array(), 'level_names' => array(), 'action' => '', 'message' => '', 'redirect_url' => '' );
+        $result = array( 'level_ids' => array(), 'level_names' => array(), 'action' => '', 'message' => '', 'redirect_url' => '', 'subscription_url' => '' );
 
         $rules = get_option( 'mh_access_rules', array() );
         if ( empty( $rules ) ) {
@@ -612,7 +620,7 @@ class Content {
 
         $matching_rule_ids = array();
         foreach ( $rules as $rule ) {
-            if ( ! is_array( $rule ) || empty( $rule['id'] ) || ( $rule['type'] ?? '' ) !== $type ) {
+            if ( ! is_array( $rule ) || empty( $rule['id'] ) || ! empty( $rule['disabled'] ) || ( $rule['type'] ?? '' ) !== $type ) {
                 continue;
             }
             $action = ! empty( $rule['action'] ) ? $rule['action'] : 'hide';
@@ -628,6 +636,7 @@ class Content {
                 'action'       => $action,
                 'message'      => ! empty( $rule['message'] ) ? $rule['message'] : '',
                 'redirect_url' => ! empty( $rule['redirect_url'] ) ? $rule['redirect_url'] : '',
+                'subscription_url' => ! empty( $rule['subscription_url'] ) ? $rule['subscription_url'] : '',
             );
         }
 
@@ -652,6 +661,7 @@ class Content {
                     $result['action']       = $matching_rule_ids[ $rule_id ]['action'];
                     $result['message']      = $matching_rule_ids[ $rule_id ]['message'];
                     $result['redirect_url'] = $matching_rule_ids[ $rule_id ]['redirect_url'];
+                    $result['subscription_url'] = $matching_rule_ids[ $rule_id ]['subscription_url'];
                 }
             }
         }

@@ -11,354 +11,244 @@ use Membership\Utils\Helper;
 $woo_enabled    = Helper::is_module_enabled( 'woo_modules' );
 $stripe_enabled = Helper::is_module_enabled( 'stripe_module' );
 $paypal_enabled = Helper::is_module_enabled( 'paypal_module' );
+$modules_url    = admin_url( 'admin.php?page=um-modules' );
+$gateways       = array(
+	'woocommerce' => array(
+		'enabled' => $woo_enabled,
+		'title'   => __( 'WooCommerce', 'memberhub' ),
+		'desc'    => __( 'Use the gateways configured in WooCommerce.', 'memberhub' ),
+		'icon'    => '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+	),
+	'stripe'      => array(
+		'enabled' => $stripe_enabled,
+		'title'   => __( 'Stripe', 'memberhub' ),
+		'desc'    => __( 'Cards, Apple Pay and Google Pay.', 'memberhub' ),
+		'icon'    => '<rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>',
+	),
+	'paypal'      => array(
+		'enabled' => $paypal_enabled,
+		'title'   => __( 'PayPal', 'memberhub' ),
+		'desc'    => __( 'PayPal balance and cards via PayPal.', 'memberhub' ),
+		'icon'    => '<path d="M7 21h4l1-6h3a5 5 0 0 0 0-10H8z"/><path d="M5 17h2"/>',
+	),
+);
+
+/**
+ * Render one key/credential row.
+ */
+$mh_key_row = function ( $name, $label, $help, $value, $placeholder, $secret = false ) {
+	?>
+	<div class="mh-set-row">
+		<div class="mh-set-info">
+			<label class="mh-set-label" for="<?php echo esc_attr( $name ); ?>"><?php echo esc_html( $label ); ?></label>
+			<p class="mh-set-help"><?php echo esc_html( $help ); ?></p>
+		</div>
+		<div class="mh-set-control">
+			<input
+				type="<?php echo $secret ? 'password' : 'text'; ?>"
+				class="mh-set-mono"
+				name="<?php echo esc_attr( $name ); ?>"
+				id="<?php echo esc_attr( $name ); ?>"
+				value="<?php echo esc_attr( $value ); ?>"
+				placeholder="<?php echo esc_attr( $placeholder ); ?>"
+				autocomplete="<?php echo $secret ? 'new-password' : 'off'; ?>"
+				spellcheck="false"
+			/>
+		</div>
+	</div>
+	<?php
+};
+$mh_hidden = function ( $hide ) {
+	echo $hide ? 'style="display:none;"' : '';
+};
 ?>
-<style>
-.mh-toggle {
-	position: relative;
-	display: inline-block;
-	width: 44px;
-	height: 24px;
-	flex-shrink: 0;
-}
-.mh-toggle input {
-	opacity: 0;
-	width: 0;
-	height: 0;
-	position: absolute;
-}
-.mh-toggle-slider {
-	position: absolute;
-	inset: 0;
-	background: #d1d5db;
-	border-radius: 999px;
-	cursor: pointer;
-	transition: background .2s ease;
-}
-.mh-toggle-slider::before {
-	content: '';
-	position: absolute;
-	left: 3px;
-	top: 3px;
-	width: 18px;
-	height: 18px;
-	border-radius: 50%;
-	background: #fff;
-	box-shadow: 0 1px 3px rgba(0,0,0,.2);
-	transition: transform .2s ease;
-}
-.mh-toggle input:checked + .mh-toggle-slider {
-	background: #2563eb;
-}
-.mh-toggle input:checked + .mh-toggle-slider::before {
-	transform: translateX(20px);
-}
-.mh-toggle input:focus-visible + .mh-toggle-slider {
-	outline: 2px solid #2563eb;
-	outline-offset: 2px;
-}
-</style>
+<div class="mh-set mh-payment-settings">
 
-<div class="mh-section-header mb-2">
-	<h1 class="font_bold"><?php esc_html_e( 'Payment Settings', 'memberhub' ); ?></h1>
-	<p class="block-desc"><?php esc_html_e( 'Configure payment gateways for membership subscriptions.', 'memberhub' ); ?></p>
-</div>
+	<!-- Gateway -->
+	<section class="mh-set-section">
+		<header class="mh-set-section-head">
+			<h2><?php esc_html_e( 'Payment gateway', 'memberhub' ); ?></h2>
+			<p><?php esc_html_e( 'Choose how members pay for their subscriptions.', 'memberhub' ); ?></p>
+		</header>
 
-<div class="mh-payment-settings">
-
-	<!-- Gateway selector -->
-	<div class="single-block">
-		<div class="mh-setting-info">
-			<div class="form-label"><?php esc_html_e( 'Payment Gateway', 'memberhub' ); ?></div>
-			<div class="mh-setting-info-desc"><?php esc_html_e( 'Select active payment gateway for collecting membership fees.', 'memberhub' ); ?></div>
+		<div class="mh-set-gateways" role="radiogroup" aria-label="<?php esc_attr_e( 'Payment gateway', 'memberhub' ); ?>">
+			<?php foreach ( $gateways as $gateway_key => $gateway ) : ?>
+				<label class="mh-set-gateway <?php echo $gateway['enabled'] ? '' : 'is-disabled'; ?>">
+					<input type="radio" name="payment_gateway" value="<?php echo esc_attr( $gateway_key ); ?>" <?php checked( $payment_gateway, $gateway_key ); ?> <?php disabled( ! $gateway['enabled'] ); ?> />
+					<span class="mh-set-gateway-icon">
+						<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?php echo $gateway['icon']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG markup. ?></svg>
+					</span>
+					<span class="mh-set-gateway-text">
+						<strong><?php echo esc_html( $gateway['title'] ); ?></strong>
+						<span><?php echo esc_html( $gateway['desc'] ); ?></span>
+						<?php if ( ! $gateway['enabled'] ) : ?>
+							<a href="<?php echo esc_url( $modules_url ); ?>"><?php esc_html_e( 'Enable in Modules', 'memberhub' ); ?> &rarr;</a>
+						<?php endif; ?>
+					</span>
+					<span class="mh-set-gateway-check" aria-hidden="true"></span>
+				</label>
+			<?php endforeach; ?>
 		</div>
-		<div class="input-wrap">
-			<select name="payment_gateway" id="mh_payment_gateway">
-				<?php if ( $woo_enabled ) : ?>
-				<option value="woocommerce" <?php selected( $payment_gateway, 'woocommerce' ); ?>><?php esc_html_e( 'WooCommerce Payment Gateway (Default)', 'memberhub' ); ?></option>
-				<?php endif; ?>
-				<?php if ( $stripe_enabled ) : ?>
-				<option value="stripe" <?php selected( $payment_gateway, 'stripe' ); ?>><?php esc_html_e( 'Stripe', 'memberhub' ); ?></option>
-				<?php endif; ?>
-				<?php if ( $paypal_enabled ) : ?>
-				<option value="paypal" <?php selected( $payment_gateway, 'paypal' ); ?>><?php esc_html_e( 'PayPal', 'memberhub' ); ?></option>
-				<?php endif; ?>
-			</select>
-			<?php if ( ! $woo_enabled || ! $stripe_enabled || ! $paypal_enabled ) : ?>
-			<div class="docs">
-				<?php esc_html_e( 'Enable WooCommerce, Stripe or PayPal under ', 'memberhub' ); ?>
-				<a href="<?php echo esc_url( admin_url( 'admin.php?page=um-modules' ) ); ?>"><?php esc_html_e( 'Modules → Payment Integration', 'memberhub' ); ?></a>
-				<?php esc_html_e( ' to unlock those gateways.', 'memberhub' ); ?>
-			</div>
-			<?php endif; ?>
-		</div>
-	</div>
+	</section>
 
-	<!-- Thank you page -->
-	<div class="single-block">
-		<div class="mh-setting-info">
-			<div class="form-label"><?php esc_html_e( 'Thank you page', 'memberhub' ); ?></div>
-			<div class="mh-setting-info-desc"><?php esc_html_e( 'The page customers are redirected to after a successful purchase (Stripe/PayPal). Shows order details and, for courses, course info.', 'memberhub' ); ?></div>
-		</div>
-		<div class="input-wrap">
-			<select name="thank_you_page" id="thank_you_page">
-				<option value=""><?php esc_html_e( '— Select a page —', 'memberhub' ); ?></option>
-				<?php foreach ( Helper::get_pages_for_select() as $page_id => $page_title ) : ?>
-					<option value="<?php echo esc_attr( $page_id ); ?>" <?php selected( $thank_you_page, $page_id ); ?>>
-						<?php echo esc_html( $page_title ); ?>
-					</option>
-				<?php endforeach; ?>
-			</select>
-			<div class="docs"><?php esc_html_e( 'Place the [memberhub_thank_you] shortcode in any page to show the order summary.', 'memberhub' ); ?></div>
-		</div>
-	</div>
-
-	<!-- ===================== WOOCOMMERCE ===================== -->
+	<!-- WooCommerce -->
 	<?php if ( $woo_enabled ) : ?>
-	<div class="mh-payment-section mh-woocommerce-section" id="mh-woocommerce-section" <?php echo $payment_gateway !== 'woocommerce' ? 'style="display:none;"' : ''; ?>>
-
-		<div class="mh-section-sub-header">
-			<h2><?php esc_html_e( 'WooCommerce Payment Gateway', 'memberhub' ); ?></h2>
-		</div>
-
-		<div class="single-block">
-			<div class="mh-setting-info">
-				<div class="form-label"><?php esc_html_e( 'How it works', 'memberhub' ); ?></div>
-				<div class="mh-setting-info-desc"></div>
+	<section class="mh-set-section mh-payment-section" id="mh-woocommerce-section" <?php $mh_hidden( 'woocommerce' !== $payment_gateway ); ?>>
+		<header class="mh-set-section-head">
+			<h2><?php esc_html_e( 'WooCommerce', 'memberhub' ); ?></h2>
+		</header>
+		<?php if ( ! class_exists( 'WooCommerce' ) ) : ?>
+			<div class="mh-warning-box">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+				<p><?php esc_html_e( 'WooCommerce is not active. Install and activate WooCommerce to use this gateway.', 'memberhub' ); ?></p>
 			</div>
-			<div class="input-wrap">
-				<div class="mh-info-box">
-					<svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-					<p>
-						<?php esc_html_e( 'MemberHub will use WooCommerce\'s configured payment gateways (e.g. WooCommerce Payments, Stripe for WooCommerce, PayPal Standard) to process membership payments. No additional API keys required here — configure gateways under ', 'memberhub' ); ?>
-						<a href="<?php echo esc_url( admin_url( 'admin.php?page=wc-settings&tab=checkout' ) ); ?>" target="_blank"><?php esc_html_e( 'WooCommerce → Settings → Payments', 'memberhub' ); ?></a>.
+		<?php endif; ?>
+		<div class="mh-info-box">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+			<p>
+				<?php esc_html_e( 'Payments run through the gateways you have set up in WooCommerce (WooCommerce Payments, Stripe for WooCommerce, PayPal and others). No API keys are needed here.', 'memberhub' ); ?>
+				<a href="<?php echo esc_url( admin_url( 'admin.php?page=wc-settings&tab=checkout' ) ); ?>" target="_blank"><?php esc_html_e( 'Manage WooCommerce payments', 'memberhub' ); ?> &rarr;</a>
+			</p>
+		</div>
+	</section>
+	<?php endif; ?>
+
+	<!-- Stripe -->
+	<?php if ( $stripe_enabled ) : ?>
+	<section class="mh-set-section mh-payment-section" id="mh-stripe-section" <?php $mh_hidden( 'stripe' !== $payment_gateway ); ?>>
+		<header class="mh-set-section-head">
+			<h2><?php esc_html_e( 'Stripe', 'memberhub' ); ?></h2>
+			<p><?php esc_html_e( 'Find your keys in the Stripe dashboard under Developers → API keys.', 'memberhub' ); ?></p>
+		</header>
+		<div class="mh-set-card">
+			<div class="mh-set-row">
+				<div class="mh-set-info">
+					<label class="mh-set-label" for="stripe_test_mode">
+						<?php esc_html_e( 'Test mode', 'memberhub' ); ?>
+						<span class="mh-set-badge mh-set-badge--test" id="mh-stripe-mode-badge" <?php echo 'yes' === $stripe_test_mode ? '' : 'hidden'; ?>><?php esc_html_e( 'Test', 'memberhub' ); ?></span>
+					</label>
+					<p class="mh-set-help"><?php esc_html_e( 'Use test keys so no real charges are made.', 'memberhub' ); ?></p>
+				</div>
+				<div class="mh-set-control mh-set-control--end">
+					<label class="mh-set-switch">
+						<input type="checkbox" name="stripe_test_mode" id="stripe_test_mode" value="yes" <?php checked( $stripe_test_mode, 'yes' ); ?> />
+						<span class="mh-set-switch-track" aria-hidden="true"></span>
+					</label>
+				</div>
+			</div>
+			<div id="mh-stripe-live-keys" <?php $mh_hidden( 'yes' === $stripe_test_mode ); ?>>
+				<?php
+				$mh_key_row( 'stripe_publishable_key', __( 'Publishable key', 'memberhub' ), __( 'Starts with pk_live_', 'memberhub' ), $stripe_publishable_key, 'pk_live_...' );
+				$mh_key_row( 'stripe_secret_key', __( 'Secret key', 'memberhub' ), __( 'Starts with sk_live_. Keep this private.', 'memberhub' ), $stripe_secret_key, 'sk_live_...', true );
+				?>
+			</div>
+			<div id="mh-stripe-test-keys" <?php $mh_hidden( 'yes' !== $stripe_test_mode ); ?>>
+				<?php
+				$mh_key_row( 'stripe_test_publishable_key', __( 'Test publishable key', 'memberhub' ), __( 'Starts with pk_test_', 'memberhub' ), $stripe_test_publishable_key, 'pk_test_...' );
+				$mh_key_row( 'stripe_test_secret_key', __( 'Test secret key', 'memberhub' ), __( 'Starts with sk_test_', 'memberhub' ), $stripe_test_secret_key, 'sk_test_...', true );
+				?>
+			</div>
+		</div>
+	</section>
+	<?php endif; ?>
+
+	<!-- PayPal -->
+	<?php if ( $paypal_enabled ) : ?>
+	<section class="mh-set-section mh-payment-section" id="mh-paypal-section" <?php $mh_hidden( 'paypal' !== $payment_gateway ); ?>>
+		<header class="mh-set-section-head">
+			<h2><?php esc_html_e( 'PayPal', 'memberhub' ); ?></h2>
+			<p><?php esc_html_e( 'Find your credentials in the PayPal developer dashboard under Apps & Credentials.', 'memberhub' ); ?></p>
+		</header>
+		<div class="mh-set-card">
+			<div class="mh-set-row">
+				<div class="mh-set-info">
+					<label class="mh-set-label" for="paypal_sandbox_mode">
+						<?php esc_html_e( 'Sandbox mode', 'memberhub' ); ?>
+						<span class="mh-set-badge mh-set-badge--test" id="mh-paypal-mode-badge" <?php echo 'yes' === $paypal_sandbox_mode ? '' : 'hidden'; ?>><?php esc_html_e( 'Sandbox', 'memberhub' ); ?></span>
+					</label>
+					<p class="mh-set-help"><?php esc_html_e( 'Use sandbox credentials so no real payments are made.', 'memberhub' ); ?></p>
+				</div>
+				<div class="mh-set-control mh-set-control--end">
+					<label class="mh-set-switch">
+						<input type="checkbox" name="paypal_sandbox_mode" id="paypal_sandbox_mode" value="yes" <?php checked( $paypal_sandbox_mode, 'yes' ); ?> />
+						<span class="mh-set-switch-track" aria-hidden="true"></span>
+					</label>
+				</div>
+			</div>
+			<div id="mh-paypal-live-keys" <?php $mh_hidden( 'yes' === $paypal_sandbox_mode ); ?>>
+				<?php
+				$mh_key_row( 'paypal_client_id', __( 'Client ID', 'memberhub' ), __( 'Your live Client ID.', 'memberhub' ), $paypal_client_id, __( 'Live Client ID', 'memberhub' ) );
+				$mh_key_row( 'paypal_secret', __( 'Secret', 'memberhub' ), __( 'Your live Secret. Keep this private.', 'memberhub' ), $paypal_secret, __( 'Live Secret', 'memberhub' ), true );
+				?>
+			</div>
+			<div id="mh-paypal-sandbox-keys" <?php $mh_hidden( 'yes' !== $paypal_sandbox_mode ); ?>>
+				<?php
+				$mh_key_row( 'paypal_sandbox_client_id', __( 'Sandbox Client ID', 'memberhub' ), __( 'Your sandbox Client ID.', 'memberhub' ), $paypal_sandbox_client_id, __( 'Sandbox Client ID', 'memberhub' ) );
+				$mh_key_row( 'paypal_sandbox_secret', __( 'Sandbox Secret', 'memberhub' ), __( 'Your sandbox Secret.', 'memberhub' ), $paypal_sandbox_secret, __( 'Sandbox Secret', 'memberhub' ), true );
+				?>
+			</div>
+		</div>
+	</section>
+	<?php endif; ?>
+
+	<!-- After checkout -->
+	<section class="mh-set-section">
+		<header class="mh-set-section-head">
+			<h2><?php esc_html_e( 'After checkout', 'memberhub' ); ?></h2>
+			<p><?php esc_html_e( 'Where customers land after a successful Stripe or PayPal payment.', 'memberhub' ); ?></p>
+		</header>
+		<div class="mh-set-card">
+			<div class="mh-set-row">
+				<div class="mh-set-info">
+					<label class="mh-set-label" for="thank_you_page"><?php esc_html_e( 'Thank you page', 'memberhub' ); ?></label>
+					<p class="mh-set-help"><?php esc_html_e( 'Shows the order details and, for courses, course info.', 'memberhub' ); ?></p>
+				</div>
+				<div class="mh-set-control">
+					<select name="thank_you_page" id="thank_you_page">
+						<option value=""><?php esc_html_e( '— Select a page —', 'memberhub' ); ?></option>
+						<?php foreach ( Helper::get_pages_for_select() as $page_id => $page_title ) : ?>
+							<option value="<?php echo esc_attr( $page_id ); ?>" <?php selected( $thank_you_page, $page_id ); ?>><?php echo esc_html( $page_title ); ?></option>
+						<?php endforeach; ?>
+					</select>
+					<p class="mh-set-hint">
+						<?php
+						/* translators: %s: shortcode */
+						printf( esc_html__( 'Or add %s to any page to show the order summary.', 'memberhub' ), '<code>[memberhub_thank_you]</code>' );
+						?>
 					</p>
 				</div>
 			</div>
 		</div>
-
-		<?php if ( ! class_exists( 'WooCommerce' ) ) : ?>
-		<div class="single-block">
-			<div class="mh-setting-info"></div>
-			<div class="input-wrap">
-				<div class="mh-warning-box">
-					<svg viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-					<p><?php esc_html_e( 'WooCommerce is not active. Install and activate WooCommerce to use this gateway.', 'memberhub' ); ?></p>
-				</div>
-			</div>
-		</div>
-		<?php endif; ?>
-
-	</div>
-	<?php endif; ?>
-	<!-- /WOOCOMMERCE -->
-
-	<!-- ===================== STRIPE ===================== -->
-	<?php if ( $stripe_enabled ) : ?>
-	<div class="mh-payment-section mh-stripe-section" id="mh-stripe-section" <?php echo $payment_gateway !== 'stripe' ? 'style="display:none;"' : ''; ?>>
-
-		<div class="mh-section-sub-header">
-			<h2><?php esc_html_e( 'Stripe Settings', 'memberhub' ); ?></h2>
-		</div>
-
-		<!-- Test mode toggle -->
-		<div class="single-block">
-			<div class="mh-setting-info">
-				<div class="form-label"><?php esc_html_e( 'Test Mode', 'memberhub' ); ?></div>
-				<div class="mh-setting-info-desc"><?php esc_html_e( 'Enable to use Stripe test keys.', 'memberhub' ); ?></div>
-			</div>
-			<div class="input-wrap">
-				<label class="mh-toggle">
-					<input type="checkbox" name="stripe_test_mode" id="stripe_test_mode" value="yes" <?php checked( $stripe_test_mode, 'yes' ); ?> />
-					<span class="mh-toggle-slider"></span>
-				</label>
-			</div>
-		</div>
-
-		<!-- Live keys -->
-		<div class="mh-stripe-live-keys" id="mh-stripe-live-keys" <?php echo $stripe_test_mode === 'yes' ? 'style="display:none;"' : ''; ?>>
-
-			<div class="single-block">
-				<div class="mh-setting-info">
-					<div class="form-label"><?php esc_html_e( 'Publishable Key', 'memberhub' ); ?></div>
-					<div class="mh-setting-info-desc"><?php esc_html_e( 'Your Stripe live publishable key (pk_live_...).', 'memberhub' ); ?></div>
-				</div>
-				<div class="input-wrap">
-					<input type="text" name="stripe_publishable_key" id="stripe_publishable_key"
-						value="<?php echo esc_attr( $stripe_publishable_key ); ?>"
-						placeholder="pk_live_..." />
-				</div>
-			</div>
-
-			<div class="single-block">
-				<div class="mh-setting-info">
-					<div class="form-label"><?php esc_html_e( 'Secret Key', 'memberhub' ); ?></div>
-					<div class="mh-setting-info-desc"><?php esc_html_e( 'Your Stripe live secret key (sk_live_...). Never share this.', 'memberhub' ); ?></div>
-				</div>
-				<div class="input-wrap">
-					<input type="password" name="stripe_secret_key" id="stripe_secret_key"
-						value="<?php echo esc_attr( $stripe_secret_key ); ?>"
-						placeholder="sk_live_..." autocomplete="new-password" />
-				</div>
-			</div>
-
-		</div>
-
-		<!-- Test keys -->
-		<div class="mh-stripe-test-keys" id="mh-stripe-test-keys" <?php echo $stripe_test_mode !== 'yes' ? 'style="display:none;"' : ''; ?>>
-
-			<div class="single-block">
-				<div class="mh-setting-info">
-					<div class="form-label"><?php esc_html_e( 'Test Publishable Key', 'memberhub' ); ?></div>
-					<div class="mh-setting-info-desc"><?php esc_html_e( 'Your Stripe test publishable key (pk_test_...).', 'memberhub' ); ?></div>
-				</div>
-				<div class="input-wrap">
-					<input type="text" name="stripe_test_publishable_key" id="stripe_test_publishable_key"
-						value="<?php echo esc_attr( $stripe_test_publishable_key ); ?>"
-						placeholder="pk_test_..." />
-				</div>
-			</div>
-
-			<div class="single-block">
-				<div class="mh-setting-info">
-					<div class="form-label"><?php esc_html_e( 'Test Secret Key', 'memberhub' ); ?></div>
-					<div class="mh-setting-info-desc"><?php esc_html_e( 'Your Stripe test secret key (sk_test_...).', 'memberhub' ); ?></div>
-				</div>
-				<div class="input-wrap">
-					<input type="password" name="stripe_test_secret_key" id="stripe_test_secret_key"
-						value="<?php echo esc_attr( $stripe_test_secret_key ); ?>"
-						placeholder="sk_test_..." autocomplete="new-password" />
-				</div>
-			</div>
-
-		</div>
-
-	</div>
-	<?php endif; ?>
-	<!-- /STRIPE -->
-
-	<!-- ===================== PAYPAL ===================== -->
-	<?php if ( $paypal_enabled ) : ?>
-	<div class="mh-payment-section mh-paypal-section" id="mh-paypal-section" <?php echo $payment_gateway !== 'paypal' ? 'style="display:none;"' : ''; ?>>
-
-		<div class="mh-section-sub-header">
-			<h2><?php esc_html_e( 'PayPal Settings', 'memberhub' ); ?></h2>
-		</div>
-
-		<!-- Sandbox toggle -->
-		<div class="single-block">
-			<div class="mh-setting-info">
-				<div class="form-label"><?php esc_html_e( 'Sandbox Mode', 'memberhub' ); ?></div>
-				<div class="mh-setting-info-desc"><?php esc_html_e( 'Enable to use PayPal sandbox credentials for testing.', 'memberhub' ); ?></div>
-			</div>
-			<div class="input-wrap">
-				<label class="mh-toggle">
-					<input type="checkbox" name="paypal_sandbox_mode" id="paypal_sandbox_mode" value="yes" <?php checked( $paypal_sandbox_mode, 'yes' ); ?> />
-					<span class="mh-toggle-slider"></span>
-				</label>
-			</div>
-		</div>
-
-		<!-- Live credentials -->
-		<div class="mh-paypal-live-keys" id="mh-paypal-live-keys" <?php echo $paypal_sandbox_mode === 'yes' ? 'style="display:none;"' : ''; ?>>
-
-			<div class="single-block">
-				<div class="mh-setting-info">
-					<div class="form-label"><?php esc_html_e( 'Client ID', 'memberhub' ); ?></div>
-					<div class="mh-setting-info-desc"><?php esc_html_e( 'Your PayPal live Client ID from the developer dashboard.', 'memberhub' ); ?></div>
-				</div>
-				<div class="input-wrap">
-					<input type="text" name="paypal_client_id" id="paypal_client_id"
-						value="<?php echo esc_attr( $paypal_client_id ); ?>"
-						placeholder="<?php esc_attr_e( 'Live Client ID', 'memberhub' ); ?>" />
-				</div>
-			</div>
-
-			<div class="single-block">
-				<div class="mh-setting-info">
-					<div class="form-label"><?php esc_html_e( 'Secret', 'memberhub' ); ?></div>
-					<div class="mh-setting-info-desc"><?php esc_html_e( 'Your PayPal live Secret. Never share this.', 'memberhub' ); ?></div>
-				</div>
-				<div class="input-wrap">
-					<input type="password" name="paypal_secret" id="paypal_secret"
-						value="<?php echo esc_attr( $paypal_secret ); ?>"
-						placeholder="<?php esc_attr_e( 'Live Secret', 'memberhub' ); ?>" autocomplete="new-password" />
-				</div>
-			</div>
-
-		</div>
-
-		<!-- Sandbox credentials -->
-		<div class="mh-paypal-sandbox-keys" id="mh-paypal-sandbox-keys" <?php echo $paypal_sandbox_mode !== 'yes' ? 'style="display:none;"' : ''; ?>>
-
-			<div class="single-block">
-				<div class="mh-setting-info">
-					<div class="form-label"><?php esc_html_e( 'Sandbox Client ID', 'memberhub' ); ?></div>
-					<div class="mh-setting-info-desc"><?php esc_html_e( 'Your PayPal sandbox Client ID.', 'memberhub' ); ?></div>
-				</div>
-				<div class="input-wrap">
-					<input type="text" name="paypal_sandbox_client_id" id="paypal_sandbox_client_id"
-						value="<?php echo esc_attr( $paypal_sandbox_client_id ); ?>"
-						placeholder="<?php esc_attr_e( 'Sandbox Client ID', 'memberhub' ); ?>" />
-				</div>
-			</div>
-
-			<div class="single-block">
-				<div class="mh-setting-info">
-					<div class="form-label"><?php esc_html_e( 'Sandbox Secret', 'memberhub' ); ?></div>
-					<div class="mh-setting-info-desc"><?php esc_html_e( 'Your PayPal sandbox Secret.', 'memberhub' ); ?></div>
-				</div>
-				<div class="input-wrap">
-					<input type="password" name="paypal_sandbox_secret" id="paypal_sandbox_secret"
-						value="<?php echo esc_attr( $paypal_sandbox_secret ); ?>"
-						placeholder="<?php esc_attr_e( 'Sandbox Secret', 'memberhub' ); ?>" autocomplete="new-password" />
-				</div>
-			</div>
-
-		</div>
-
-	</div>
-	<?php endif; ?>
-	<!-- /PAYPAL -->
+	</section>
 
 </div>
 
 <script>
 ( function() {
-	var gateway    = document.getElementById( 'mh_payment_gateway' );
-	var stripeMode = document.getElementById( 'stripe_test_mode' );
-	var ppMode     = document.getElementById( 'paypal_sandbox_mode' );
-	if ( ! gateway ) { return; }
-
 	function toggle( id, show ) {
 		var el = document.getElementById( id );
 		if ( el ) { el.style.display = show ? '' : 'none'; }
 	}
 
-	function onGatewayChange() {
-		var val = gateway.value;
-		toggle( 'mh-woocommerce-section', val === 'woocommerce' );
-		if ( document.getElementById( 'mh-stripe-section' ) ) {
-			toggle( 'mh-stripe-section', val === 'stripe' );
-		}
-		if ( document.getElementById( 'mh-paypal-section' ) ) {
-			toggle( 'mh-paypal-section', val === 'paypal' );
-		}
-	}
+	document.querySelectorAll( 'input[name="payment_gateway"]' ).forEach( function( radio ) {
+		radio.addEventListener( 'change', function() {
+			toggle( 'mh-woocommerce-section', this.value === 'woocommerce' );
+			toggle( 'mh-stripe-section', this.value === 'stripe' );
+			toggle( 'mh-paypal-section', this.value === 'paypal' );
+		} );
+	} );
 
-	function onStripeModeChange() {
-		var test = stripeMode.checked;
-		toggle( 'mh-stripe-live-keys', ! test );
-		toggle( 'mh-stripe-test-keys', test );
+	function bindMode( checkboxId, onId, offId, badgeId ) {
+		var cb = document.getElementById( checkboxId );
+		if ( ! cb ) { return; }
+		cb.addEventListener( 'change', function() {
+			toggle( onId, cb.checked );
+			toggle( offId, ! cb.checked );
+			var badge = document.getElementById( badgeId );
+			if ( badge ) { badge.hidden = ! cb.checked; }
+		} );
 	}
-
-	function onPaypalModeChange() {
-		var sandbox = ppMode.checked;
-		toggle( 'mh-paypal-live-keys', ! sandbox );
-		toggle( 'mh-paypal-sandbox-keys', sandbox );
-	}
-
-	gateway.addEventListener( 'change', onGatewayChange );
-	if ( stripeMode ) { stripeMode.addEventListener( 'change', onStripeModeChange ); }
-	if ( ppMode )     { ppMode.addEventListener( 'change', onPaypalModeChange ); }
+	bindMode( 'stripe_test_mode', 'mh-stripe-test-keys', 'mh-stripe-live-keys', 'mh-stripe-mode-badge' );
+	bindMode( 'paypal_sandbox_mode', 'mh-paypal-sandbox-keys', 'mh-paypal-live-keys', 'mh-paypal-mode-badge' );
 } )();
 </script>

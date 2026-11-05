@@ -766,7 +766,7 @@ class Frontend {
 		}
 
 		foreach ( $rules as $rule ) {
-			if ( ! is_array( $rule ) || empty( $rule['id'] ) || ( $rule['type'] ?? '' ) !== 'products' ) {
+			if ( ! is_array( $rule ) || empty( $rule['id'] ) || ! empty( $rule['disabled'] ) || ( $rule['type'] ?? '' ) !== 'products' ) {
 				continue;
 			}
 			$plan_ids = $rule_plans[ $rule['id'] ] ?? array();

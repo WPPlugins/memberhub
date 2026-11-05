@@ -1,65 +1,50 @@
 <?php
 
 if ( ! defined( 'ABSPATH' ) ) {
-	exit; }
+	exit;
+}
 
 use Membership\Core\Models\Plans as PlansModel;
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
-// subscription registration form
+$shortcode_plans = PlansModel::packages_by_modules();
 ?>
-<div class="input-group-field bg-white">
-	<div class="form-label"><?php esc_html_e( 'Subscription Form', 'memberhub' ); ?></div>
-	<div class="input-group-wrapper shortcode-block input-group-auto-4" data-name="reg_form">
-	<?php
-		$args = array(
-			'wrapper_class'   => 'shortcode_value group-block',
-			'label'           => esc_html__( 'Select Style', 'memberhub' ),
-			'desc'            => esc_html__( 'Select subscription form style', 'memberhub' ),
-			'id'              => 'template',
-			'type'            => 'template',
-			'selected'        => '',
-			'select_type'     => 'single',
-			'data_label'      => 'template',
-			'condition_class' => '',
-			'options'         => array(1,2,3),
-		);
-		membership_select_field( $args );
+<div class="mh-set-card">
+	<div class="mh-set-builder shortcode-block" data-name="reg_form">
+		<div class="mh-set-builder-fields">
+			<div class="mh-set-field shortcode_value">
+				<label class="mh-set-label" for="template"><?php esc_html_e( 'Form style', 'memberhub' ); ?></label>
+				<select name="template" id="template" data-option="template">
+					<?php foreach ( array( 1, 2, 3 ) as $template_no ) : ?>
+						<option value="<?php echo esc_attr( $template_no ); ?>">
+							<?php
+							/* translators: %d: template number */
+							printf( esc_html__( 'Template %d', 'memberhub' ), (int) $template_no );
+							?>
+						</option>
+					<?php endforeach; ?>
+				</select>
+			</div>
+			<div class="mh-set-field shortcode_value">
+				<label class="mh-set-label" for="short_code_module"><?php esc_html_e( 'Plans to show', 'memberhub' ); ?></label>
+				<select name="short_code_module" id="short_code_module" data-option="subscriptions" multiple>
+					<?php foreach ( $shortcode_plans as $plan_id => $plan_name ) : ?>
+						<option value="<?php echo esc_attr( $plan_id ); ?>"><?php echo esc_html( $plan_name ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<p class="mh-set-hint"><?php esc_html_e( 'Leave empty to show all plans.', 'memberhub' ); ?></p>
+			</div>
+		</div>
 
-		$args = array(
-			'wrapper_class'   => 'shortcode_value group-block',
-			'label'           => esc_html__( 'Select Subscription', 'memberhub' ),
-			'desc'            => esc_html__( 'Selected subscription will be displayed in the registration form', 'memberhub' ),
-			'id'              => 'short_code_module',
-			'type'            => 'random',
-			'selected'        => '',
-			'select_type'     => 'multiple',
-			'data_label'      => 'subscriptions',
-			'condition_class' => '',
-			'options'         => PlansModel::packages_by_modules(),
-		);
-		membership_select_field( $args );
-
-		$args = array(
-			'label'         => esc_html__( 'Copy the Shortcode', 'memberhub' ),
-			'docs'          => esc_html__( 'Place the shortcode in any pages to show subscription form. Default showing all subscriptions.', 'memberhub' ),
-			'field_type'    => 'text',
-			'wrapper_class' => 'group-block',
-			'id'            => 'full_input',
-			'input_class'   => 'full_input',
-			'value'         => "[reg_form subscriptions='']",
-		);
-		membership_number_input_field( $args );
-
-		$args = array(
-			'btn_txt'       => esc_html__( 'Copy', 'memberhub' ),
-			'field_type'    => 'button',
-			'btn_class'     => 'button button-primary',
-			'wrapper_class' => 'generate-block group-block center-align',
-			'id'            => 'reg-form',
-		);
-		membership_btn_field( $args );
-		?>
-	</div>    
+		<div class="mh-set-field">
+			<label class="mh-set-label" for="full_input"><?php esc_html_e( 'Your shortcode', 'memberhub' ); ?></label>
+			<div class="mh-set-copy">
+				<input type="text" id="full_input" class="full_input" value="<?php echo esc_attr( "[reg_form subscriptions='']" ); ?>" readonly />
+				<button type="button" class="mh-set-copy-btn generate-block" id="reg-form" data-copied="<?php esc_attr_e( 'Copied!', 'memberhub' ); ?>">
+					<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+					<span><?php esc_html_e( 'Copy', 'memberhub' ); ?></span>
+				</button>
+			</div>
+		</div>
+	</div>
 </div>
-

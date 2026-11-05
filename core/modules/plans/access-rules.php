@@ -29,12 +29,28 @@ if ( isset( $_POST['mh_save_rule'] ) && check_admin_referer( 'mh_rule_action' ) 
 	}
 	$rule_value       = isset( $_POST['rule_value'] ) ? floatval( wp_unslash( $_POST['rule_value'] ) ) : 0;
 	$rule_message     = sanitize_textarea_field( wp_unslash( $_POST['rule_message'] ?? '' ) );
+	// Purchase/subscription page linked from the restricted message ("Become a Member" button).
+	// Also used by Entire Site rules: where logged-in non-members are sent to buy a plan.
+	$subscription_url = ( $rule_action === 'message' || $rule_type === 'site' ) ? esc_url_raw( wp_unslash( $_POST['rule_subscription_url'] ?? '' ) ) : '';
 	$redirect_type    = sanitize_text_field( wp_unslash( $_POST['rule_redirect_type'] ?? 'login' ) );
 	// Only persist a redirect URL when "Custom URL" is actually selected — otherwise a
 	// stale URL from a previous edit could linger and get used if the admin switches back.
 	$redirect_url     = ( $redirect_type === 'custom' ) ? esc_url_raw( wp_unslash( $_POST['rule_redirect_url'] ?? '' ) ) : '';
 
 	$pro_only_actions = array( 'change_price', 'percent_discount', 'fixed_discount', 'cart_discount', 'free_shipping' );
+	// Site-wide content types — enforced by MemberHub Pro (Site Lock / Media Protection).
+	$pro_only_types   = array( 'site', 'media' );
+	// Entire Site always redirects; Media Files allows hide (403) or redirect.
+	if ( $rule_type === 'site' || ( $rule_type === 'media' && ! in_array( $rule_action, array( 'hide', 'redirect' ), true ) ) ) {
+		$rule_action = 'redirect';
+	}
+	// Entire Site picks its own target (first public page, else login), so no redirect settings.
+	if ( $rule_type === 'site' ) {
+		$redirect_type = 'login';
+		$redirect_url  = '';
+	}
+	// Entire Site: page members land on after logging in (0 = the page they tried to open).
+	$after_login_page = ( $rule_type === 'site' ) ? absint( wp_unslash( $_POST['rule_after_login_page'] ?? 0 ) ) : 0;
 
 	if ( $edit_id === '' && ! $is_pro && count( $rules ) >= \Membership\Utils\Helper::max_free_access_rules() ) {
 		$notice      = esc_html__( 'Free plan is limited to 2 access rules. Upgrade to Pro for unlimited rules.', 'memberhub' );
@@ -42,12 +58,15 @@ if ( isset( $_POST['mh_save_rule'] ) && check_admin_referer( 'mh_rule_action' ) 
 	} elseif ( ! $is_pro && in_array( $rule_action, $pro_only_actions, true ) ) {
 		$notice      = esc_html__( 'This restriction action requires MemberHub Pro.', 'memberhub' );
 		$notice_type = 'error';
+	} elseif ( ! $is_pro && in_array( $rule_type, $pro_only_types, true ) ) {
+		$notice      = esc_html__( 'This content type requires MemberHub Pro.', 'memberhub' );
+		$notice_type = 'error';
 	} elseif ( ! empty( $rule_name ) ) {
-		$rule_data = array( 'name' => $rule_name, 'type' => $rule_type, 'action' => $rule_action, 'content_ids' => $content_ids, 'value' => $rule_value, 'message' => $rule_message, 'redirect_type' => $redirect_type, 'redirect_url' => $redirect_url );
+		$rule_data = array( 'name' => $rule_name, 'type' => $rule_type, 'action' => $rule_action, 'content_ids' => $content_ids, 'value' => $rule_value, 'message' => $rule_message, 'subscription_url' => $subscription_url, 'redirect_type' => $redirect_type, 'redirect_url' => $redirect_url, 'after_login_page' => $after_login_page );
 		if ( $edit_id !== '' ) {
 			foreach ( $rules as $i => $r ) {
 				if ( is_array( $r ) && isset( $r['id'] ) && $r['id'] === $edit_id ) {
-					$rules[ $i ] = array_merge( array( 'id' => $edit_id ), $rule_data );
+					$rules[ $i ] = array_merge( array( 'id' => $edit_id, 'disabled' => ! empty( $r['disabled'] ) ), $rule_data );
 				}
 			}
 			$notice = esc_html__( 'Access rule updated.', 'memberhub' );
@@ -62,6 +81,26 @@ if ( isset( $_POST['mh_save_rule'] ) && check_admin_referer( 'mh_rule_action' ) 
 		$notice      = esc_html__( 'Rule name is required.', 'memberhub' );
 		$notice_type = 'error';
 	}
+}
+
+// Handle enable / disable toggle
+if ( isset( $_GET['mh_toggle'] ) && $rule_id !== '' &&
+	isset( $_GET['_wpnonce'] ) &&
+	wp_verify_nonce( sanitize_key( $_GET['_wpnonce'] ), 'mh_toggle_rule_' . $rule_id )
+) {
+	$rules = get_option( 'mh_access_rules', array() );
+	foreach ( $rules as $i => $r ) {
+		if ( is_array( $r ) && isset( $r['id'] ) && $r['id'] === $rule_id ) {
+			$rules[ $i ]['disabled'] = empty( $r['disabled'] );
+			$notice = $rules[ $i ]['disabled']
+				? esc_html__( 'Access rule disabled.', 'memberhub' )
+				: esc_html__( 'Access rule enabled.', 'memberhub' );
+			break;
+		}
+	}
+	update_option( 'mh_access_rules', $rules );
+	$rule_id = '';
+	$action  = '';
 }
 
 // Handle delete
@@ -102,7 +141,7 @@ if ( isset( $_GET['mh_delete'] ) && $rule_id !== '' &&
 $rules = get_option( 'mh_access_rules', array() );
 
 $editing   = false;
-$edit_rule = array( 'id' => '', 'name' => '', 'type' => 'posts', 'action' => 'hide', 'content_ids' => array(), 'value' => '', 'message' => '', 'redirect_type' => 'login', 'redirect_url' => '' );
+$edit_rule = array( 'id' => '', 'name' => '', 'type' => 'posts', 'action' => 'hide', 'content_ids' => array(), 'value' => '', 'message' => '', 'subscription_url' => '', 'redirect_type' => 'login', 'redirect_url' => '', 'after_login_page' => 0 );
 if ( $action === 'edit' && $rule_id !== '' ) {
 	foreach ( $rules as $r ) {
 		if ( is_array( $r ) && isset( $r['id'] ) && $r['id'] === $rule_id ) {
@@ -127,6 +166,20 @@ if ( \Membership\Utils\Helper::is_module_enabled( 'wp_modules' ) ) {
 if ( \Membership\Utils\Helper::is_module_enabled( 'woo_modules' ) ) {
 	$content_types['products'] = esc_html__( 'WooCommerce Products', 'memberhub' );
 }
+// Site-wide content types (enforced by MemberHub Pro).
+$pro_content_types        = array( 'site', 'media' );
+$content_types['site']  = esc_html__( 'Entire Site — Members-Only Website', 'memberhub' );
+$content_types['media'] = esc_html__( 'Media Files — Protect Uploads (Videos, PDFs…)', 'memberhub' );
+
+$item_site = array( 'front' => esc_html__( 'Homepage (front page)', 'memberhub' ) ) + \Membership\Utils\Helper::get_pages_for_select();
+$item_media = array(
+	'image'    => esc_html__( 'Images', 'memberhub' ),
+	'video'    => esc_html__( 'Videos', 'memberhub' ),
+	'audio'    => esc_html__( 'Audio', 'memberhub' ),
+	'document' => esc_html__( 'Documents (PDF, Office, text)', 'memberhub' ),
+	'archive'  => esc_html__( 'Archives (ZIP, RAR, 7z)', 'memberhub' ),
+);
+
 $rule_actions = array(
 	'hide'     => esc_html__( 'Hide content', 'memberhub' ),
 	'redirect' => esc_html__( 'Redirect to URL', 'memberhub' ),
@@ -232,13 +285,14 @@ $limit_reached = ! $is_pro && ! $editing && $rule_count >= $max_free;
 								class="mh-select<?php echo $limit_reached ? ' mh-select--disabled' : ''; ?>"
 								<?php echo esc_attr( $dis ); ?>>
 								<?php foreach ( $content_types as $key => $label ) : ?>
-								<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $edit_rule['type'] ?? 'posts', $key ); ?>><?php echo esc_html( $label ); ?></option>
+								<?php $type_locked = ! $is_pro && in_array( $key, $pro_content_types, true ); ?>
+								<option value="<?php echo esc_attr( $key ); ?>" <?php disabled( $type_locked ); ?> <?php selected( $edit_rule['type'] ?? 'posts', $key ); ?>><?php echo esc_html( $label . ( $type_locked ? ' (' . __( 'Pro', 'memberhub' ) . ')' : '' ) ); ?></option>
 								<?php endforeach; ?>
 							</select>
 						</div>
 
 						<div class="mh-field-group" id="mh-rule-items-wrap" style="margin:14px 0;gap:10px;">
-							<label class="mh-label"><?php esc_html_e( 'Specific Items', 'memberhub' ); ?></label>
+							<label class="mh-label" id="mh-rule-items-label"><?php esc_html_e( 'Specific Items', 'memberhub' ); ?></label>
 
 							<div class="mh-rule-items-option" data-rule-type="posts" style="margin-bottom:8px;">
 								<select id="rule_items_posts" name="rule_items_posts[]" multiple
@@ -288,10 +342,62 @@ $limit_reached = ! $is_pro && ! $editing && $rule_count >= $max_free;
 							</div>
 							<?php endif; ?>
 
-							<span class="mh-field-hint"><?php esc_html_e( 'Optional — leave empty to apply this rule to all items of the selected content type.', 'memberhub' ); ?></span>
+							<div class="mh-rule-items-option" data-rule-type="site" style="margin-bottom:8px;">
+								<select id="rule_items_site" name="rule_items_site[]" multiple
+									class="mh-select mh-rule-items<?php echo $limit_reached ? ' mh-select--disabled' : ''; ?>"
+									<?php echo esc_attr( $dis ); ?>>
+									<?php foreach ( $item_site as $key => $label ) : ?>
+									<option value="<?php echo esc_attr( $key ); ?>" <?php echo ( ( $edit_rule['type'] ?? '' ) === 'site' && in_array( (string) $key, array_map( 'strval', $edit_content_ids ), true ) ) ? 'selected' : ''; ?>><?php echo esc_html( $label ); ?></option>
+									<?php endforeach; ?>
+								</select>
+							</div>
+
+							<div class="mh-rule-items-option" data-rule-type="media" style="margin-bottom:8px;">
+								<select id="rule_items_media" name="rule_items_media[]" multiple
+									class="mh-select mh-rule-items<?php echo $limit_reached ? ' mh-select--disabled' : ''; ?>"
+									<?php echo esc_attr( $dis ); ?>>
+									<?php foreach ( $item_media as $key => $label ) : ?>
+									<option value="<?php echo esc_attr( $key ); ?>" <?php echo ( ( $edit_rule['type'] ?? '' ) === 'media' && in_array( (string) $key, $edit_content_ids, true ) ) ? 'selected' : ''; ?>><?php echo esc_html( $label ); ?></option>
+									<?php endforeach; ?>
+								</select>
+							</div>
+
+							<div class="mh-rule-type-info" data-rule-type="site" style="display:none">
+								<strong><?php esc_html_e( 'How Entire Site works', 'memberhub' ); ?></strong>
+								<ul>
+									<li><?php esc_html_e( 'Locks all pages, posts, feeds and the REST API.', 'memberhub' ); ?></li>
+									<li><?php esc_html_e( 'Visitors are sent to your public homepage (or the first public page) to log in; with no public page, to the WordPress login.', 'memberhub' ); ?></li>
+									<li><?php esc_html_e( 'Admins and wp-admin are never locked.', 'memberhub' ); ?></li>
+									<li><?php esc_html_e( 'Subscription, checkout and account pages stay open so visitors can join.', 'memberhub' ); ?></li>
+									<li><?php echo wp_kses( __( 'Add a login form with <code>[memberhub_login_form]</code>.', 'memberhub' ), array( 'code' => array() ) ); ?></li>
+								</ul>
+							</div>
+							<div class="mh-rule-type-info" data-rule-type="media" style="display:none">
+								<strong><?php esc_html_e( 'How Media Files works', 'memberhub' ); ?></strong>
+								<ul>
+									<li><?php esc_html_e( 'Protects files in wp-content/uploads (e.g. videos, PDFs).', 'memberhub' ); ?></li>
+									<li><?php esc_html_e( 'Theme CSS, JS and fonts are never blocked.', 'memberhub' ); ?></li>
+									<li><?php esc_html_e( 'Hide content shows an error; Redirect sends visitors to login.', 'memberhub' ); ?></li>
+								</ul>
+							</div>
+
+							<span class="mh-field-hint" id="mh-rule-items-hint"><?php esc_html_e( 'Optional — leave empty to apply this rule to all items of the selected content type.', 'memberhub' ); ?></span>
 						</div>
 
-						<div class="mh-field-group">
+						<div class="mh-field-group" id="mh-rule-after-login-wrap">
+							<label class="mh-label" for="rule_after_login_page"><?php esc_html_e( 'After Login, Go To', 'memberhub' ); ?></label>
+							<select id="rule_after_login_page" name="rule_after_login_page"
+								class="mh-select<?php echo $limit_reached ? ' mh-select--disabled' : ''; ?>"
+								<?php echo esc_attr( $dis ); ?>>
+								<option value="0"><?php esc_html_e( 'The page they tried to open', 'memberhub' ); ?></option>
+								<?php foreach ( $item_pages as $key => $label ) : ?>
+								<option value="<?php echo esc_attr( $key ); ?>" <?php selected( (int) ( $edit_rule['after_login_page'] ?? 0 ), (int) $key ); ?>><?php echo esc_html( $label ); ?></option>
+								<?php endforeach; ?>
+							</select>
+							<span class="mh-field-hint"><?php esc_html_e( 'Where members land after they log in.', 'memberhub' ); ?></span>
+						</div>
+
+						<div class="mh-field-group" id="mh-rule-action-wrap">
 							<label class="mh-label" for="rule_action"><?php esc_html_e( 'Restriction Action', 'memberhub' ); ?></label>
 							<select id="rule_action" name="rule_action"
 								class="mh-select<?php echo $limit_reached ? ' mh-select--disabled' : ''; ?>"
@@ -330,6 +436,17 @@ $limit_reached = ! $is_pro && ! $editing && $rule_count >= $max_free;
 								placeholder="<?php esc_attr_e( 'e.g. This content is available to members only. Please upgrade your plan to view it.', 'memberhub' ); ?>"
 								<?php echo esc_attr( $dis ); ?>><?php echo esc_textarea( $edit_rule['message'] ?? '' ); ?></textarea>
 							<span class="mh-field-hint"><?php esc_html_e( 'Shown to non-members instead of the restricted content.', 'memberhub' ); ?></span>
+						</div>
+
+						<div class="mh-field-group" id="mh-rule-subscription-url-wrap">
+							<label class="mh-label" for="rule_subscription_url"><?php esc_html_e( 'Subscription URL', 'memberhub' ); ?></label>
+							<input type="url" id="rule_subscription_url" name="rule_subscription_url"
+								class="mh-input<?php echo $limit_reached ? ' mh-select--disabled' : ''; ?>"
+								value="<?php echo esc_attr( $edit_rule['subscription_url'] ?? '' ); ?>"
+								placeholder="<?php esc_attr_e( 'https://example.com/pricing', 'memberhub' ); ?>"
+								<?php echo esc_attr( $dis ); ?>>
+							<span class="mh-field-hint" id="mh-rule-subscription-url-hint"
+								data-hint-site="<?php esc_attr_e( 'Where visitors without an active membership are sent to become a member. This page always stays unlocked. Leave empty to use the Membership page from Settings.', 'memberhub' ); ?>"><?php esc_html_e( 'Where non-members go to purchase a subscription. Adds a "Become a Member" button to the message. Leave empty to use the default subscription page.', 'memberhub' ); ?></span>
 						</div>
 
 						<div class="mh-field-group" id="mh-rule-redirect-wrap">
@@ -386,7 +503,7 @@ $limit_reached = ! $is_pro && ! $editing && $rule_count >= $max_free;
 							<tr>
 								<th><?php esc_html_e( 'Rule Name', 'memberhub' ); ?></th>
 								<th><?php esc_html_e( 'Type', 'memberhub' ); ?></th>
-								<th><?php esc_html_e( 'Items', 'memberhub' ); ?></th>
+								<th><?php esc_html_e( 'Status', 'memberhub' ); ?></th>
 								<th><?php esc_html_e( 'Action', 'memberhub' ); ?></th>
 								<th class="mh-col-actions"><?php esc_html_e( 'Actions', 'memberhub' ); ?></th>
 							</tr>
@@ -401,16 +518,25 @@ $limit_reached = ! $is_pro && ! $editing && $rule_count >= $max_free;
 							);
 							$type_label    = $content_types[ $rule['type'] ?? 'posts' ] ?? $rule['type'];
 							$action_label  = $rule_actions[ $rule['action'] ?? 'hide' ] ?? $woo_action_labels[ $rule['action'] ?? '' ] ?? $rule['action'];
-							$rule_items    = is_array( $rule['content_ids'] ?? null ) ? $rule['content_ids'] : array();
-							$items_label   = empty( $rule_items )
-								? esc_html__( 'All', 'memberhub' )
-								/* translators: %d: number of specific items selected */
-								: sprintf( esc_html__( '%d selected', 'memberhub' ), count( $rule_items ) );
+							$r_disabled   = ! empty( $rule['disabled'] );
+							$r_toggle_url = wp_nonce_url(
+								admin_url( 'admin.php?page=um-access-rules&mh_toggle=1&rule_id=' . rawurlencode( $rule['id'] ) ),
+								'mh_toggle_rule_' . $rule['id']
+							);
 						?>
 						<tr>
 							<td><strong><?php echo esc_html( $rule['name'] ); ?></strong></td>
 							<td><?php echo esc_html( $type_label ); ?></td>
-							<td><?php echo esc_html( $items_label ); ?></td>
+							<td>
+								<label class="input-section custom-switcher mh-rule-toggle"
+									title="<?php echo $r_disabled ? esc_attr__( 'Disabled — click to enable', 'memberhub' ) : esc_attr__( 'Enabled — click to disable', 'memberhub' ); ?>">
+									<input type="checkbox" class="switcher-ui-toggle mh-rule-toggle-input"
+										data-toggle-url="<?php echo esc_url( $r_toggle_url ); ?>"
+										aria-label="<?php echo esc_attr( sprintf( /* translators: %s: rule name */ __( 'Enable rule %s', 'memberhub' ), $rule['name'] ) ); ?>"
+										<?php checked( ! $r_disabled ); ?>>
+									<span class="slider round"></span>
+								</label>
+							</td>
 							<td><?php echo esc_html( $action_label ); ?></td>
 							<td>
 								<a href="<?php echo esc_url( $r_edit_url ); ?>"><?php esc_html_e( 'Edit', 'memberhub' ); ?></a>
@@ -435,12 +561,45 @@ $limit_reached = ! $is_pro && ! $editing && $rule_count >= $max_free;
 <style>
 .mh-rule-form .mh-field-group{margin-bottom:18px}
 .mh-rule-form .mh-field-group:last-of-type{margin-bottom:0}
+.mh-rule-form .mh-field-hint{display:block;margin-top:6px;font-size:13px;line-height:1.5;color:#4b5563}
+.mh-rule-type-info{margin:4px 0 8px;padding:12px 14px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;font-size:13px;line-height:1.55;color:#1f2937}
+.mh-rule-type-info strong{display:block;margin-bottom:4px;font-size:13px}
+.mh-rule-type-info ul{margin:0;padding-left:18px;list-style:disc}
+.mh-rule-type-info li{margin:2px 0}
+.mh-rule-type-info code{font-size:12px;padding:1px 4px}
+.mh-rule-toggle.custom-switcher{margin:0}
 </style>
 <script>
 (function($){
+	// Drop the one-shot toggle params so a page refresh doesn't flip the rule again.
+	if ( window.history && window.history.replaceState && /[?&]mh_toggle=/.test( window.location.search ) ) {
+		window.history.replaceState( null, '', <?php echo wp_json_encode( admin_url( 'admin.php?page=um-access-rules' ) ); ?> );
+	}
+	$(document).on('change', '.mh-rule-toggle-input', function(){
+		var url = $(this).data('toggle-url');
+		if ( url ) {
+			$('.mh-rule-toggle-input').prop('disabled', true);
+			window.location.href = url;
+		}
+	});
+	var itemsHints = {
+		site:  '<?php echo esc_js( __( 'Select pages that stay public, e.g. your login homepage.', 'memberhub' ) ); ?>',
+		media: '<?php echo esc_js( __( 'Select file types to protect. Leave empty to protect all files.', 'memberhub' ) ); ?>'
+	};
+	var defaultItemsHint = $('#mh-rule-items-hint').text();
+	var itemsLabels = {
+		site:  '<?php echo esc_js( __( 'Public Pages (open to everyone)', 'memberhub' ) ); ?>',
+		media: '<?php echo esc_js( __( 'File Types to Protect', 'memberhub' ) ); ?>'
+	};
+	var defaultItemsLabel = $('#mh-rule-items-label').text();
 	function syncRuleItems() {
 		var type = $('#rule_type').val();
 		$('.mh-rule-items-option').each(function(){
+			$(this).toggle( $(this).data('rule-type') === type );
+		});
+		$('#mh-rule-items-hint').text( itemsHints[ type ] || defaultItemsHint );
+		$('#mh-rule-items-label').text( itemsLabels[ type ] || defaultItemsLabel );
+		$('.mh-rule-type-info').each(function(){
 			$(this).toggle( $(this).data('rule-type') === type );
 		});
 	}
@@ -456,7 +615,20 @@ $limit_reached = ! $is_pro && ! $editing && $rule_count >= $max_free;
 		var $redirectOpt = $('#rule_action option[value="redirect"]');
 		var $msgOpt      = $('#rule_action option[value="message"]');
 		var $wooOpts     = $('#rule_action option.mh-woo-action');
-		if ( type === 'pages' ) {
+		// Entire Site always redirects, so the action picker is hidden.
+		$('#mh-rule-action-wrap').toggle( type !== 'site' );
+		$('#mh-rule-after-login-wrap').toggle( type === 'site' );
+		if ( type === 'site' ) {
+			$('#rule_action').val('redirect');
+		}
+		if ( type === 'site' || type === 'media' ) {
+			if ( [ 'hide', 'redirect' ].indexOf( $('#rule_action').val() ) === -1 ) {
+				$('#rule_action').val('redirect');
+			}
+			$msgOpt.hide().prop('disabled', true);
+			$hideOpt.show().prop('disabled', false);
+			$redirectOpt.show().prop('disabled', false);
+		} else if ( type === 'pages' ) {
 			if ( $('#rule_action').val() !== 'redirect' ) {
 				$('#rule_action').val('redirect');
 			}
@@ -482,7 +654,7 @@ $limit_reached = ! $is_pro && ! $editing && $rule_count >= $max_free;
 			}
 		} else {
 			if ( $wooOpts.filter(':selected').length ) {
-				$('#rule_action').val( type === 'pages' ? 'redirect' : 'hide' );
+				$('#rule_action').val( ( type === 'pages' || type === 'site' || type === 'media' ) ? 'redirect' : 'hide' );
 			}
 			$wooOpts.hide().prop('disabled', true);
 		}
@@ -496,8 +668,15 @@ $limit_reached = ! $is_pro && ! $editing && $rule_count >= $max_free;
 	};
 	function syncRuleMessage() {
 		var action = $('#rule_action').val();
-		var isRedirect = ( action === 'redirect' );
+		var isRedirect = ( action === 'redirect' ) && $('#rule_type').val() !== 'site';
 		$('#mh-rule-message-wrap').toggle( action === 'message' );
+		var isSite = $('#rule_type').val() === 'site';
+		$('#mh-rule-subscription-url-wrap').toggle( action === 'message' || isSite );
+		var $subHint = $('#mh-rule-subscription-url-hint');
+		if ( ! $subHint.data('hint-default') ) {
+			$subHint.data('hint-default', $subHint.text());
+		}
+		$subHint.text( isSite ? $subHint.data('hint-site') : $subHint.data('hint-default') );
 		$('#mh-rule-redirect-wrap').toggle( isRedirect );
 		$('#mh-rule-redirect-url-wrap').toggle( isRedirect && $('#rule_redirect_type').val() === 'custom' );
 		var needsValue = valueActions.indexOf( action ) !== -1;

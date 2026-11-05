@@ -10,29 +10,91 @@ use Membership\Utils\Helper;
 $all_members_message = Helper::default_email_template( 'all_members' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 ?>
 
-<div class="mh-email-settings">
+<div class="mh-email-settings mh-set">
 
 	<!-- Sender -->
-	<div class="mh-email-section-label"><?php esc_html_e( 'Sender', 'memberhub' ); ?></div>
-	<div class="single-block mh-email-sender-block">
-		<div class="mh-setting-info">
-			<div class="form-label"><?php esc_html_e( 'Email will send from', 'memberhub' ); ?></div>
-			<div class="mh-setting-info-desc"><?php esc_html_e( 'Name and address shown in the From field of all membership emails.', 'memberhub' ); ?></div>
-		</div>
-		<div class="mh-email-sender-fields">
-			<div class="mh-email-sender-field">
-				<label class="mh-email-sender-label" for="from_name"><?php esc_html_e( 'From name', 'memberhub' ); ?></label>
-				<input type="text" name="from_name" id="from_name" value="<?php echo esc_attr( $from_name ); ?>" placeholder="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" />
+	<section class="mh-set-section">
+		<header class="mh-set-section-head">
+			<h2><?php esc_html_e( 'Sender', 'memberhub' ); ?></h2>
+			<p><?php esc_html_e( 'Name and address shown in the From field of every membership email.', 'memberhub' ); ?></p>
+		</header>
+		<div class="mh-set-card">
+			<div class="mh-set-row">
+				<div class="mh-set-info">
+					<label class="mh-set-label" for="from_name"><?php esc_html_e( 'From name', 'memberhub' ); ?></label>
+				</div>
+				<div class="mh-set-control">
+					<input type="text" name="from_name" id="from_name" value="<?php echo esc_attr( $from_name ); ?>" placeholder="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" />
+				</div>
 			</div>
-			<div class="mh-email-sender-field">
-				<label class="mh-email-sender-label" for="from_email"><?php esc_html_e( 'From email', 'memberhub' ); ?></label>
-				<input type="email" name="from_email" id="from_email" value="<?php echo esc_attr( $from_email ); ?>" placeholder="<?php echo esc_attr( get_option( 'admin_email' ) ); ?>" />
+			<div class="mh-set-row">
+				<div class="mh-set-info">
+					<label class="mh-set-label" for="from_email"><?php esc_html_e( 'From email', 'memberhub' ); ?></label>
+				</div>
+				<div class="mh-set-control">
+					<input type="email" name="from_email" id="from_email" value="<?php echo esc_attr( $from_email ); ?>" placeholder="<?php echo esc_attr( get_option( 'admin_email' ) ); ?>" />
+				</div>
 			</div>
 		</div>
-	</div>
+	</section>
+
+	<!-- Notifications -->
+	<section class="mh-set-section">
+		<header class="mh-set-section-head">
+			<h2><?php esc_html_e( 'Notifications', 'memberhub' ); ?></h2>
+			<p><?php esc_html_e( 'Choose which automated emails go out, and whether the admin gets a copy.', 'memberhub' ); ?></p>
+		</header>
+		<div class="mh-set-card">
+			<?php
+			$mh_notifications = array(
+				'email_welcome'         => array( __( 'Welcome email', 'memberhub' ), __( 'Sent when someone joins a plan.', 'memberhub' ) ),
+				'email_expiry_reminder' => array( __( 'Expiry reminder', 'memberhub' ), __( 'Sent shortly before a membership expires.', 'memberhub' ) ),
+				'email_cancellation'    => array( __( 'Cancellation email', 'memberhub' ), __( 'Sent when a membership is cancelled.', 'memberhub' ) ),
+			);
+			foreach ( $mh_notifications as $mh_key => $mh_text ) :
+				?>
+			<div class="mh-set-row">
+				<div class="mh-set-info">
+					<label class="mh-set-label" for="<?php echo esc_attr( $mh_key ); ?>"><?php echo esc_html( $mh_text[0] ); ?></label>
+					<p class="mh-set-help"><?php echo esc_html( $mh_text[1] ); ?></p>
+				</div>
+				<div class="mh-set-control mh-set-control--end">
+					<label class="mh-set-switch">
+						<input type="checkbox" name="<?php echo esc_attr( $mh_key ); ?>" id="<?php echo esc_attr( $mh_key ); ?>" value="yes" <?php checked( ${$mh_key}, 'yes' ); ?> />
+						<span class="mh-set-switch-track" aria-hidden="true"></span>
+					</label>
+				</div>
+			</div>
+			<?php endforeach; ?>
+
+			<div class="mh-set-row">
+				<div class="mh-set-info">
+					<label class="mh-set-label" for="notify_admin"><?php esc_html_e( 'Send a copy to admin', 'memberhub' ); ?></label>
+					<p class="mh-set-help"><?php esc_html_e( 'CC the admin on the emails above.', 'memberhub' ); ?></p>
+				</div>
+				<div class="mh-set-control mh-set-control--end">
+					<label class="mh-set-switch">
+						<input type="checkbox" name="notify_admin" id="notify_admin" value="yes" <?php checked( $notify_admin, 'yes' ); ?> />
+						<span class="mh-set-switch-track" aria-hidden="true"></span>
+					</label>
+				</div>
+			</div>
+			<div class="mh-set-row mh-set-row--sub notify_admin <?php echo 'yes' === $notify_admin ? '' : 'd-none'; ?>">
+				<div class="mh-set-info">
+					<label class="mh-set-label" for="admin_notify_email"><?php esc_html_e( 'Admin email', 'memberhub' ); ?></label>
+				</div>
+				<div class="mh-set-control">
+					<input type="email" name="admin_notify_email" id="admin_notify_email" value="<?php echo esc_attr( $admin_notify_email ); ?>" placeholder="<?php echo esc_attr( get_option( 'admin_email' ) ); ?>" />
+				</div>
+			</div>
+		</div>
+	</section>
 
 	<!-- Automated Email Templates — single editor -->
-	<div class="mh-email-section-label"><?php esc_html_e( 'Automated Emails', 'memberhub' ); ?></div>
+	<header class="mh-set-section-head">
+		<h2><?php esc_html_e( 'Email templates', 'memberhub' ); ?></h2>
+		<p><?php esc_html_e( 'Customize the subject, heading and message of each automated email.', 'memberhub' ); ?></p>
+	</header>
 
 	<div class="mh-email-template-card">
 
@@ -114,7 +176,10 @@ $all_members_message = Helper::default_email_template( 'all_members' ); // phpcs
 	</div>
 
 	<!-- Bulk Email to Members -->
-	<div class="mh-email-section-label"><?php esc_html_e( 'Send to Members', 'memberhub' ); ?></div>
+	<header class="mh-set-section-head mh-set-section-head--spaced">
+		<h2><?php esc_html_e( 'Send to members', 'memberhub' ); ?></h2>
+		<p><?php esc_html_e( 'Send a one-off email to everyone on the selected plans when you save.', 'memberhub' ); ?></p>
+	</header>
 
 	<div class="mh-email-template-card">
 		<div class="mh-email-type-tabs mh-email-type-tabs-single">

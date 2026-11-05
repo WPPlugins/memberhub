@@ -5,79 +5,127 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 use Membership\Utils\Helper;
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+$is_pro                = Helper::is_pro_active();
+$pro_url               = 'https://wpbens.com/plugin/memberhub';
+$non_member_offer_cond = 'yes' === $non_member_offer ? '' : 'd-none';
+$hide_prices_cond      = 'yes' === $hide_prices ? '' : 'd-none';
+$hide_products_sel     = ! empty( $hide_prices_products ) ? (array) $hide_prices_products : array( 'all' );
+$hide_roles_sel        = ! empty( $hide_prices_user_role ) ? (array) $hide_prices_user_role : array( 'all' );
 
-?>
-<div class="mh-section-header mb-2">
-	<h1 class="font_bold"><?php esc_html_e( 'WooCommerce Membership Settings', 'memberhub' ); ?></h1>
-	<p class="block-desc"><?php esc_html_e( 'Configure WooCommerce product restrictions and membership-based settings.', 'memberhub' ); ?></p>
-</div>
-<?php
-
-$args = array(
-	'label'   => esc_html__( 'Show Offer to Non-Member', 'memberhub' ),
-	'id'      => 'non_member_offer',
-	'checked' => $non_member_offer,
-);
-membership_checkbox_field( $args );
-
-
-$non_member_offer_cond = $non_member_offer == 'yes' ? '' : 'd-none';
-
-$args = array(
-	'label'           => esc_html__( 'Message for Non-Member', 'memberhub' ),
-	'id'              => 'non_member_msg',
-	'value'           => $non_member_msg,
-	'condition_class' => 'non_member_offer ' . $non_member_offer_cond,
-	'settings'        => array(
-		'textarea_name' => 'non_member_msg',
-		'textarea_rows' => 5,
-		'media_buttons' => false,
-		'teeny'         => true,
-		'quicktags'     => true,
-	),
-);
-membership_wp_editor( $args );
-
-$args = array(
-	'label'   => esc_html__( 'Hide Prices', 'memberhub' ),
-	'id'      => 'hide_prices',
-	'checked' => $hide_prices,
-	'docs'    => esc_html__( 'Hide price for Logged out user', 'memberhub' ),
-	'disable' => Helper::is_pro_active() ? false : true,
-);
-membership_checkbox_field( $args );
-
-$hide_prices_cond = $hide_prices == 'yes' ? '' : 'd-none';
-
-$args = array(
-	'label'           => esc_html__( 'Product List', 'memberhub' ),
-	'id'              => 'hide_prices_products',
-	'type'            => 'random',
-	'select_type'     => 'multiple',
-	'selected'        => ! empty( $hide_prices_products ) ? $hide_prices_products : array( 'all' ),
-	'data_label'      => 'hide_prices_products',
-	'options'         => array( 'all' => esc_html__( 'All Products', 'memberhub' ) ) + Helper::get_products(),
-	'docs'            => esc_html__( 'Select products to hide price for the selected members', 'memberhub' ),
-	'condition_class' => 'hide_prices ' . $hide_prices_cond,
-	'disable'         => Helper::is_pro_active() ? false : true,
-);
-membership_select_field( $args );
-
-$user_roles = array( 'all' => esc_html__( 'All', 'memberhub' ) );
+$product_options = array( 'all' => esc_html__( 'All products', 'memberhub' ) ) + Helper::get_products();
+$user_roles      = array( 'all' => esc_html__( 'All roles', 'memberhub' ) );
 foreach ( wp_roles()->roles as $role_key => $role ) {
 	$user_roles[ $role_key ] = translate_user_role( $role['name'] );
 }
+?>
+<div class="mh-set">
 
-$args = array(
-	'label'           => esc_html__( 'User Role', 'memberhub' ),
-	'id'              => 'hide_prices_user_role',
-	'type'            => 'random',
-	'select_type'     => 'multiple',
-	'selected'        => ! empty( $hide_prices_user_role ) ? $hide_prices_user_role : array( 'all' ),
-	'data_label'      => 'hide_prices_user_role',
-	'options'         => $user_roles,
-	'condition_class' => 'hide_prices ' . $hide_prices_cond,
-	'disable'         => Helper::is_pro_active() ? false : true,
-);
-membership_select_field( $args );
+	<!-- Non-member offer -->
+	<section class="mh-set-section">
+		<header class="mh-set-section-head">
+			<h2><?php esc_html_e( 'Offer for non-members', 'memberhub' ); ?></h2>
+			<p><?php esc_html_e( 'Encourage shoppers to join by showing a message on product pages.', 'memberhub' ); ?></p>
+		</header>
 
+		<div class="mh-set-card">
+			<div class="mh-set-row">
+				<div class="mh-set-info">
+					<label class="mh-set-label" for="non_member_offer"><?php esc_html_e( 'Show offer to non-members', 'memberhub' ); ?></label>
+					<p class="mh-set-help"><?php esc_html_e( 'Display a membership offer message to visitors who are not members.', 'memberhub' ); ?></p>
+				</div>
+				<div class="mh-set-control mh-set-control--end">
+					<label class="mh-set-switch">
+						<input type="checkbox" name="non_member_offer" id="non_member_offer" value="yes" <?php checked( $non_member_offer, 'yes' ); ?> />
+						<span class="mh-set-switch-track" aria-hidden="true"></span>
+					</label>
+				</div>
+			</div>
+
+			<div class="mh-set-row non_member_offer <?php echo esc_attr( $non_member_offer_cond ); ?>">
+				<div class="mh-set-info">
+					<label class="mh-set-label" for="non_member_msg"><?php esc_html_e( 'Offer message', 'memberhub' ); ?></label>
+					<p class="mh-set-help"><?php esc_html_e( 'Shown to non-members on product pages. Links and basic formatting are supported.', 'memberhub' ); ?></p>
+				</div>
+				<div class="mh-set-control">
+					<?php
+					wp_editor(
+						$non_member_msg,
+						'non_member_msg',
+						array(
+							'textarea_name' => 'non_member_msg',
+							'textarea_rows' => 5,
+							'media_buttons' => false,
+							'teeny'         => true,
+							'quicktags'     => true,
+						)
+					);
+					?>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Price visibility -->
+	<section class="mh-set-section">
+		<header class="mh-set-section-head">
+			<h2>
+				<?php esc_html_e( 'Price visibility', 'memberhub' ); ?>
+				<?php if ( ! $is_pro ) : ?>
+					<a class="mh-set-pro" href="<?php echo esc_url( $pro_url ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Pro', 'memberhub' ); ?></a>
+				<?php endif; ?>
+			</h2>
+			<p><?php esc_html_e( 'Hide product prices from logged-out visitors to drive signups.', 'memberhub' ); ?></p>
+		</header>
+
+		<div class="mh-set-card <?php echo $is_pro ? '' : 'mh-set-card--locked'; ?>">
+			<?php if ( ! $is_pro ) : ?>
+				<div class="mh-set-locked-note">
+					<span><?php esc_html_e( 'Price visibility rules are available in MemberHub Pro.', 'memberhub' ); ?></span>
+					<a href="<?php echo esc_url( $pro_url ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Upgrade to Pro', 'memberhub' ); ?> &rarr;</a>
+				</div>
+			<?php endif; ?>
+
+			<div class="mh-set-row">
+				<div class="mh-set-info">
+					<label class="mh-set-label" for="hide_prices"><?php esc_html_e( 'Hide prices', 'memberhub' ); ?></label>
+					<p class="mh-set-help"><?php esc_html_e( 'Replace prices with a login prompt for logged-out visitors.', 'memberhub' ); ?></p>
+				</div>
+				<div class="mh-set-control mh-set-control--end">
+					<label class="mh-set-switch">
+						<input type="checkbox" name="hide_prices" id="hide_prices" value="yes" <?php checked( $hide_prices, 'yes' ); ?> <?php disabled( ! $is_pro ); ?> />
+						<span class="mh-set-switch-track" aria-hidden="true"></span>
+					</label>
+				</div>
+			</div>
+
+			<div class="mh-set-row hide_prices <?php echo esc_attr( $hide_prices_cond ); ?>">
+				<div class="mh-set-info">
+					<label class="mh-set-label" for="hide_prices_products"><?php esc_html_e( 'Products', 'memberhub' ); ?></label>
+					<p class="mh-set-help"><?php esc_html_e( 'Which products have their price hidden.', 'memberhub' ); ?></p>
+				</div>
+				<div class="mh-set-control">
+					<select name="hide_prices_products" id="hide_prices_products" data-option="hide_prices_products" multiple <?php disabled( ! $is_pro ); ?>>
+						<?php foreach ( $product_options as $product_id => $product_name ) : ?>
+							<option value="<?php echo esc_attr( $product_id ); ?>" <?php selected( in_array( (string) $product_id, array_map( 'strval', $hide_products_sel ), true ) ); ?>><?php echo esc_html( $product_name ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</div>
+			</div>
+
+			<div class="mh-set-row hide_prices <?php echo esc_attr( $hide_prices_cond ); ?>">
+				<div class="mh-set-info">
+					<label class="mh-set-label" for="hide_prices_user_role"><?php esc_html_e( 'User roles', 'memberhub' ); ?></label>
+					<p class="mh-set-help"><?php esc_html_e( 'Roles the price is hidden from.', 'memberhub' ); ?></p>
+				</div>
+				<div class="mh-set-control">
+					<select name="hide_prices_user_role" id="hide_prices_user_role" data-option="hide_prices_user_role" multiple <?php disabled( ! $is_pro ); ?>>
+						<?php foreach ( $user_roles as $role_key => $role_name ) : ?>
+							<option value="<?php echo esc_attr( $role_key ); ?>" <?php selected( in_array( (string) $role_key, array_map( 'strval', $hide_roles_sel ), true ) ); ?>><?php echo esc_html( $role_name ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</div>
+			</div>
+		</div>
+	</section>
+
+</div>
