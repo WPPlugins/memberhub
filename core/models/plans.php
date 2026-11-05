@@ -76,6 +76,54 @@ class Plans {
 		return $html;
 	}
 
+	/**
+	 * Build a unique plan slug from a name or slug.
+	 * Duplicates get a numeric suffix: name, name-1, name-2 ...
+	 *
+	 * @param string $source  Plan name or requested slug.
+	 * @param int    $plan_id Plan being saved (excluded from the duplicate check).
+	 * @return string
+	 */
+	public static function unique_slug( $source, $plan_id = 0 ) {
+		$base = sanitize_title( wp_specialchars_decode( (string) $source, ENT_QUOTES ) );
+		if ( '' === $base ) {
+			$base = 'plan';
+		}
+
+		$slug   = $base;
+		$suffix = 1;
+		while ( self::slug_exists( $slug, $plan_id ) ) {
+			$slug = $base . '-' . $suffix;
+			++$suffix;
+		}
+
+		return $slug;
+	}
+
+	/**
+	 * Whether another plan already uses this slug.
+	 *
+	 * @param string $slug    Slug to check.
+	 * @param int    $plan_id Plan to exclude.
+	 * @return bool
+	 */
+	private static function slug_exists( $slug, $plan_id = 0 ) {
+		$found = get_posts(
+			array(
+				'post_type'      => MH_MEMBER_PLAN,
+				'post_status'    => 'any',
+				'posts_per_page' => 1,
+				'fields'         => 'ids',
+				'post__not_in'   => $plan_id ? array( absint( $plan_id ) ) : array(), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in
+				'meta_key'       => 'plan_slug', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+				'meta_value'     => $slug, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+				'no_found_rows'  => true,
+			)
+		);
+
+		return ! empty( $found );
+	}
+
 	public static function get_plan( $id ) {
 		$rule_arr = array(
 			'ID'                            => '',
@@ -126,6 +174,7 @@ class Plans {
 			'restriction_hide_short_description'  => '',
 			'plan_slug'                           => '',
 			'plan_badge'                          => '',
+			'plan_image'                          => '',
 			'plan_category'                       => '',
 			'plan_features'                       => '',
 			'billing_type'                        => 'recurring',
@@ -194,6 +243,7 @@ class Plans {
 			$rule_arr['restriction_hide_short_description'] = get_post_meta( $id, 'restriction_hide_short_description', true );
 			$rule_arr['plan_slug']                          = get_post_meta( $id, 'plan_slug', true );
 			$rule_arr['plan_badge']                         = get_post_meta( $id, 'plan_badge', true );
+			$rule_arr['plan_image']                         = get_post_meta( $id, 'plan_image', true );
 			$rule_arr['plan_category']                      = get_post_meta( $id, 'plan_category', true );
 			$raw_features                                   = get_post_meta( $id, 'plan_features', true );
 			$rule_arr['plan_features']                      = ! empty( $raw_features ) ? wp_specialchars_decode( (string) $raw_features, ENT_QUOTES ) : '';

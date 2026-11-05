@@ -3,7 +3,7 @@ Contributors: markutos987
 Donate link: https://wpbens.com/plugins/memberhub/
 Tags: woocommerce membership, membership plugin, subscription, restrict content, members only
 Tested up to: 7.0
-Stable tag: 1.0.32
+Stable tag: 1.0.33
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -105,6 +105,21 @@ If you like MemberHub, then consider checking out other WordPress plugins made b
 2. screenshot-2
 
 == Changelog ==
+
+= 1.0.33 (November 05, 2026) =
+New: Subscriptions — Feature Image field on the plan edit page
+New: Subscription Form ([reg_form]) redesigned as a product page — image on the left; name, price, description, features and Add to Cart on the right
+New: Subscriptions list — "View" opens a full details page for the plan (/{slug}/, or /?mh_plan={ID} when no slug is set)
+New: Add to Cart on a subscription goes straight to checkout
+Tweak: Subscription slug auto-fills from the name and is made unique (name-1, name-2, …) when another plan uses it
+Tweak: Subscription Form — plan picker shows plain plan names and preselects the first plan; removed the "All" option
+Tweak: Plan edit page — restyled "Need help?" button to match "Save Subscription"
+Tweak: Removed the Access & Permissions card from the plan edit page; access is now managed only through Access Rules
+Tweak: Removed per-plan content restrictions, WooCommerce product restrictions, cart discount and free shipping settings (use Access Rules instead)
+Tweak: Removed the duplicate "Export CSV" button from the Subscriptions list
+Fix: Add New Subscription page was treated as editing an existing plan (wrong title, slug locked on free version)
+Fix: A plan's details page opened the image file when its feature image had the same name as the plan slug
+Fix: Translation template (POT) regenerated
 
 = 1.0.32 (November 05, 2026) =
 New: Access Rules — Enable / Disable toggle for each rule; disabled rules stop restricting content without being deleted

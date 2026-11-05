@@ -39,19 +39,14 @@ class Table extends \WP_List_Table {
 
 	protected function column_plan_name( $item ) {
 		$_wpnonce      = esc_attr( wp_create_nonce( 'delete-plan-nonce' ) );
-		$plans_page_id = Helper::get_settings()['membership_page'];
-		$plans_page_url = $plans_page_id ? get_permalink( $plans_page_id ) : '';
 		$actions       = array();
 
-		$plan_anchor = ! empty( $item['plan_slug'] ) ? $item['plan_slug'] : $item['ID'];
-
-		// A plan with a Subscription Slug gets its own clean permalink
-		// (home_url/{slug}) served by ShortCodes::maybe_render_plan_permalink();
-		// without a slug there's nothing to route on, so fall back to the
-		// hash-anchor jump on the listing page.
+		// View opens the plan's details page, served by
+		// ShortCodes::maybe_render_plan_permalink(): /{slug}/ when the plan
+		// has a slug, otherwise /?mh_plan={ID}.
 		$plan_view_url = ! empty( $item['plan_slug'] )
 			? home_url( '/' . $item['plan_slug'] . '/' )
-			: ( ! empty( $plans_page_url ) ? trailingslashit( $plans_page_url ) . '#mhp-plan-' . $plan_anchor : '' );
+			: add_query_arg( 'mh_plan', absint( $item['ID'] ), home_url( '/' ) );
 
 		if ( ! empty( $plan_view_url ) ) {
 			$actions['view_page'] = sprintf(
@@ -178,7 +173,6 @@ class Table extends \WP_List_Table {
 			</div>
 		<?php
 		submit_button( esc_html__( 'Filter By Modules', 'memberhub' ) . Helper::pro_text(), '', 'filter-by-modules', false);
-		submit_button( esc_html__( 'Export CSV', 'memberhub' ) , '', 'export-plans', false, array( 'id' => 'export-plans' ) );
 	}
 
 	/**
@@ -277,10 +271,6 @@ class Table extends \WP_List_Table {
 		}
 
 		$get_data = PlansModel::get_all_plans( $args['limit'], true, false, $meta_data );
-		if ( ! empty( $_POST['export-plans'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
-			$export = new \Membership\Core\Modules\Plans\Exporter();
-			$export->export( $get_data, 'csv' );
-		}
 		$this->set_pagination_args(
 			array(
 				'total_items' => count( (array) PlansModel::get_all_plans( -1, false, false, $meta_data ) ),

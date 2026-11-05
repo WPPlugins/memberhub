@@ -156,9 +156,25 @@ class Actions {
 			 && $params['subscription_price'] !== '' ) ) {
 				Plans::set_package_price( $id, $params['subscription_price'] );
 			}
-			// Changing the slug of an existing plan is a Pro feature.
-			if ( $post_type == MH_MEMBER_PLAN && $ID !== '' && ! class_exists( 'MemberHubPro' ) && isset( $params['plan_slug'] ) ) {
-				$params['plan_slug'] = get_post_meta( $ID, 'plan_slug', true );
+			if ( $post_type == MH_MEMBER_PLAN ) {
+				// Changing the slug of an existing plan is a Pro feature.
+				if ( $ID !== '' && ! class_exists( 'MemberHubPro' ) ) {
+					$params['plan_slug'] = get_post_meta( $ID, 'plan_slug', true );
+				}
+				$slug_source         = ! empty( $params['plan_slug'] ) ? $params['plan_slug'] : $title;
+				$params['plan_slug'] = Plans::unique_slug( $slug_source, $id );
+
+				// Feature image: store attachment ID and mirror it as the post thumbnail.
+				if ( isset( $params['plan_image'] ) ) {
+					$image_id = absint( $params['plan_image'] );
+					if ( $image_id && wp_attachment_is_image( $image_id ) ) {
+						$params['plan_image'] = $image_id;
+						set_post_thumbnail( $id, $image_id );
+					} else {
+						$params['plan_image'] = '';
+						delete_post_thumbnail( $id );
+					}
+				}
 			}
 			foreach ( $params as $key => $value ) {
 				update_post_meta( $id, $key, $value );

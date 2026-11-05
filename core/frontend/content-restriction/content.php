@@ -60,10 +60,9 @@ class Content {
         // We're good. Remove the pages from the results.
 
         $all_pages  = Helper::get_content_pages('ID');
-        $plans      = Plans::get_membership_plan( 'wp_modules' );
 
         foreach ($all_pages as $key=>$value) {
-            $result = $this->find_restrict_pages( $value, $my_user , $plans );
+            $result = $this->find_restrict_pages( $value, $my_user );
             if (!$result['has_access']) {
                 array_push($um_page_ids,$value);
             }
@@ -143,10 +142,9 @@ class Content {
         WHERE p.post_type IN('" . implode( "', '", array_map('esc_sql', array('post') )) . "')";
         $all_posts = $wpdb->get_col( $sql_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         
-        $plans   = Plans::get_membership_plan( 'wp_modules' );
         foreach ($all_posts as $value) {
             $my_post = get_post($value);
-            $result = $this->find_restrict_post( $my_post , $my_user , $plans );
+            $result = $this->find_restrict_post( $my_post , $my_user );
             if (!$result['has_access']) {
                 array_push($hidden_posts,$value);
             }
@@ -425,8 +423,7 @@ class Content {
 
         // Allow plugins and themes to find the protected post        
         $my_post = apply_filters( 'um_membership_access_post', $my_post, $my_user ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
-        $plans   = Plans::get_membership_plan( 'wp_modules' );
-        $result  = $this->find_restrict_post($my_post , $my_user , $plans);
+        $result  = $this->find_restrict_post( $my_post , $my_user );
 
         return $result;
     }
@@ -437,23 +434,12 @@ class Content {
      * @param mixed $my_post
      * @return array
      */
-    public function find_restrict_post( $my_post , $my_user , $plans ) {
+    public function find_restrict_post( $my_post , $my_user ) {
         $result = array( 'level_ids' => array() , 'level_names' => array() , 'has_access' => true, 'rule_action' => '', 'rule_message' => '', 'rule_redirect_url' => '', 'rule_subscription_url' => '' );
         /**
          * Restrict Post categories,tags start
          */
         if(isset($my_post->post_type) && $my_post->post_type == "post") {
-            /**
-             * Restrict single Post start
-             */
-            $restrict_posts = $this->get_membership_data( $my_post->ID , $plans , 'single_post' );
-            if ( ! empty( $restrict_posts['level_ids'] ) ) {
-                $result['level_names']  = $restrict_posts['level_names'];
-                $result['level_ids']    = $restrict_posts['level_ids'];
-            }
-            /**
-             * Restrict single Post start
-             */
             // Get the categories for this post.
             $post_terms = wp_get_post_categories( $my_post->ID );
             // Get the tags for this post.
@@ -461,14 +447,6 @@ class Content {
         }
 
         if( !empty( $post_terms ) ){
-            $restrict_categories = $this->get_membership_data( $post_terms , $plans );
-            if ( ! empty( $restrict_categories['level_ids'] ) ) {
-                foreach ($restrict_categories['level_names'] as $index => $level) {
-                    array_push($result['level_names'],$level);
-                    array_push($result['level_ids'],$restrict_categories['level_ids'][$index]);
-                }
-            }
-
             foreach ($post_terms as $term_id) {
                 $term_ids = get_term_meta( $term_id , 'membership_packages', true);
                 if (!empty($term_ids)) {
@@ -507,19 +485,14 @@ class Content {
         } elseif ( isset( $my_post->post_type ) && $my_post->post_type === 'page' ) {
             // Access Rules assigned directly to a plan (Pages content type) — this is what
             // lets `content_filter` (the_content) swap the page body for the rule's message
-            // instead of always hard-redirecting like the legacy wp_hide_pages check does.
+            // instead of always hard-redirecting.
             $this->merge_access_rule_restriction( $result, 'pages', $my_post->ID );
         }
 
         return $this->check_membership_access($my_user,$result);
     }
-    public function find_restrict_pages( $id , $my_user , $plans ) {
+    public function find_restrict_pages( $id , $my_user ) {
         $result = array( 'level_ids' => array() , 'level_names' => array() , 'has_access' => true, 'rule_action' => '', 'rule_message' => '', 'rule_redirect_url' => '', 'rule_subscription_url' => '' );
-        $pages = $this->get_membership_data( $id , $plans , 'wp_hide_pages' );
-        if ( ! empty( $pages['level_ids'] ) ) {
-            $result['level_names']  = $pages['level_names'];
-            $result['level_ids']    = $pages['level_ids'];
-        }
 
         // Check page-level subscription package meta.
         $page_packages = get_post_meta( absint( $id ), '_membership_packages', true );
@@ -669,37 +642,6 @@ class Content {
         return $result;
     }
 
-    /**
-     * Get membership categories,posts,pages
-     * @param mixed $post_terms
-     * @param mixed $plans
-     * @return array
-     */
-    public function get_membership_data($post_terms,$plans,$item='post_categories') {
-        $result = array('level_ids'=>array(),'level_names'=>array(),);
-		if ( empty($plans) ) {
-			return $result;
-		}
-		foreach ($plans as $key => $value) {
-			$plan_id 	= $value['ID'];
-            if (!empty($value[$item])) {
-                if ($item == 'post_categories') {
-                    $post_categories = is_array($value[$item]) ? $value[$item] : array( (int) $value['post_categories']);
-                    $is_exits   = array_intersect( $post_categories , $post_terms );
-                    $is_exits   = !empty($is_exits) ? true : false;
-                } else {
-                    $pages_post = is_array($value[$item]) ? $value[$item] : array((int)$value[$item]);
-                    $is_exits   = in_array( $post_terms , $pages_post );
-                }
-                if ( $is_exits ) {
-                    array_push($result['level_ids'],$plan_id);
-                    array_push($result['level_names'],$value['plan_name']);
-                }
-            }
-        }
-
-        return $result;
-    }
 
 
 }

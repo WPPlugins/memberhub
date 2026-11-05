@@ -446,7 +446,7 @@ $limit_reached = ! $is_pro && ! $editing && $rule_count >= $max_free;
 								placeholder="<?php esc_attr_e( 'https://example.com/pricing', 'memberhub' ); ?>"
 								<?php echo esc_attr( $dis ); ?>>
 							<span class="mh-field-hint" id="mh-rule-subscription-url-hint"
-								data-hint-site="<?php esc_attr_e( 'Where visitors without an active membership are sent to become a member. This page always stays unlocked. Leave empty to use the Membership page from Settings.', 'memberhub' ); ?>"><?php esc_html_e( 'Where non-members go to purchase a subscription. Adds a "Become a Member" button to the message. Leave empty to use the default subscription page.', 'memberhub' ); ?></span>
+								data-hint-site="<?php esc_attr_e( 'Where non-members go to purchase a plan — used by the "Become a member" link on the login form. Blocked visitors are always sent to your Public Pages first. This page always stays unlocked.', 'memberhub' ); ?>"><?php esc_html_e( 'Where non-members go to purchase a subscription. Adds a "Become a Member" button to the message. Leave empty to use the default subscription page.', 'memberhub' ); ?></span>
 						</div>
 
 						<div class="mh-field-group" id="mh-rule-redirect-wrap">

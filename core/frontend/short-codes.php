@@ -33,7 +33,7 @@ class ShortCodes {
 			}
 		}
 
-		add_action( 'template_redirect', array( $this, 'maybe_render_plan_permalink' ) );
+		add_action( 'template_redirect', array( $this, 'maybe_render_plan_permalink' ), 1 );
 		add_filter( 'the_content', array( $this, 'maybe_render_subscription_page' ), 20 );
 	}
 
@@ -59,11 +59,23 @@ class ShortCodes {
 
 	/**
 	 * Serve a clean single-plan URL (e.g. /new-plan-2) for any plan that has a
-	 * Subscription Slug set. Only runs on an actual 404 — a real page/post at
-	 * that path always wins, so this can never shadow existing content.
+	 * Subscription Slug set. Runs on a 404 or an attachment page — a real
+	 * page/post at that path always wins.
 	 */
 	public function maybe_render_plan_permalink() {
-		if ( ! is_404() ) {
+		// Fallback URL for plans without a slug: /?mh_plan=ID.
+		if ( isset( $_GET['mh_plan'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$plan_id = absint( wp_unslash( $_GET['mh_plan'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			if ( $plan_id && get_post_type( $plan_id ) === MH_MEMBER_PLAN && get_post_status( $plan_id ) === 'publish' ) {
+				$this->render_plan_details( $plan_id );
+			}
+			return;
+		}
+
+		// Attachment pages share the top-level URL space (an uploaded
+		// "full-site-access.png" claims /full-site-access/), so a plan slug
+		// takes priority over them. Real pages/posts still win.
+		if ( ! is_404() && ! is_attachment() ) {
 			return;
 		}
 
@@ -93,12 +105,51 @@ class ShortCodes {
 			return;
 		}
 
+		$this->render_plan_details( (int) $found[0] );
+	}
+
+	/**
+	 * Render a full page with one plan's details (image, price, description,
+	 * features, Add to Cart) using the product-style subscription form.
+	 *
+	 * @param int $plan_id Plan post ID.
+	 */
+	private function render_plan_details( $plan_id ) {
 		status_header( 200 );
-		global $wp_query;
-		$wp_query->is_404 = false;
+
+		// Reset the main query so the theme doesn't render this as whatever WP
+		// matched for the URL (e.g. an attachment page sharing the plan slug,
+		// which themes show in a narrow media layout with "Edit Media").
+		global $wp_query, $post;
+		$wp_query->init_query_flags();
+		$wp_query->is_404            = false;
+		$wp_query->posts             = array();
+		$wp_query->post              = null;
+		$wp_query->post_count        = 0;
+		$wp_query->found_posts       = 0;
+		$wp_query->queried_object    = null;
+		$wp_query->queried_object_id = 0;
+		$post                        = null; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+
+		$plan_name = (string) get_post_meta( $plan_id, 'plan_name', true );
+		if ( '' === $plan_name ) {
+			$plan_name = get_the_title( $plan_id );
+		}
+		add_filter(
+			'pre_get_document_title',
+			static function () use ( $plan_name ) {
+				return $plan_name . ' – ' . get_bloginfo( 'name' );
+			}
+		);
 
 		get_header();
-		\Membership\Utils\Helper::get_template( 'subscription-page.php', array( 'plan_slug' => $slug ) );
+		echo '<main id="primary" class="site-main mh-plan-single">';
+		if ( get_post_meta( $plan_id, 'status', true ) !== 'yes' ) {
+			echo '<p class="mh-rf__empty">' . esc_html__( 'This subscription is not available right now.', 'memberhub' ) . '</p>';
+		} else {
+			echo $this->subscription_reg_form( array( 'subscriptions' => (string) $plan_id ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- template output is escaped.
+		}
+		echo '</main>';
 		get_footer();
 		exit;
 	}

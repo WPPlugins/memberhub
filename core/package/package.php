@@ -17,6 +17,7 @@ class Package {
         add_filter( 'woocommerce_add_cart_item_data',[ $this, 'add_cart_item_data' ], 10, 2 );
         add_action( 'woocommerce_new_order_item', array( $this , 'add_order_item_meta' ) , 10, 3 );
         add_action( 'woocommerce_before_calculate_totals', array( $this, 'apply_package_price' ), 20 );
+        add_filter( 'woocommerce_add_to_cart_redirect', array( $this, 'redirect_plan_to_checkout' ), 20, 2 );
 
 	}
 
@@ -53,6 +54,26 @@ class Package {
         }
     
         return false;
+    }
+
+    /**
+     * Send shoppers straight to checkout after adding a membership plan.
+     *
+     * @param string          $url     Redirect URL.
+     * @param \WC_Product|null $product Product just added.
+     * @return string
+     */
+    public function redirect_plan_to_checkout( $url, $product = null ) {
+        $product_id = $product instanceof \WC_Product ? $product->get_id() : 0;
+        if ( ! $product_id && isset( $_REQUEST['add-to-cart'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            $product_id = absint( wp_unslash( $_REQUEST['add-to-cart'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        }
+
+        if ( $product_id && get_post_type( $product_id ) === MH_MEMBER_PLAN && function_exists( 'wc_get_checkout_url' ) ) {
+            return wc_get_checkout_url();
+        }
+
+        return $url;
     }
 
     /**

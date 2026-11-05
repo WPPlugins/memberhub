@@ -128,6 +128,11 @@ class Enqueue {
 			wp_enqueue_script( 'wp-format-library' );
 			wp_enqueue_script( 'wp-editor' );
 
+			// Media library for the plan feature image picker.
+			if ( isset( $_GET['plan'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				wp_enqueue_media();
+			}
+
 			extract( Helper::instance()->get_settings() );
 			// localize for admin
 			$form_data                      = array();

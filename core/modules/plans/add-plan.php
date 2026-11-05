@@ -17,7 +17,7 @@ $plan_id = isset( $_GET['plan_id'] ) ? absint( wp_unslash( $_GET['plan_id'] ) ) 
 $plan    = Plans::get_plan( $plan_id );
 extract( $plan );
 
-$is_new           = $plan_id === '';
+$is_new           = 0 === $plan_id;
 $page_title       = $is_new
 	? esc_html__( 'Add New Subscription', 'memberhub' )
 	: esc_html__( 'Edit Subscription', 'memberhub' ) . ': ' . esc_html( $plan_name );
@@ -56,7 +56,6 @@ if ( ! $is_pro_billing && $billing_type === 'recurring' ) {
 }
 $show_recurring = ( $billing_type === 'recurring' ) ? '' : 'd-none';
 $show_onetime   = ( $billing_type !== 'recurring' ) ? '' : 'd-none';
-$show_customize = ( $access_level === 'customize' ) ? '' : 'd-none';
 
 $active_modules = Helper::membership_modules();
 ?>
@@ -76,7 +75,7 @@ $active_modules = Helper::membership_modules();
 			<?php endif; ?>
 		</div>
 		<div class="mh-page-actions">
-			<a href="https://wpbens.com/docs/memberhub/" target="_blank" class="button mh-help-btn">
+			<a href="https://wpbens.com/docs/memberhub/" target="_blank" class="mh-help-btn" rel="noopener">
 				<span class="dashicons dashicons-editor-help"></span>
 				<?php esc_html_e( 'Need help?', 'memberhub' ); ?>
 			</a>
@@ -139,7 +138,7 @@ $active_modules = Helper::membership_modules();
 
 						<?php $slug_locked = ! $is_new && ! class_exists( 'MemberHubPro' ); ?>
 						<div class="mh-field-group">
-							<label class="mh-label mh-required" for="plan_slug">
+							<label class="mh-label" for="plan_slug">
 								<?php esc_html_e( 'Subscription Slug', 'memberhub' ); ?>
 								<?php if ( $slug_locked ) : ?>
 								<a href="https://wpbens.com/plugin/memberhub" target="_blank" class="mh-pro-badge"><?php esc_html_e( 'PRO', 'memberhub' ); ?></a>
@@ -151,7 +150,7 @@ $active_modules = Helper::membership_modules();
 								class="mh-input"
 								<?php echo $slug_locked ? 'readonly title="' . esc_attr__( 'Upgrade to Pro to change slug', 'memberhub' ) . '"' : ''; ?>>
 							<span class="mh-field-hint">
-								<?php esc_html_e( 'URL-friendly version of the name.', 'memberhub' ); ?>
+								<?php esc_html_e( 'URL-friendly version of the name. Leave blank to auto-generate; duplicates get -1, -2, -3.', 'memberhub' ); ?>
 								<?php if ( $slug_locked ) : ?>
 								<?php esc_html_e( 'Upgrade to Pro to change the slug after creation.', 'memberhub' ); ?>
 								<?php elseif ( ! $is_new ) : ?>
@@ -189,6 +188,32 @@ $active_modules = Helper::membership_modules();
 								placeholder="<?php esc_attr_e( 'e.g. Most Popular', 'memberhub' ); ?>"
 								class="mh-input">
 							<span class="mh-field-hint"><?php esc_html_e( 'Optional label to highlight this plan.', 'memberhub' ); ?></span>
+						</div>
+
+						<?php
+						$plan_image_id  = absint( $plan_image );
+						$plan_image_url = $plan_image_id ? wp_get_attachment_image_url( $plan_image_id, 'medium' ) : '';
+						?>
+						<div class="mh-field-group">
+							<label class="mh-label"><?php esc_html_e( 'Feature Image', 'memberhub' ); ?></label>
+							<div class="mh-image-field<?php echo $plan_image_url ? ' has-image' : ''; ?>" id="mh-plan-image-field">
+								<input type="hidden" id="plan_image" name="plan_image" value="<?php echo esc_attr( $plan_image_url ? $plan_image_id : '' ); ?>">
+								<div class="mh-image-field__preview" id="mh-plan-image-preview">
+									<?php if ( $plan_image_url ) : ?>
+									<img src="<?php echo esc_url( $plan_image_url ); ?>" alt="">
+									<?php endif; ?>
+								</div>
+								<div class="mh-image-field__actions">
+									<button type="button" class="mh-ghost-btn" id="mh-plan-image-select">
+										<span class="dashicons dashicons-format-image"></span>
+										<span class="mh-image-field__select-label"><?php echo $plan_image_url ? esc_html__( 'Change Image', 'memberhub' ) : esc_html__( 'Select Image', 'memberhub' ); ?></span>
+									</button>
+									<button type="button" class="mh-ghost-btn mh-image-field__remove" id="mh-plan-image-remove">
+										<span class="dashicons dashicons-trash"></span><?php esc_html_e( 'Remove', 'memberhub' ); ?>
+									</button>
+								</div>
+							</div>
+							<span class="mh-field-hint"><?php esc_html_e( 'Optional image shown with this plan.', 'memberhub' ); ?></span>
 						</div>
 
 					</div>
@@ -529,84 +554,6 @@ $active_modules = Helper::membership_modules();
 					</div>
 				</div><!-- Pricing -->
 
-				<div class="mh-card">
-					<div class="mh-card-header"><?php esc_html_e( 'Access & Permissions', 'memberhub' ); ?></div>
-					<div class="mh-card-body">
-
-						<div class="mh-field-group">
-							<label class="mh-label"><?php esc_html_e( 'Access Level', 'memberhub' ); ?></label>
-
-							<label class="mh-radio-option <?php echo $access_level === 'full' ? 'mh-radio-option--active' : ''; ?>" for="access_level_full">
-								<input type="radio" name="access_level" id="access_level_full" value="full"
-									<?php checked( $access_level, 'full' ); ?>>
-								<div class="mh-radio-content">
-									<strong><?php esc_html_e( 'This plan has full access', 'memberhub' ); ?></strong>
-									<span><?php esc_html_e( 'Members get access to all content allowed by their plan.', 'memberhub' ); ?></span>
-								</div>
-							</label>
-
-							<label class="mh-radio-option <?php echo $access_level === 'customize' ? 'mh-radio-option--active' : ''; ?>" for="access_level_customize">
-								<input type="radio" name="access_level" id="access_level_customize" value="customize"
-									<?php checked( $access_level, 'customize' ); ?>>
-								<div class="mh-radio-content">
-									<strong><?php esc_html_e( 'Customize access', 'memberhub' ); ?></strong>
-									<span><?php esc_html_e( 'Choose specific content, courses, or categories this plan can access.', 'memberhub' ); ?></span>
-								</div>
-							</label>
-						</div>
-
-						<div class="mh-customize-access <?php echo esc_attr( $show_customize ); ?>">
-
-							<!-- Content Restriction toggle -->
-							<div class="mh-restrict-toggle-row">
-								<div class="mh-restrict-toggle-header">
-									<label class="input-section custom-switcher">
-										<input type="checkbox" id="content_restriction" name="content_restriction"
-											value="content_restriction" class="switcher-ui-toggle mh-restrict-toggle"
-											data-target="mh-content-panel"
-											<?php checked( $content_restriction, 'content_restriction' ); ?>>
-										<span class="slider round"></span>
-									</label>
-									<div class="mh-restrict-toggle-info">
-										<strong><?php esc_html_e( 'Content Restriction', 'memberhub' ); ?></strong>
-										<span class="mh-field-hint"><?php esc_html_e( 'Restrict posts, pages, and categories.', 'memberhub' ); ?></span>
-									</div>
-								</div>
-								<div id="mh-content-panel" class="mh-restrict-panel <?php echo $content_restriction === 'content_restriction' ? '' : 'd-none'; ?>">
-									<?php if ( file_exists( Memberhub::modules_dir() . 'plans/types/wp-modules.php' ) ) :
-										include Memberhub::modules_dir() . 'plans/types/wp-modules.php';
-									endif; ?>
-								</div>
-							</div>
-
-							<?php if ( ! $hide_woo_modules ) : ?>
-							<!-- WooCommerce Restriction toggle -->
-							<div class="mh-restrict-toggle-row">
-								<div class="mh-restrict-toggle-header">
-									<label class="input-section custom-switcher">
-										<input type="checkbox" id="woo_restriction" name="woo_restriction"
-											value="woo_restriction" class="switcher-ui-toggle mh-restrict-toggle"
-											data-target="mh-woo-panel"
-											<?php checked( $woo_restriction, 'woo_restriction' ); ?>>
-										<span class="slider round"></span>
-									</label>
-									<div class="mh-restrict-toggle-info">
-										<strong><?php esc_html_e( 'WooCommerce Product Restriction', 'memberhub' ); ?></strong>
-										<span class="mh-field-hint"><?php esc_html_e( 'Control product access and visibility for non-members.', 'memberhub' ); ?></span>
-									</div>
-								</div>
-								<div id="mh-woo-panel" class="mh-restrict-panel <?php echo $woo_restriction === 'woo_restriction' ? '' : 'd-none'; ?>">
-									<?php if ( file_exists( Memberhub::modules_dir() . 'plans/types/woo-modules.php' ) ) :
-										include Memberhub::modules_dir() . 'plans/types/woo-modules.php';
-									endif; ?>
-								</div>
-							</div>
-							<?php endif; ?>
-
-						</div>
-
-					</div>
-				</div><!-- Access & Permissions -->
 
 			</div><!-- .mh-plan-tab-grid -->
 		</div><!-- #mh-tab-pricing -->
@@ -672,41 +619,70 @@ $active_modules = Helper::membership_modules();
 			$('#subscription_price').on('input change', function(){ syncFreeplan(true); });
 			syncFreeplan(false);
 
-			$('input[name="access_level"]').on('change', function(){
-				if ($(this).val() === 'customize') {
-					$('.mh-customize-access').removeClass('d-none').hide().slideDown(200);
-				} else {
-					$('.mh-customize-access').slideUp(200, function(){ $(this).addClass('d-none'); });
+			// Slug follows the name until the user types a custom one.
+			// Locked (free, existing) slugs only auto-fill while still empty.
+			var mhSlugify = function (str) {
+				return String(str || '')
+					.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+					.toLowerCase()
+					.replace(/[^a-z0-9\s-]/g, '')
+					.trim()
+					.replace(/\s+/g, '-')
+					.replace(/-+/g, '-')
+					.replace(/^-|-$/g, '');
+			};
+			var $mhName = $('#plan_name'), $mhSlug = $('#plan_slug');
+			var mhSlugLocked = <?php echo ( $slug_locked && '' !== (string) $plan_slug ) ? 'true' : 'false'; ?>;
+			var mhSlugManual = $.trim($mhSlug.val()) !== '' && $mhSlug.val() !== mhSlugify($mhName.val());
+			if (!mhSlugLocked && $.trim($mhSlug.val()) === '') {
+				$mhSlug.val(mhSlugify($mhName.val()));
+			}
+			$mhName.on('input', function () {
+				if (!mhSlugLocked && !mhSlugManual) {
+					$mhSlug.val(mhSlugify($(this).val()));
 				}
-				$('.mh-radio-option').removeClass('mh-radio-option--active');
-				$(this).closest('.mh-radio-option').addClass('mh-radio-option--active');
+			});
+			$mhSlug.on('input', function () {
+				mhSlugManual = $.trim($(this).val()) !== '';
+			}).on('blur', function () {
+				if ($.trim($(this).val()) === '') {
+					mhSlugManual = false;
+					$(this).val(mhSlugify($mhName.val()));
+				} else {
+					$(this).val(mhSlugify($(this).val()));
+				}
 			});
 
-			// Restriction sub-panel toggles
-			$(document).on('change', '.mh-restrict-toggle', function(){
-				var target = '#' + $(this).data('target');
-				if ($(this).is(':checked')) {
-					$(target).removeClass('d-none').hide().slideDown(200);
-				} else {
-					$(target).slideUp(200, function(){ $(this).addClass('d-none'); });
+			// Feature image picker
+			var mhImageFrame;
+			$('#mh-plan-image-select').on('click', function(e){
+				e.preventDefault();
+				if (typeof wp === 'undefined' || !wp.media) { return; }
+				if (!mhImageFrame) {
+					mhImageFrame = wp.media({
+						title: '<?php echo esc_js( __( 'Select Feature Image', 'memberhub' ) ); ?>',
+						button: { text: '<?php echo esc_js( __( 'Use this image', 'memberhub' ) ); ?>' },
+						library: { type: 'image' },
+						multiple: false
+					});
+					mhImageFrame.on('select', function(){
+						var att = mhImageFrame.state().get('selection').first().toJSON();
+						var url = (att.sizes && att.sizes.medium) ? att.sizes.medium.url : att.url;
+						$('#plan_image').val(att.id);
+						$('#mh-plan-image-preview').html($('<img>', { src: url, alt: '' }));
+						$('#mh-plan-image-field').addClass('has-image');
+						$('.mh-image-field__select-label').text('<?php echo esc_js( __( 'Change Image', 'memberhub' ) ); ?>');
+					});
 				}
+				mhImageFrame.open();
 			});
-
-			<?php if ( $is_new ) : ?>
-			var slugManual = false;
-			$('#plan_name').on('input', function(){
-				if (!slugManual) {
-					var slug = $(this).val()
-						.toLowerCase()
-						.replace(/[^a-z0-9\s-]/g, '')
-						.trim()
-						.replace(/\s+/g, '-')
-						.replace(/-+/g, '-');
-					$('#plan_slug').val(slug);
-				}
+			$('#mh-plan-image-remove').on('click', function(e){
+				e.preventDefault();
+				$('#plan_image').val('');
+				$('#mh-plan-image-preview').empty();
+				$('#mh-plan-image-field').removeClass('has-image');
+				$('.mh-image-field__select-label').text('<?php echo esc_js( __( 'Select Image', 'memberhub' ) ); ?>');
 			});
-			$('#plan_slug').on('input', function(){ slugManual = true; });
-			<?php endif; ?>
 
 			function serializeFeatures() {
 				var features = [];
