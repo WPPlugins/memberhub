@@ -3,7 +3,7 @@ Contributors: markutos987
 Donate link: https://wpbens.com/plugins/memberhub/
 Tags: woocommerce membership, membership plugin, subscription, restrict content, members only
 Tested up to: 7.0
-Stable tag: 1.0.33
+Stable tag: 1.0.34
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -105,6 +105,14 @@ If you like MemberHub, then consider checking out other WordPress plugins made b
 2. screenshot-2
 
 == Changelog ==
+
+= 1.0.34 (November 07, 2026) =
+New: Developer filters for Access Rules — memberhub/access_rules/unlocked_rules, memberhub/access_rules/other_grants and memberhub/access_rules/assigned_to (lets MemberHub Pro grant rule access through product purchases)
+New: MenuBook added to "More Products"
+Tweak: Removed the MemberHub tab from the WooCommerce product edit page; restrict products with Access Rules or product category plans instead
+Tweak: Access rule delete notice now lists everything the rule is assigned to, not only subscriptions
+Tweak: "More Products" logos switched from GIF to lightweight PNG/SVG; "Free" button hidden when no free version exists
+Fix: Removed slow all-products meta query on shop and category pages
 
 = 1.0.33 (November 05, 2026) =
 New: Subscriptions — Feature Image field on the plan edit page

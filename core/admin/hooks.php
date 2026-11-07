@@ -30,10 +30,6 @@ class Hooks {
 			add_action( 'edited_product_cat', array( $this, 'save_woo_membership_plans' ) );
 			add_action( 'created_product_cat', array( $this, 'save_woo_membership_plans' ) );
 
-			// WooCommerce Product data tab for membership plans.
-			add_filter( 'woocommerce_product_data_tabs', array( $this, 'add_memberhub_product_tab' ) );
-			add_action( 'woocommerce_product_data_panels', array( $this, 'render_memberhub_product_panel' ) );
-			add_action( 'woocommerce_process_product_meta', array( $this, 'save_product_membership_plans' ) );
 		}
 	}
 
@@ -143,73 +139,6 @@ class Hooks {
 		}
 		$plans = isset( $_POST['memberhub_plans'] ) ? array_map( 'intval', wp_unslash( $_POST['memberhub_plans'] ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		update_term_meta( $term_id, '_memberhub_plans', $plans );
-	}
-
-	/**
-	 * Add MemberHub tab to WooCommerce product data tabs.
-	 */
-	public function add_memberhub_product_tab( $tabs ) {
-		$tabs['memberhub'] = array(
-			'label'    => esc_html__( 'MemberHub', 'memberhub' ),
-			'target'   => 'memberhub_product_data',
-			'class'    => array(),
-			'priority' => 80,
-		);
-		return $tabs;
-	}
-
-	/**
-	 * Render MemberHub product data panel.
-	 */
-	public function render_memberhub_product_panel() {
-		global $post;
-
-		$selected_plans = get_post_meta( $post->ID, '_memberhub_plans', true );
-		if ( ! is_array( $selected_plans ) ) {
-			$selected_plans = array();
-		}
-
-		$plans  = Plans::packages_by_modules( 'woo_modules' );
-		$is_pro = Helper::is_pro_active();
-		$disabled = ! $is_pro ? 'disabled' : '';
-
-		?>
-		<div id="memberhub_product_data" class="panel woocommerce_options_panel">
-			<div class="options_group">
-				<p class="form-field">
-					<label for="memberhub_product_plans"><?php esc_html_e( 'Available to Selected Memberships', 'memberhub' ); ?></label>
-					<?php if ( ! $is_pro ) : ?>
-						<a class="pro-link" target="_blank" href="<?php echo esc_url( 'https://wpbens.com/plugin/memberhub' ); ?>">
-					<?php endif; ?>
-					<select name="memberhub_plans[]" id="memberhub_product_plans" multiple="multiple" class="wc-enhanced-select" style="width: 50%;" <?php echo esc_attr( $disabled ); ?>>
-						<?php foreach ( $plans as $plan_id => $plan_label ) : ?>
-							<option value="<?php echo esc_attr( $plan_id ); ?>"
-								<?php echo in_array( $plan_id, $selected_plans ) ? 'selected' : ''; ?>>
-								<?php echo esc_html( $plan_label ); ?>
-							</option>
-						<?php endforeach; ?>
-					</select>
-					<?php if ( ! $is_pro ) : ?>
-						<span class="pro-fr"><?php esc_html_e( 'Upgrade to Pro', 'memberhub' ); ?></span>
-						</a>
-					<?php else : ?>
-						<?php echo wc_help_tip( esc_html__( 'Select membership plans that can access this product. Leave empty for no restriction.', 'memberhub' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-					<?php endif; ?>
-				</p>
-			</div>
-		</div>
-		<?php
-	}
-
-	/**
-	 * Save membership plans for WooCommerce product.
-	 */
-	public function save_product_membership_plans( $post_id ) {
-		if ( ! Helper::is_pro_active() ) {
-			return;
-		}
-		$plans = isset( $_POST['memberhub_plans'] ) ? array_map( 'intval', wp_unslash( $_POST['memberhub_plans'] ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing
-		update_post_meta( $post_id, '_memberhub_plans', $plans );
 	}
 
 	/**

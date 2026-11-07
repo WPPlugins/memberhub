@@ -617,6 +617,37 @@ class Content {
             return $result;
         }
 
+        /**
+         * Rule IDs the current user has unlocked by means other than plan
+         * membership (e.g. MemberHub Pro: bought a product the rule is assigned to).
+         * Any unlocked matching rule grants access.
+         */
+        $unlocked = (array) apply_filters( 'memberhub/access_rules/unlocked_rules', array(), get_current_user_id() );
+        if ( array_intersect( array_keys( $matching_rule_ids ), $unlocked ) ) {
+            return $result;
+        }
+
+        /**
+         * Rules that are also granted by something other than a plan.
+         * Shape: rule_id => list of labels (e.g. product names) shown as "required" levels.
+         */
+        $other_grants = (array) apply_filters( 'memberhub/access_rules/other_grants', array() );
+        foreach ( $matching_rule_ids as $rule_id => $rule_info ) {
+            if ( empty( $other_grants[ $rule_id ] ) ) {
+                continue;
+            }
+            // Level -1 is never a real plan, so non-buyers stay restricted even
+            // when the rule is not assigned to any plan.
+            $result['level_ids'][]   = -1;
+            $result['level_names']   = array_merge( $result['level_names'], (array) $other_grants[ $rule_id ] );
+            if ( empty( $result['action'] ) ) {
+                $result['action']           = $rule_info['action'];
+                $result['message']          = $rule_info['message'];
+                $result['redirect_url']     = $rule_info['redirect_url'];
+                $result['subscription_url'] = $rule_info['subscription_url'];
+            }
+        }
+
         $plans = Plans::get_all_plans( -1, false, false );
         if ( empty( $plans ) ) {
             return $result;

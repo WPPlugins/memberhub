@@ -79,21 +79,28 @@
 
 	$more_products = array(
 		array(
-			'icon'     => 'plugin-logo-discountify.gif',
+			'icon'     => 'plugin-logo-menubook.svg',
+			'title'    => esc_html__( 'MenuBook', 'memberhub' ),
+			'desc'     => esc_html__( 'Restaurant reservations and set menu management for WordPress — take table bookings, build menus, and manage guests.', 'memberhub' ),
+			'url_free' => '',
+			'url_pro'  => 'https://wpbens.com/plugins/menubook/',
+		),
+		array(
+			'icon'     => 'plugin-logo-discountify.png',
 			'title'    => esc_html__( 'Discountify', 'memberhub' ),
 			'desc'     => esc_html__( 'Dynamic pricing and discount rules for WooCommerce — percentage, fixed, BOGO, and conditional discounts.', 'memberhub' ),
 			'url_free' => 'https://wordpress.org/plugins/discountify/',
 			'url_pro'  => 'https://wpbens.com/plugins/discountify/',
 		),
 		array(
-			'icon'     => 'plugin-logo-filter-plus.gif',
+			'icon'     => 'plugin-logo-filter-plus.png',
 			'title'    => esc_html__( 'Filter Plus', 'memberhub' ),
 			'desc'     => esc_html__( 'Advanced product & content filtering for WooCommerce and WordPress — by price, rating, category, and more.', 'memberhub' ),
 			'url_free' => 'https://wordpress.org/plugins/filter-plus/',
 			'url_pro'  => 'https://wpbens.com/plugins/filter-plus/',
 		),
 		array(
-			'icon'     => 'plugin-logo-quicker.gif',
+			'icon'     => 'plugin-logo-quicker.png',
 			'title'    => esc_html__( 'Quicker', 'memberhub' ),
 			'desc'     => esc_html__( 'Speed up conversions and reduce cart abandonment with fast checkout, order bumps, and upsells.', 'memberhub' ),
 			'url_free' => 'https://wordpress.org/plugins/quicker/',
@@ -456,7 +463,9 @@
 					<div class="mh-plugin-name"><?php echo esc_html( $plugin['title'] ); ?></div>
 					<div class="mh-plugin-desc"><?php echo esc_html( $plugin['desc'] ); ?></div>
 					<div class="mh-plugin-btns">
+						<?php if ( ! empty( $plugin['url_free'] ) ) : ?>
 						<a class="mh-btn-free" href="<?php echo esc_url( $plugin['url_free'] ); ?>" target="_blank"><?php esc_html_e( 'Free', 'memberhub' ); ?></a>
+						<?php endif; ?>
 						<a class="mh-btn-premium" href="<?php echo esc_url( $plugin['url_pro'] ); ?>" target="_blank"><?php esc_html_e( 'Premium', 'memberhub' ); ?></a>
 					</div>
 				</div>

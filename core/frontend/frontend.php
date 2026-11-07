@@ -222,20 +222,14 @@ class Frontend {
 	}
 
 	/**
-	 * Check if the current user has access to a product based on _memberhub_plans.
-	 * Checks both product-level and category-level plan assignments.
+	 * Check if the current user has access to a product based on the
+	 * category-level _memberhub_plans assignment.
 	 *
 	 * @param int $product_id
 	 * @return bool True if user has access or no restriction is set.
 	 */
 	private function user_has_plan_access( $product_id ) {
 		$allowed_plans = array();
-
-		// Product-level plans.
-		$product_plans = get_post_meta( $product_id, '_memberhub_plans', true );
-		if ( is_array( $product_plans ) && ! empty( $product_plans ) ) {
-			$allowed_plans = array_map( 'intval', $product_plans );
-		}
 
 		// Category-level plans.
 		$terms = get_the_terms( $product_id, 'product_cat' );
@@ -278,7 +272,7 @@ class Frontend {
 			return $visible;
 		}
 
-		// Check _memberhub_plans on product/category.
+		// Check _memberhub_plans on the product's categories.
 		if ( ! $this->user_has_plan_access( $product_id ) ) {
 			return false;
 		}
@@ -400,16 +394,20 @@ class Frontend {
 			}
 		}
 
+		// See Content::get_access_rule_restriction() for these two filters.
+		$unlocked     = (array) apply_filters( 'memberhub/access_rules/unlocked_rules', array(), $user_id );
+		$other_grants = (array) apply_filters( 'memberhub/access_rules/other_grants', array() );
+
 		foreach ( $rules as $rule ) {
 			if ( ! is_array( $rule ) || empty( $rule['id'] ) || ! empty( $rule['disabled'] ) || ( $rule['type'] ?? '' ) !== 'products' ) {
 				continue;
 			}
 			$plan_ids = $rule_plans[ $rule['id'] ] ?? array();
-			if ( empty( $plan_ids ) ) {
+			if ( empty( $plan_ids ) && empty( $other_grants[ $rule['id'] ] ) ) {
 				continue;
 			}
 
-			$is_member = (bool) array_intersect( $plan_ids, $member_plan_ids );
+			$is_member = (bool) array_intersect( $plan_ids, $member_plan_ids ) || in_array( $rule['id'], $unlocked, true );
 			$action    = ! empty( $rule['action'] ) ? $rule['action'] : 'hide';
 			$ids       = isset( $rule['content_ids'] ) && is_array( $rule['content_ids'] ) ? array_filter( array_map( 'absint', $rule['content_ids'] ) ) : array();
 
@@ -555,7 +553,7 @@ class Frontend {
 
 	/**
 	 * Exclude restricted products from the main shop/category query.
-	 * Handles product/category-level _memberhub_plans restrictions.
+	 * Handles category-level _memberhub_plans restrictions.
 	 */
 	public function exclude_restricted_products_from_query( $query ) {
 		$tax_query = $query->get( 'tax_query' );
@@ -563,9 +561,7 @@ class Frontend {
 			$tax_query = array();
 		}
 
-		$exclude_ids = array();
-
-		// 1. Category-level _memberhub_plans restrictions.
+		// Category-level _memberhub_plans restrictions.
 		$restricted_cats = $this->get_restricted_category_ids();
 		if ( ! empty( $restricted_cats ) ) {
 			$tax_query[] = array(
@@ -576,66 +572,13 @@ class Frontend {
 			);
 		}
 
-		// 2. Product-level _memberhub_plans.
-		$product_restricted = $this->get_product_level_restricted_ids();
-		if ( ! empty( $product_restricted ) ) {
-			$exclude_ids = array_merge( $exclude_ids, $product_restricted );
-		}
-
 		if ( ! empty( $tax_query ) ) {
 			$query->set( 'tax_query', $tax_query );
 		}
-
-		if ( ! empty( $exclude_ids ) ) {
-			$existing = $query->get( 'post__not_in' );
-			if ( ! is_array( $existing ) ) {
-				$existing = array();
-			}
-			$query->set( 'post__not_in', array_unique( array_merge( $existing, $exclude_ids ) ) );
-		}
 	}
 
 
 
-
-	/**
-	 * Get product IDs restricted via product-level _memberhub_plans for non-members.
-	 */
-	private function get_product_level_restricted_ids() {
-		$exclude_ids  = array();
-		$user_plan_id = 0;
-
-		if ( is_user_logged_in() ) {
-			$plan_details = MemberModel::member_plan_details( get_current_user_id() );
-			if ( ! empty( $plan_details ) && ! empty( $plan_details['plan_id'] ) ) {
-				$user_plan_id = (int) $plan_details['plan_id'];
-			}
-		}
-
-		$products_with_plans = get_posts( array(
-			'post_type'      => 'product',
-			'posts_per_page' => -1,
-			'fields'         => 'ids',
-			'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-				array(
-					'key'     => '_memberhub_plans',
-					'compare' => 'EXISTS',
-				),
-			),
-		) );
-
-		foreach ( $products_with_plans as $pid ) {
-			$product_plans = get_post_meta( $pid, '_memberhub_plans', true );
-			if ( is_array( $product_plans ) && ! empty( $product_plans ) ) {
-				$product_plans = array_map( 'intval', $product_plans );
-				if ( ! in_array( $user_plan_id, $product_plans, true ) ) {
-					$exclude_ids[] = $pid;
-				}
-			}
-		}
-
-		return $exclude_ids;
-	}
 
 	/**
 	 * Redirect from a restricted product category archive page.

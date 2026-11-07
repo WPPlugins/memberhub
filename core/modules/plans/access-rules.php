@@ -119,10 +119,15 @@ if ( isset( $_GET['mh_delete'] ) && $rule_id !== '' &&
 		}
 	}
 
+	/**
+	 * Other things a rule is assigned to (e.g. MemberHub Pro subscription products).
+	 */
+	$assigning_plans = (array) apply_filters( 'memberhub/access_rules/assigned_to', $assigning_plans, $rule_id );
+
 	if ( ! empty( $assigning_plans ) ) {
 		$notice      = sprintf(
 			/* translators: %s: comma-separated list of subscription/plan names */
-			esc_html__( 'This access rule can\'t be deleted — it\'s assigned to: %s. Remove it from those subscriptions first.', 'memberhub' ),
+			esc_html__( 'This access rule can\'t be deleted — it\'s assigned to: %s. Remove it from those first.', 'memberhub' ),
 			esc_html( implode( ', ', $assigning_plans ) )
 		);
 		$notice_type = 'error';
