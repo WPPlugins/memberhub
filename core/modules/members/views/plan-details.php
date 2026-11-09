@@ -45,8 +45,8 @@ if ( ! function_exists( 'mh_plan_price' ) ) {
 	function mh_plan_price( $plan_id, $is_recurring ) {
 		if ( ! $plan_id ) return '';
 		if ( $is_recurring ) {
-			$price    = (float) get_post_meta( $plan_id, '_subscription_price', true )
-			         ?: (float) get_post_meta( $plan_id, 'subscription_price', true );
+			$price    = (float) get_post_meta( $plan_id, 'subscription_price', true )
+			         ?: (float) get_post_meta( $plan_id, '_subscription_price', true );
 			$interval = (int) get_post_meta( $plan_id, '_subscription_period_interval', true ) ?: 1;
 			$period   = (string) get_post_meta( $plan_id, '_subscription_period', true );
 			if ( $price && $period ) {

@@ -3,7 +3,7 @@ Contributors: markutos987
 Donate link: https://wpbens.com/plugins/memberhub/
 Tags: woocommerce membership, membership plugin, subscription, restrict content, members only
 Tested up to: 7.0
-Stable tag: 1.0.34
+Stable tag: 1.0.35
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -105,6 +105,17 @@ If you like MemberHub, then consider checking out other WordPress plugins made b
 2. screenshot-2
 
 == Changelog ==
+
+= 1.0.35 (November 09, 2026) =
+New: Subscriptions — "Bill Every" field on the Price tab sets the billing interval (e.g. every 3 months); previously it was fixed at 1
+New: Multi-level packages open and close like an accordion; the header shows the package number, price and feature count
+New: Plan edit page — Back button, and saving keeps you on the edit page with a "Subscription saved." message instead of leaving for the Subscriptions list
+Tweak: Removed the "Recurring Amount" and "Stop Renewing After" fields; Price is now the amount charged each billing period (plans that only had a Recurring Amount still display it)
+Tweak: Multi-level packages redesigned — Access Rules beside Badge, "+ Add Feature" next to the Features label, clearer "Add Package" button and an empty state
+Tweak: Access Rules card in the Details tab is hidden while Multi-level is on; each package sets its own rules
+Tweak: "Pricing" tab renamed to "Price"
+Tweak: Plan edit page — all inputs and dropdowns share one border style and full row width
+Fix: Translation template (POT) regenerated
 
 = 1.0.34 (November 07, 2026) =
 New: Developer filters for Access Rules — memberhub/access_rules/unlocked_rules, memberhub/access_rules/other_grants and memberhub/access_rules/assigned_to (lets MemberHub Pro grant rule access through product purchases)

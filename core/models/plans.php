@@ -276,7 +276,11 @@ class Plans {
 		$recurring = get_post_meta( $id, 'recurring_subscription', true );
 		if ( $recurring == 'yes' ) {
 			$html .= ' ' . esc_html__( 'then', 'memberhub' );
-			$html .= ' ' . Helper::currency_symbol() . get_post_meta( $id, '_subscription_price', true );
+			$per_period = get_post_meta( $id, 'subscription_price', true );
+			if ( '' === (string) $per_period || (float) $per_period <= 0 ) {
+				$per_period = get_post_meta( $id, '_subscription_price', true ); // Legacy "Recurring Amount".
+			}
+			$html .= ' ' . Helper::currency_symbol() . $per_period;
 			$html .= ' ' . esc_html__( 'per', 'memberhub' );
 			$html .= ' ' . get_post_meta( $id, '_subscription_period_interval', true );
 			$html .= ' ' . get_post_meta( $id, '_subscription_period', true );

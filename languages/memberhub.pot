@@ -2,21 +2,20 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: MemberHub 1.0.34\n"
+"Project-Id-Version: MemberHub 1.0.35\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/memberhub\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-05T09:31:26+00:00\n"
+"POT-Creation-Date: 2026-11-09T05:15:10+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: memberhub\n"
 
 #. Plugin Name of the plugin
 #: memberhub.php
-#: core/admin/hooks.php:153
 #: core/admin/menus.php:72
 #: core/admin/menus.php:73
 msgid "MemberHub"
@@ -50,23 +49,28 @@ msgstr ""
 msgid "Membership Plan"
 msgstr ""
 
-#: base/actions.php:61
+#: base/actions.php:63
 msgid "Membership Plan Added Successfully"
 msgstr ""
 
-#: base/actions.php:68
+#: base/actions.php:64
+#: core/modules/plans/add-plan.php:75
+msgid "Subscription saved."
+msgstr ""
+
+#: base/actions.php:80
 msgid "Member Updated Successfully"
 msgstr ""
 
-#: base/actions.php:69
+#: base/actions.php:81
 msgid "Member Added Successfully"
 msgstr ""
 
-#: base/actions.php:71
+#: base/actions.php:83
 msgid "User Missing"
 msgstr ""
 
-#: base/actions.php:118
+#: base/actions.php:130
 #: core/modules/members/account.php:265
 #: core/modules/members/views/members.php:14
 #: core/modules/members/views/members.php:23
@@ -74,34 +78,34 @@ msgstr ""
 msgid "Member"
 msgstr ""
 
-#: base/actions.php:199
-#: base/actions.php:203
+#: base/actions.php:211
+#: base/actions.php:215
 #: core/models/members.php:238
 msgid "Sent"
 msgstr ""
 
-#: base/actions.php:203
+#: base/actions.php:215
 #: core/models/members.php:238
 msgid "Re-Send"
 msgstr ""
 
 #: base/enqueue.php:148
-#: core/modules/modules.php:136
-#: core/modules/modules.php:191
-#: core/modules/modules.php:319
-#: core/modules/modules.php:386
-#: core/modules/modules.php:486
-#: core/modules/modules.php:505
+#: core/modules/modules.php:143
+#: core/modules/modules.php:198
+#: core/modules/modules.php:326
+#: core/modules/modules.php:393
+#: core/modules/modules.php:495
+#: core/modules/modules.php:514
 msgid "Enabled"
 msgstr ""
 
 #: base/enqueue.php:149
-#: core/modules/modules.php:136
-#: core/modules/modules.php:191
-#: core/modules/modules.php:319
-#: core/modules/modules.php:386
-#: core/modules/modules.php:486
-#: core/modules/modules.php:505
+#: core/modules/modules.php:143
+#: core/modules/modules.php:198
+#: core/modules/modules.php:326
+#: core/modules/modules.php:393
+#: core/modules/modules.php:495
+#: core/modules/modules.php:514
 msgid "Disabled"
 msgstr ""
 
@@ -126,13 +130,12 @@ msgstr ""
 
 #: base/input-fields.php:13
 #: core/admin/header.php:57
-#: core/admin/hooks.php:127
-#: core/admin/hooks.php:193
+#: core/admin/hooks.php:123
 #: core/admin/settings/tab-content/parts/contents/settings.php:31
 #: core/admin/settings/tab-content/parts/woo/settings.php:84
-#: core/modules/modules.php:325
-#: core/modules/modules.php:392
-#: core/modules/plans/access-rules.php:240
+#: core/modules/modules.php:332
+#: core/modules/modules.php:399
+#: core/modules/plans/access-rules.php:245
 msgid "Upgrade to Pro"
 msgstr ""
 
@@ -142,8 +145,8 @@ msgstr ""
 #: core/admin/settings/tab-content/parts/contents/settings.php:21
 #: core/admin/settings/tab-content/parts/woo/settings.php:74
 #: core/admin/settings/tab-content/settings.php:54
-#: core/modules/plans/access-rules.php:289
-#: core/modules/plans/access-rules.php:416
+#: core/modules/plans/access-rules.php:294
+#: core/modules/plans/access-rules.php:421
 #: core/modules/plans/plans.php:17
 #: utils/helper.php:649
 msgid "Pro"
@@ -246,7 +249,7 @@ msgstr ""
 #: core/admin/header.php:24
 #: core/admin/menus.php:129
 #: core/admin/menus.php:130
-#: core/modules/plans/add-plan.php:65
+#: core/modules/plans/add-plan.php:60
 #: core/modules/plans/plans.php:10
 #: core/modules/reports/parts/summary.php:10
 msgid "Subscriptions"
@@ -273,38 +276,33 @@ msgstr ""
 msgid "Feature Request"
 msgstr ""
 
-#: core/admin/hooks.php:56
-#: core/admin/hooks.php:72
+#: core/admin/hooks.php:52
+#: core/admin/hooks.php:68
 msgid "Membership Package"
 msgstr ""
 
-#: core/admin/hooks.php:65
-#: core/admin/hooks.php:80
+#: core/admin/hooks.php:61
+#: core/admin/hooks.php:76
 msgid "Select Membership Package"
 msgstr ""
 
-#: core/admin/hooks.php:112
-#: core/admin/hooks.php:180
+#: core/admin/hooks.php:108
 msgid "Available to Selected Memberships"
 msgstr ""
 
-#: core/admin/hooks.php:130
+#: core/admin/hooks.php:126
 msgid "Select membership plans that can access products in this category. Leave empty for no restriction."
 msgstr ""
 
-#: core/admin/hooks.php:196
-msgid "Select membership plans that can access this product. Leave empty for no restriction."
-msgstr ""
-
-#: core/admin/hooks.php:221
+#: core/admin/hooks.php:150
 msgid "MemberHub: Subscription Package"
 msgstr ""
 
-#: core/admin/hooks.php:244
+#: core/admin/hooks.php:173
 msgid "Select Package:"
 msgstr ""
 
-#: core/admin/hooks.php:260
+#: core/admin/hooks.php:189
 msgid "Restrict this content to members with the selected subscription package. Leave empty for no restriction."
 msgstr ""
 
@@ -321,11 +319,11 @@ msgstr ""
 
 #: core/admin/menus.php:147
 #: core/admin/menus.php:148
-#: core/modules/plans/access-rules.php:222
-#: core/modules/plans/access-rules.php:228
-#: core/modules/plans/add-plan.php:250
-#: core/modules/plans/add-plan.php:418
-#: core/modules/plans/add-plan.php:802
+#: core/modules/plans/access-rules.php:227
+#: core/modules/plans/access-rules.php:233
+#: core/modules/plans/add-plan.php:251
+#: core/modules/plans/add-plan.php:405
+#: core/modules/plans/add-plan.php:807
 msgid "Access Rules"
 msgstr ""
 
@@ -344,13 +342,13 @@ msgid "Upgrade To Premium"
 msgstr ""
 
 #: core/admin/settings.php:19
-#: core/models/plans.php:298
+#: core/models/plans.php:302
 msgid "Create New plan from "
 msgstr ""
 
 #: core/admin/settings.php:21
-#: core/models/plans.php:300
-#: core/modules/plans/access-rules.php:220
+#: core/models/plans.php:304
+#: core/modules/plans/access-rules.php:225
 #: core/modules/plans/categories.php:83
 #: core/modules/plans/plans.php:100
 msgid "Plans"
@@ -365,7 +363,7 @@ msgid "Content Settings"
 msgstr ""
 
 #: core/admin/settings.php:33
-#: core/modules/modules.php:174
+#: core/modules/modules.php:181
 #: utils/helper.php:766
 msgid "WooCommerce Membership"
 msgstr ""
@@ -664,7 +662,7 @@ msgstr ""
 #: core/admin/settings/tab-content/payment.php:24
 #: core/admin/settings/tab-content/payment.php:120
 #: core/models/reports.php:661
-#: core/modules/modules.php:313
+#: core/modules/modules.php:320
 msgid "Stripe"
 msgstr ""
 
@@ -675,7 +673,7 @@ msgstr ""
 #: core/admin/settings/tab-content/payment.php:30
 #: core/admin/settings/tab-content/payment.php:159
 #: core/models/reports.php:662
-#: core/modules/modules.php:380
+#: core/modules/modules.php:387
 msgid "PayPal"
 msgstr ""
 
@@ -934,7 +932,7 @@ msgid "Thank you for being our member! You will get offer details of your member
 msgstr ""
 
 #: core/models/members.php:296
-#: core/models/plans.php:636
+#: core/models/plans.php:640
 msgid "Unlimited"
 msgstr ""
 
@@ -956,79 +954,79 @@ msgstr ""
 msgid "then"
 msgstr ""
 
-#: core/models/plans.php:280
+#: core/models/plans.php:284
 msgid "per"
 msgstr ""
 
-#: core/models/plans.php:302
+#: core/models/plans.php:306
 msgid "Assign Member to Active Subscription"
 msgstr ""
 
-#: core/models/plans.php:321
-#: core/models/plans.php:324
-#: core/models/plans.php:379
+#: core/models/plans.php:325
+#: core/models/plans.php:328
 #: core/models/plans.php:383
+#: core/models/plans.php:387
 #: core/modules/members/table.php:197
 #: core/modules/members/views/add-member.php:44
 #: core/modules/members/views/plan-details.php:19
-#: core/modules/plans/add-plan.php:282
+#: core/modules/plans/add-plan.php:283
 #: core/modules/reports/parts/summary.php:16
 #: core/modules/reports/parts/summary.php:28
 msgid "Active"
 msgstr ""
 
-#: core/models/plans.php:326
+#: core/models/plans.php:330
 #: core/modules/members/views/add-member.php:188
 #: core/modules/members/views/add-member.php:197
 #: core/modules/members/views/add-member.php:332
 #: core/modules/members/views/add-member.php:437
 #: core/modules/members/views/plan-details.php:323
-#: core/modules/plans/access-rules.php:484
+#: core/modules/plans/access-rules.php:489
 #: core/modules/plans/categories.php:144
 msgid "Cancel"
 msgstr ""
 
-#: core/models/plans.php:328
-#: core/models/plans.php:376
+#: core/models/plans.php:332
+#: core/models/plans.php:380
 #: core/modules/members/table.php:198
 #: core/modules/members/views/plan-details.php:21
 msgid "Expired"
 msgstr ""
 
-#: core/models/plans.php:330
+#: core/models/plans.php:334
 msgid "InActive"
 msgstr ""
 
-#: core/models/plans.php:357
+#: core/models/plans.php:361
 msgid "Limited:"
 msgstr ""
 
-#: core/models/plans.php:360
+#: core/models/plans.php:364
 msgid "Lifetime"
 msgstr ""
 
 #. translators: %s: lowest package price
-#: core/models/plans.php:546
-#: core/models/plans.php:592
+#: core/models/plans.php:550
+#: core/models/plans.php:596
 #, php-format
 msgid "from %s"
 msgstr ""
 
-#: core/models/plans.php:556
-#: core/models/plans.php:602
+#: core/models/plans.php:560
+#: core/models/plans.php:606
 #: utils/helper.php:799
 msgid "now"
 msgstr ""
 
-#: core/models/plans.php:634
+#: core/models/plans.php:638
 #: core/modules/members/views/members.php:18
 msgid "Expires"
 msgstr ""
 
-#: core/models/plans.php:674
-#: core/modules/plans/add-plan.php:372
-#: core/modules/plans/add-plan.php:812
-#: core/modules/plans/add-plan.php:869
+#: core/models/plans.php:678
+#: core/modules/plans/add-plan.php:373
+#: core/modules/plans/add-plan.php:817
+#: core/modules/plans/add-plan.php:880
 #: core/templates/subscription-page.php:405
 msgid "Package"
 msgstr ""
@@ -1154,7 +1152,7 @@ msgid "Edit Member"
 msgstr ""
 
 #: core/modules/members/table.php:68
-#: core/modules/plans/access-rules.php:542
+#: core/modules/plans/access-rules.php:547
 #: core/modules/plans/categories.php:182
 #: core/modules/plans/table.php:75
 #: core/modules/plans/table.php:76
@@ -1171,7 +1169,7 @@ msgstr ""
 
 #: core/modules/members/table.php:82
 #: core/modules/members/table.php:83
-#: core/modules/plans/access-rules.php:547
+#: core/modules/plans/access-rules.php:552
 #: core/modules/plans/categories.php:187
 #: core/modules/plans/table.php:67
 #: core/modules/plans/table.php:68
@@ -1290,14 +1288,14 @@ msgstr ""
 #: core/modules/members/views/add-member.php:156
 #: core/modules/members/views/add-member.php:219
 #: core/modules/members/views/add-member.php:385
-#: core/modules/plans/add-plan.php:299
+#: core/modules/plans/add-plan.php:300
 #: core/modules/plans/plans.php:94
 msgid "Expiry Date"
 msgstr ""
 
 #: core/modules/members/views/add-member.php:162
 #: core/modules/members/views/add-member.php:390
-#: core/modules/plans/add-plan.php:305
+#: core/modules/plans/add-plan.php:306
 msgid "MM/DD/YYYY"
 msgstr ""
 
@@ -1349,8 +1347,8 @@ msgstr ""
 #: core/modules/members/views/add-member.php:209
 #: core/modules/members/views/add-member.php:408
 #: core/modules/members/views/members.php:15
-#: core/modules/plans/access-rules.php:506
-#: core/modules/plans/add-plan.php:278
+#: core/modules/plans/access-rules.php:511
+#: core/modules/plans/add-plan.php:279
 #: core/modules/plans/plans.php:95
 #: core/modules/reports/sales-report.php:150
 msgid "Status"
@@ -1479,12 +1477,12 @@ msgid "Cancel this membership? The member will be deactivated."
 msgstr ""
 
 #: core/modules/members/views/add-member.php:493
-#: core/modules/plans/add-plan.php:471
+#: core/modules/plans/add-plan.php:476
 msgid "Recurring"
 msgstr ""
 
 #: core/modules/members/views/add-member.php:493
-#: core/modules/plans/add-plan.php:473
+#: core/modules/plans/add-plan.php:478
 msgid "One-time"
 msgstr ""
 
@@ -1493,9 +1491,11 @@ msgid "Billing"
 msgstr ""
 
 #: core/modules/members/views/add-member.php:498
-#: core/modules/plans/add-plan.php:384
-#: core/modules/plans/add-plan.php:478
-#: core/modules/plans/add-plan.php:822
+#: core/modules/plans/add-plan.php:118
+#: core/modules/plans/add-plan.php:387
+#: core/modules/plans/add-plan.php:468
+#: core/modules/plans/add-plan.php:483
+#: core/modules/plans/add-plan.php:829
 #: core/modules/plans/plans.php:93
 msgid "Price"
 msgstr ""
@@ -1535,7 +1535,7 @@ msgid "Started %s"
 msgstr ""
 
 #: core/modules/members/views/plan-details.php:316
-#: core/templates/reg-form/reg-form.php:234
+#: core/templates/reg-form/reg-form.php:235
 #: core/templates/subscription-page.php:463
 #: core/templates/subscription-page.php:477
 #: core/templates/subscription-page.php:486
@@ -1605,7 +1605,7 @@ msgid "Auto-apply exclusive member discounts when items are added to the cart."
 msgstr ""
 
 #: core/modules/modules.php:67
-#: core/modules/plans/access-rules.php:199
+#: core/modules/plans/access-rules.php:204
 msgid "Free Shipping"
 msgstr ""
 
@@ -1622,273 +1622,281 @@ msgid "Show special prices to logged-in members; non-members see standard rates.
 msgstr ""
 
 #: core/modules/modules.php:83
-msgid "Discountify"
+msgid "MenuBook"
 msgstr ""
 
 #: core/modules/modules.php:84
-msgid "Dynamic pricing and discount rules for WooCommerce — percentage, fixed, BOGO, and conditional discounts."
+msgid "Restaurant reservations and set menu management for WordPress — take table bookings, build menus, and manage guests."
 msgstr ""
 
 #: core/modules/modules.php:90
-msgid "Filter Plus"
+msgid "Discountify"
 msgstr ""
 
 #: core/modules/modules.php:91
-msgid "Advanced product & content filtering for WooCommerce and WordPress — by price, rating, category, and more."
+msgid "Dynamic pricing and discount rules for WooCommerce — percentage, fixed, BOGO, and conditional discounts."
 msgstr ""
 
 #: core/modules/modules.php:97
-msgid "Quicker"
+msgid "Filter Plus"
 msgstr ""
 
 #: core/modules/modules.php:98
-msgid "Speed up conversions and reduce cart abandonment with fast checkout, order bumps, and upsells."
+msgid "Advanced product & content filtering for WooCommerce and WordPress — by price, rating, category, and more."
 msgstr ""
 
 #: core/modules/modules.php:104
-msgid "MailerHub"
+msgid "Quicker"
 msgstr ""
 
 #: core/modules/modules.php:105
+msgid "Speed up conversions and reduce cart abandonment with fast checkout, order bumps, and upsells."
+msgstr ""
+
+#: core/modules/modules.php:111
+msgid "MailerHub"
+msgstr ""
+
+#: core/modules/modules.php:112
 msgid "All-in-one Email Marketing & CRM — send campaigns, automate sequences, and grow your list."
 msgstr ""
 
-#: core/modules/modules.php:120
+#: core/modules/modules.php:127
 #: utils/helper.php:767
 msgid "WordPress Membership"
 msgstr ""
 
-#: core/modules/modules.php:128
+#: core/modules/modules.php:135
 msgid "WordPress Module"
 msgstr ""
 
-#: core/modules/modules.php:130
+#: core/modules/modules.php:137
 msgid "WordPress Membership Features"
 msgstr ""
 
-#: core/modules/modules.php:131
+#: core/modules/modules.php:138
 msgid "Powerful content restriction and membership tools for any WordPress site — no WooCommerce required."
 msgstr ""
 
-#: core/modules/modules.php:163
+#: core/modules/modules.php:170
 msgid "Restrict Pages to Members"
 msgstr ""
 
-#: core/modules/modules.php:164
+#: core/modules/modules.php:171
 msgid "Gate any page or post behind a membership plan."
 msgstr ""
 
-#: core/modules/modules.php:182
+#: core/modules/modules.php:189
 msgid "WooCommerce Module"
 msgstr ""
 
-#: core/modules/modules.php:184
+#: core/modules/modules.php:191
 msgid "WooCommerce Membership Features"
 msgstr ""
 
-#: core/modules/modules.php:185
+#: core/modules/modules.php:192
 msgid "Supercharge your WooCommerce store with membership-aware pricing, shipping, and product access control."
 msgstr ""
 
-#: core/modules/modules.php:186
+#: core/modules/modules.php:193
 msgid "Requires WooCommerce to be active."
 msgstr ""
 
-#: core/modules/modules.php:218
+#: core/modules/modules.php:225
 msgid "Restrict Products to Members"
 msgstr ""
 
-#: core/modules/modules.php:219
+#: core/modules/modules.php:226
 msgid "Hide WooCommerce products from non-members."
 msgstr ""
 
-#: core/modules/modules.php:225
+#: core/modules/modules.php:232
 msgid "Offer Prices to Non-Members"
 msgstr ""
 
-#: core/modules/modules.php:226
+#: core/modules/modules.php:233
 msgid "Special rates to encourage sign-ups."
 msgstr ""
 
-#: core/modules/modules.php:236
+#: core/modules/modules.php:243
 msgid "Shared Features"
 msgstr ""
 
-#: core/modules/modules.php:249
+#: core/modules/modules.php:256
 msgid "Membership Core"
 msgstr ""
 
-#: core/modules/modules.php:250
+#: core/modules/modules.php:257
 msgid "Available in both WP and WooCommerce modules"
 msgstr ""
 
-#: core/modules/modules.php:258
+#: core/modules/modules.php:265
 msgid "Course Module"
 msgstr ""
 
-#: core/modules/modules.php:258
+#: core/modules/modules.php:265
 msgid "Courses, curriculum, lessons, quizzes, assignments, resources & certificates"
 msgstr ""
 
-#: core/modules/modules.php:262
+#: core/modules/modules.php:269
 msgid "Membership Management"
 msgstr ""
 
-#: core/modules/modules.php:262
+#: core/modules/modules.php:269
 msgid "Rules, labels & member lifecycle control"
 msgstr ""
 
-#: core/modules/modules.php:266
+#: core/modules/modules.php:273
 msgid "Cancel Memberships Anytime"
 msgstr ""
 
-#: core/modules/modules.php:266
+#: core/modules/modules.php:273
 msgid "Let members self-cancel with one click"
 msgstr ""
 
-#: core/modules/modules.php:270
+#: core/modules/modules.php:277
 msgid "Recurring Subscriptions"
 msgstr ""
 
-#: core/modules/modules.php:270
+#: core/modules/modules.php:277
 msgid "Auto-renew billing on a set schedule"
 msgstr ""
 
-#: core/modules/modules.php:274
+#: core/modules/modules.php:281
 msgid "Membership Reports"
 msgstr ""
 
-#: core/modules/modules.php:274
+#: core/modules/modules.php:281
 msgid "Analytics on growth, churn & revenue"
 msgstr ""
 
-#: core/modules/modules.php:278
+#: core/modules/modules.php:285
 msgid "Custom Emails to All Members"
 msgstr ""
 
-#: core/modules/modules.php:278
+#: core/modules/modules.php:285
 msgid "Broadcast targeted emails to your members"
 msgstr ""
 
-#: core/modules/modules.php:296
+#: core/modules/modules.php:303
 msgid "Payment Integration"
 msgstr ""
 
-#: core/modules/modules.php:298
-#: core/modules/plans/add-plan.php:112
-#: core/modules/plans/add-plan.php:144
-#: core/modules/plans/add-plan.php:330
+#: core/modules/modules.php:305
+#: core/modules/plans/add-plan.php:113
+#: core/modules/plans/add-plan.php:145
+#: core/modules/plans/add-plan.php:331
 msgid "PRO"
 msgstr ""
 
-#: core/modules/modules.php:311
-#: core/modules/modules.php:378
+#: core/modules/modules.php:318
+#: core/modules/modules.php:385
 msgid "Payment Gateway"
 msgstr ""
 
-#: core/modules/modules.php:314
+#: core/modules/modules.php:321
 msgid "Accept credit and debit card payments with Stripe. Supports one-time and recurring subscription billing."
 msgstr ""
 
-#: core/modules/modules.php:336
+#: core/modules/modules.php:343
 msgid "Card Payments"
 msgstr ""
 
-#: core/modules/modules.php:337
+#: core/modules/modules.php:344
 msgid "Visa, Mastercard, Amex and more via Stripe Checkout."
 msgstr ""
 
-#: core/modules/modules.php:343
+#: core/modules/modules.php:350
 msgid "Recurring Billing"
 msgstr ""
 
-#: core/modules/modules.php:344
+#: core/modules/modules.php:351
 msgid "Auto-charge members on a daily, monthly, or yearly schedule."
 msgstr ""
 
-#: core/modules/modules.php:350
+#: core/modules/modules.php:357
 msgid "Secure & PCI Compliant"
 msgstr ""
 
-#: core/modules/modules.php:351
+#: core/modules/modules.php:358
 msgid "All transactions handled by Stripe — no card data on your server."
 msgstr ""
 
-#: core/modules/modules.php:357
+#: core/modules/modules.php:364
 msgid "Test Mode"
 msgstr ""
 
-#: core/modules/modules.php:358
+#: core/modules/modules.php:365
 msgid "Use Stripe test keys to simulate payments before going live."
 msgstr ""
 
-#: core/modules/modules.php:365
+#: core/modules/modules.php:372
 msgid "Configure Stripe →"
 msgstr ""
 
-#: core/modules/modules.php:381
+#: core/modules/modules.php:388
 msgid "Accept PayPal payments and cards via PayPal Checkout. Trusted by millions worldwide."
 msgstr ""
 
-#: core/modules/modules.php:403
+#: core/modules/modules.php:410
 msgid "PayPal Checkout"
 msgstr ""
 
-#: core/modules/modules.php:404
+#: core/modules/modules.php:411
 msgid "Let buyers pay with their PayPal balance or linked cards."
 msgstr ""
 
-#: core/modules/modules.php:410
+#: core/modules/modules.php:417
 msgid "Recurring Payments"
 msgstr ""
 
-#: core/modules/modules.php:411
+#: core/modules/modules.php:418
 msgid "Automatic recurring billing via PayPal Subscriptions API."
 msgstr ""
 
-#: core/modules/modules.php:417
+#: core/modules/modules.php:424
 msgid "Buyer Protection"
 msgstr ""
 
-#: core/modules/modules.php:418
+#: core/modules/modules.php:425
 msgid "PayPal Buyer Protection builds trust and reduces chargebacks."
 msgstr ""
 
-#: core/modules/modules.php:424
+#: core/modules/modules.php:431
 msgid "Sandbox Mode"
 msgstr ""
 
-#: core/modules/modules.php:425
+#: core/modules/modules.php:432
 msgid "Test payments with PayPal sandbox before going live."
 msgstr ""
 
-#: core/modules/modules.php:432
+#: core/modules/modules.php:439
 msgid "Configure PayPal →"
 msgstr ""
 
-#: core/modules/modules.php:445
+#: core/modules/modules.php:452
 msgid "More Plugins"
 msgstr ""
 
-#: core/modules/modules.php:449
+#: core/modules/modules.php:456
 msgid "By the same team"
 msgstr ""
 
-#: core/modules/modules.php:450
+#: core/modules/modules.php:457
 msgid "More Plugins to Grow Your Store"
 msgstr ""
 
-#: core/modules/modules.php:451
+#: core/modules/modules.php:458
 msgid "Powerful WooCommerce and WordPress solutions built by the same team."
 msgstr ""
 
-#: core/modules/modules.php:459
-#: core/templates/reg-form/reg-form.php:131
+#: core/modules/modules.php:467
+#: core/templates/reg-form/reg-form.php:132
 #: core/templates/subscription-page.php:428
 msgid "Free"
 msgstr ""
 
-#: core/modules/modules.php:460
+#: core/modules/modules.php:469
 msgid "Premium"
 msgstr ""
 
@@ -1925,356 +1933,356 @@ msgid "Access rule enabled."
 msgstr ""
 
 #. translators: %s: comma-separated list of subscription/plan names
-#: core/modules/plans/access-rules.php:125
+#: core/modules/plans/access-rules.php:130
 #, php-format
-msgid "This access rule can't be deleted — it's assigned to: %s. Remove it from those subscriptions first."
+msgid "This access rule can't be deleted — it's assigned to: %s. Remove it from those first."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:135
+#: core/modules/plans/access-rules.php:140
 msgid "Access rule deleted."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:157
+#: core/modules/plans/access-rules.php:162
 #: core/modules/plans/categories.php:77
 msgid "Changes saved."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:162
+#: core/modules/plans/access-rules.php:167
 msgid "Posts"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:163
+#: core/modules/plans/access-rules.php:168
 msgid "Pages"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:164
+#: core/modules/plans/access-rules.php:169
 msgid "Post Categories"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:167
+#: core/modules/plans/access-rules.php:172
 msgid "WooCommerce Products"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:171
+#: core/modules/plans/access-rules.php:176
 msgid "Entire Site — Members-Only Website"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:172
+#: core/modules/plans/access-rules.php:177
 msgid "Media Files — Protect Uploads (Videos, PDFs…)"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:174
+#: core/modules/plans/access-rules.php:179
 msgid "Homepage (front page)"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:176
+#: core/modules/plans/access-rules.php:181
 msgid "Images"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:177
+#: core/modules/plans/access-rules.php:182
 msgid "Videos"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:178
+#: core/modules/plans/access-rules.php:183
 msgid "Audio"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:179
+#: core/modules/plans/access-rules.php:184
 msgid "Documents (PDF, Office, text)"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:180
+#: core/modules/plans/access-rules.php:185
 msgid "Archives (ZIP, RAR, 7z)"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:184
+#: core/modules/plans/access-rules.php:189
 msgid "Hide content"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:185
+#: core/modules/plans/access-rules.php:190
 msgid "Redirect to URL"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:186
+#: core/modules/plans/access-rules.php:191
 msgid "Show restricted message"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:193
+#: core/modules/plans/access-rules.php:198
 msgid "Hide Prices"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:194
+#: core/modules/plans/access-rules.php:199
 msgid "Hide Product"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:195
+#: core/modules/plans/access-rules.php:200
 msgid "Change Price"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:196
+#: core/modules/plans/access-rules.php:201
 msgid "Percentage Discount"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:197
+#: core/modules/plans/access-rules.php:202
 msgid "Fixed Discount"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:198
+#: core/modules/plans/access-rules.php:203
 msgid "Cart Discount"
 msgstr ""
 
 #. translators: 1: rules used, 2: free rule limit
-#: core/modules/plans/access-rules.php:231
+#: core/modules/plans/access-rules.php:236
 #, php-format
 msgid "%1$d / %2$d Free"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:235
+#: core/modules/plans/access-rules.php:240
 msgid "Define reusable content access rules that can be assigned to membership plans."
 msgstr ""
 
 #. translators: %d: free rule limit
-#: core/modules/plans/access-rules.php:248
+#: core/modules/plans/access-rules.php:253
 #, php-format
 msgid "You've reached the free plan limit of %d access rules. Upgrade to Pro for unlimited rules."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:264
+#: core/modules/plans/access-rules.php:269
 msgid "Edit Rule"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:264
+#: core/modules/plans/access-rules.php:269
 msgid "Add New Rule"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:274
-#: core/modules/plans/access-rules.php:504
+#: core/modules/plans/access-rules.php:279
+#: core/modules/plans/access-rules.php:509
 msgid "Rule Name"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:277
+#: core/modules/plans/access-rules.php:282
 msgid "e.g. Members-only posts"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:283
+#: core/modules/plans/access-rules.php:288
 msgid "Content Type"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:295
+#: core/modules/plans/access-rules.php:300
 msgid "Specific Items"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:337
+#: core/modules/plans/access-rules.php:342
 msgid "All Products"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:366
+#: core/modules/plans/access-rules.php:371
 msgid "How Entire Site works"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:368
+#: core/modules/plans/access-rules.php:373
 msgid "Locks all pages, posts, feeds and the REST API."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:369
+#: core/modules/plans/access-rules.php:374
 msgid "Visitors are sent to your public homepage (or the first public page) to log in; with no public page, to the WordPress login."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:370
+#: core/modules/plans/access-rules.php:375
 msgid "Admins and wp-admin are never locked."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:371
+#: core/modules/plans/access-rules.php:376
 msgid "Subscription, checkout and account pages stay open so visitors can join."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:372
+#: core/modules/plans/access-rules.php:377
 msgid "Add a login form with <code>[memberhub_login_form]</code>."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:376
+#: core/modules/plans/access-rules.php:381
 msgid "How Media Files works"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:378
+#: core/modules/plans/access-rules.php:383
 msgid "Protects files in wp-content/uploads (e.g. videos, PDFs)."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:379
+#: core/modules/plans/access-rules.php:384
 msgid "Theme CSS, JS and fonts are never blocked."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:380
+#: core/modules/plans/access-rules.php:385
 msgid "Hide content shows an error; Redirect sends visitors to login."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:384
+#: core/modules/plans/access-rules.php:389
 msgid "Optional — leave empty to apply this rule to all items of the selected content type."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:388
+#: core/modules/plans/access-rules.php:393
 msgid "After Login, Go To"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:392
+#: core/modules/plans/access-rules.php:397
 msgid "The page they tried to open"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:397
+#: core/modules/plans/access-rules.php:402
 msgid "Where members land after they log in."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:401
+#: core/modules/plans/access-rules.php:406
 msgid "Restriction Action"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:420
+#: core/modules/plans/access-rules.php:425
 msgid "What happens when a non-member accesses restricted content."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:424
+#: core/modules/plans/access-rules.php:429
 msgid "Value"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:433
+#: core/modules/plans/access-rules.php:438
 msgid "Restricted Message"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:436
+#: core/modules/plans/access-rules.php:441
 msgid "e.g. This content is available to members only. Please upgrade your plan to view it."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:438
+#: core/modules/plans/access-rules.php:443
 msgid "Shown to non-members instead of the restricted content."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:442
+#: core/modules/plans/access-rules.php:447
 msgid "Subscription URL"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:446
+#: core/modules/plans/access-rules.php:451
 msgid "https://example.com/pricing"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:449
+#: core/modules/plans/access-rules.php:454
 msgid "Where non-members go to purchase a plan — used by the \"Become a member\" link on the login form. Blocked visitors are always sent to your Public Pages first. This page always stays unlocked."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:449
+#: core/modules/plans/access-rules.php:454
 msgid "Where non-members go to purchase a subscription. Adds a \"Become a Member\" button to the message. Leave empty to use the default subscription page."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:453
+#: core/modules/plans/access-rules.php:458
 msgid "Redirect To"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:457
+#: core/modules/plans/access-rules.php:462
 msgid "Login page"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:458
+#: core/modules/plans/access-rules.php:463
 msgid "Custom URL"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:463
+#: core/modules/plans/access-rules.php:468
 msgid "Redirect URL"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:467
+#: core/modules/plans/access-rules.php:472
 msgid "https://example.com/upgrade"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:469
+#: core/modules/plans/access-rules.php:474
 msgid "Where non-members are sent instead of the restricted content."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:475
+#: core/modules/plans/access-rules.php:480
 msgid "Update Rule"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:475
+#: core/modules/plans/access-rules.php:480
 msgid "Add Rule"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:479
+#: core/modules/plans/access-rules.php:484
 msgid "Upgrade to Pro to Add More"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:496
+#: core/modules/plans/access-rules.php:501
 msgid "All Access Rules"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:499
+#: core/modules/plans/access-rules.php:504
 msgid "No access rules yet. Add one to get started."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:505
+#: core/modules/plans/access-rules.php:510
 #: core/modules/plans/types/billing.php:70
 #: core/modules/plans/types/billing.php:118
 #: core/modules/reports/sales-report.php:147
 msgid "Type"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:507
+#: core/modules/plans/access-rules.php:512
 msgid "Action"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:508
+#: core/modules/plans/access-rules.php:513
 #: core/modules/plans/categories.php:166
 msgid "Actions"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:532
+#: core/modules/plans/access-rules.php:537
 msgid "Disabled — click to enable"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:532
+#: core/modules/plans/access-rules.php:537
 msgid "Enabled — click to disable"
 msgstr ""
 
 #. translators: %s: rule name
-#: core/modules/plans/access-rules.php:535
+#: core/modules/plans/access-rules.php:540
 #, php-format
 msgid "Enable rule %s"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:546
+#: core/modules/plans/access-rules.php:551
 msgid "Delete this rule?"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:586
+#: core/modules/plans/access-rules.php:591
 msgid "Select pages that stay public, e.g. your login homepage."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:587
+#: core/modules/plans/access-rules.php:592
 msgid "Select file types to protect. Leave empty to protect all files."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:591
+#: core/modules/plans/access-rules.php:596
 msgid "Public Pages (open to everyone)"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:592
+#: core/modules/plans/access-rules.php:597
 msgid "File Types to Protect"
 msgstr ""
 
-#: core/modules/plans/access-rules.php:664
+#: core/modules/plans/access-rules.php:669
 msgid "New product price shown to members of the assigned plans."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:665
+#: core/modules/plans/access-rules.php:670
 msgid "Discount percentage applied to product price for members of the assigned plans."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:666
+#: core/modules/plans/access-rules.php:671
 msgid "Fixed amount deducted from product price for members of the assigned plans."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:667
+#: core/modules/plans/access-rules.php:672
 msgid "Amount deducted from the cart total for members of the assigned plans."
 msgstr ""
 
-#: core/modules/plans/access-rules.php:692
+#: core/modules/plans/access-rules.php:697
 msgid "Select items..."
 msgstr ""
 
@@ -2291,338 +2299,324 @@ msgid "Add New"
 msgstr ""
 
 #: core/modules/plans/add-plan.php:30
-msgid "Daily"
-msgstr ""
-
-#: core/modules/plans/add-plan.php:31
-msgid "Monthly"
-msgstr ""
-
-#: core/modules/plans/add-plan.php:32
-msgid "Yearly"
-msgstr ""
-
-#: core/modules/plans/add-plan.php:35
 #: core/modules/plans/types/billing.php:125
 #: utils/helper.php:457
 msgid "Day(s)"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:36
+#: core/modules/plans/add-plan.php:31
 #: core/modules/plans/types/billing.php:87
 #: core/modules/plans/types/billing.php:126
 #: utils/helper.php:458
 msgid "Month(s)"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:37
+#: core/modules/plans/add-plan.php:32
 #: core/modules/plans/types/billing.php:127
 #: utils/helper.php:459
 msgid "Year(s)"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:40
+#: core/modules/plans/add-plan.php:35
 msgid "Days"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:41
+#: core/modules/plans/add-plan.php:36
 msgid "Weeks"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:42
+#: core/modules/plans/add-plan.php:37
 msgid "Months"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:74
+#: core/modules/plans/add-plan.php:69
 msgid "Create a new subscription and configure access, pricing, and features."
 msgstr ""
 
-#: core/modules/plans/add-plan.php:80
-msgid "Need help?"
+#: core/modules/plans/add-plan.php:79
+msgid "Back"
 msgstr ""
 
 #: core/modules/plans/add-plan.php:83
+msgid "Need help?"
+msgstr ""
+
+#: core/modules/plans/add-plan.php:86
 msgid "Save Subscription"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:106
+#: core/modules/plans/add-plan.php:107
 msgid "Details"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:110
+#: core/modules/plans/add-plan.php:111
 msgid "Multi-level"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:117
-#: core/modules/plans/add-plan.php:463
-msgid "Pricing"
-msgstr ""
-
-#: core/modules/plans/add-plan.php:128
+#: core/modules/plans/add-plan.php:129
 msgid "Subscription Details"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:132
+#: core/modules/plans/add-plan.php:133
 msgid "Subscription Name"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:135
+#: core/modules/plans/add-plan.php:136
 msgid "e.g. Pro Subscription"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:142
+#: core/modules/plans/add-plan.php:143
 msgid "Subscription Slug"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:149
+#: core/modules/plans/add-plan.php:150
 msgid "e.g. pro-plan"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:151
+#: core/modules/plans/add-plan.php:152
 msgid "Upgrade to Pro to change slug"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:153
+#: core/modules/plans/add-plan.php:154
 msgid "URL-friendly version of the name. Leave blank to auto-generate; duplicates get -1, -2, -3."
 msgstr ""
 
-#: core/modules/plans/add-plan.php:155
+#: core/modules/plans/add-plan.php:156
 msgid "Upgrade to Pro to change the slug after creation."
 msgstr ""
 
-#: core/modules/plans/add-plan.php:157
+#: core/modules/plans/add-plan.php:158
 msgid "Editing slug on Pro. Changing it breaks existing links to this plan."
 msgstr ""
 
-#: core/modules/plans/add-plan.php:163
+#: core/modules/plans/add-plan.php:164
 #: core/modules/plans/categories.php:133
 msgid "Description"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:165
+#: core/modules/plans/add-plan.php:166
 msgid "Describe the plan and its benefits..."
 msgstr ""
 
-#: core/modules/plans/add-plan.php:167
+#: core/modules/plans/add-plan.php:168
 msgid "This description will be shown on the pricing page."
 msgstr ""
 
-#: core/modules/plans/add-plan.php:171
+#: core/modules/plans/add-plan.php:172
 msgid "Subscription Category"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:173
+#: core/modules/plans/add-plan.php:174
 msgid "Select a category (optional)"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:181
+#: core/modules/plans/add-plan.php:182
 msgid "Help organize your plans."
 msgstr ""
 
-#: core/modules/plans/add-plan.php:185
+#: core/modules/plans/add-plan.php:186
 msgid "Subscription Badge"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:188
-#: core/modules/plans/add-plan.php:397
-#: core/modules/plans/add-plan.php:830
+#: core/modules/plans/add-plan.php:189
+#: core/modules/plans/add-plan.php:401
+#: core/modules/plans/add-plan.php:838
 msgid "e.g. Most Popular"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:190
+#: core/modules/plans/add-plan.php:191
 msgid "Optional label to highlight this plan."
 msgstr ""
 
-#: core/modules/plans/add-plan.php:198
+#: core/modules/plans/add-plan.php:199
 msgid "Feature Image"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:209
-#: core/modules/plans/add-plan.php:674
+#: core/modules/plans/add-plan.php:210
+#: core/modules/plans/add-plan.php:679
 msgid "Change Image"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:209
-#: core/modules/plans/add-plan.php:684
+#: core/modules/plans/add-plan.php:210
+#: core/modules/plans/add-plan.php:689
 msgid "Select Image"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:212
+#: core/modules/plans/add-plan.php:213
 msgid "Remove"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:216
+#: core/modules/plans/add-plan.php:217
 msgid "Optional image shown with this plan."
 msgstr ""
 
-#: core/modules/plans/add-plan.php:226
+#: core/modules/plans/add-plan.php:227
 msgid "Subscription Features"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:228
+#: core/modules/plans/add-plan.php:229
 msgid "Add features or benefits included in this subscription."
 msgstr ""
 
-#: core/modules/plans/add-plan.php:237
-#: core/modules/plans/add-plan.php:699
+#: core/modules/plans/add-plan.php:238
+#: core/modules/plans/add-plan.php:704
 msgid "Feature description..."
 msgstr ""
 
-#: core/modules/plans/add-plan.php:244
-#: core/modules/plans/add-plan.php:414
-#: core/modules/plans/add-plan.php:836
+#: core/modules/plans/add-plan.php:245
+#: core/modules/plans/add-plan.php:429
+#: core/modules/plans/add-plan.php:846
 msgid "Add Feature"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:266
+#: core/modules/plans/add-plan.php:267
 msgid "Select access rules that apply to this plan."
 msgstr ""
 
-#: core/modules/plans/add-plan.php:266
-#: core/modules/plans/add-plan.php:270
-#: core/modules/plans/add-plan.php:430
-#: core/modules/plans/add-plan.php:434
-#: core/modules/plans/add-plan.php:797
-#: core/modules/plans/add-plan.php:799
+#: core/modules/plans/add-plan.php:267
+#: core/modules/plans/add-plan.php:271
+#: core/modules/plans/add-plan.php:417
+#: core/modules/plans/add-plan.php:421
+#: core/modules/plans/add-plan.php:802
+#: core/modules/plans/add-plan.php:804
 msgid "+ Create new rule"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:269
-#: core/modules/plans/add-plan.php:433
-#: core/modules/plans/add-plan.php:799
+#: core/modules/plans/add-plan.php:270
+#: core/modules/plans/add-plan.php:420
+#: core/modules/plans/add-plan.php:804
 msgid "No access rules defined yet."
 msgstr ""
 
-#: core/modules/plans/add-plan.php:283
+#: core/modules/plans/add-plan.php:284
 msgid "Inactive plans are hidden from the pricing page."
 msgstr ""
 
-#: core/modules/plans/add-plan.php:296
+#: core/modules/plans/add-plan.php:297
 #: core/modules/plans/plans.php:92
 #: core/modules/plans/types/billing.php:102
 msgid "Duration"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:307
+#: core/modules/plans/add-plan.php:308
 msgid "Fixed date when memberships expire. Overrides duration."
 msgstr ""
 
-#: core/modules/plans/add-plan.php:328
+#: core/modules/plans/add-plan.php:329
 msgid "Multi-level Membership"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:338
+#: core/modules/plans/add-plan.php:339
 msgid "Define pricing tiers under this subscription. Each package has its own price and features."
 msgstr ""
 
-#: core/modules/plans/add-plan.php:340
+#: core/modules/plans/add-plan.php:341
 msgid "Create tiered packages (e.g. Basic, Standard, Premium) each with its own price and features. Upgrade to Pro to unlock."
 msgstr ""
 
-#: core/modules/plans/add-plan.php:345
+#: core/modules/plans/add-plan.php:346
 msgid "Upgrade to Pro to use this feature"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:373
-#: core/modules/plans/add-plan.php:813
+#: core/modules/plans/add-plan.php:376
+#: core/modules/plans/add-plan.php:820
 msgid "Remove package"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:378
-#: core/modules/plans/add-plan.php:818
+#: core/modules/plans/add-plan.php:381
+#: core/modules/plans/add-plan.php:825
 msgid "Package Name"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:381
-#: core/modules/plans/add-plan.php:819
+#: core/modules/plans/add-plan.php:384
+#: core/modules/plans/add-plan.php:826
 msgid "e.g. Basic"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:394
-#: core/modules/plans/add-plan.php:829
+#: core/modules/plans/add-plan.php:398
+#: core/modules/plans/add-plan.php:837
 msgid "Badge"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:398
-#: core/modules/plans/add-plan.php:831
+#: core/modules/plans/add-plan.php:402
+#: core/modules/plans/add-plan.php:839
 msgid "Optional label shown on this package."
 msgstr ""
 
-#: core/modules/plans/add-plan.php:401
-#: core/modules/plans/add-plan.php:834
-msgid "Features"
-msgstr ""
-
-#: core/modules/plans/add-plan.php:408
-#: core/modules/plans/add-plan.php:847
-msgid "e.g. Full access to content"
-msgstr ""
-
-#: core/modules/plans/add-plan.php:430
-#: core/modules/plans/add-plan.php:797
+#: core/modules/plans/add-plan.php:417
+#: core/modules/plans/add-plan.php:802
 msgid "Select rules that apply to this package."
 msgstr ""
 
-#: core/modules/plans/add-plan.php:445
+#: core/modules/plans/add-plan.php:428
+#: core/modules/plans/add-plan.php:845
+msgid "Features"
+msgstr ""
+
+#: core/modules/plans/add-plan.php:437
+#: core/modules/plans/add-plan.php:858
+msgid "e.g. Full access to content"
+msgstr ""
+
+#: core/modules/plans/add-plan.php:450
 msgid "Add Package"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:467
+#: core/modules/plans/add-plan.php:472
 msgid "Billing Type"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:488
-msgid "Billing Period"
+#: core/modules/plans/add-plan.php:493
+msgid "Bill Every"
 msgstr ""
 
 #: core/modules/plans/add-plan.php:497
-msgid "Signup Fee"
+msgid "Billing interval"
+msgstr ""
+
+#: core/modules/plans/add-plan.php:498
+msgid "Billing period"
 msgstr ""
 
 #: core/modules/plans/add-plan.php:504
-msgid "One-time fee charged at signup (optional)."
+msgid "e.g. 1 Month(s) bills monthly, 3 Month(s) bills every quarter."
 msgstr ""
 
 #: core/modules/plans/add-plan.php:508
-msgid "Free Trial"
+msgid "Signup Fee"
+msgstr ""
+
+#: core/modules/plans/add-plan.php:515
+msgid "One-time fee charged at signup (optional)."
 msgstr ""
 
 #: core/modules/plans/add-plan.php:519
+msgid "Free Trial"
+msgstr ""
+
+#: core/modules/plans/add-plan.php:530
 msgid "Offer a free trial for this plan (optional)."
 msgstr ""
 
-#: core/modules/plans/add-plan.php:525
-msgid "Recurring Amount"
-msgstr ""
-
-#: core/modules/plans/add-plan.php:532
-msgid "Amount billed each period after the initial payment."
-msgstr ""
-
-#: core/modules/plans/add-plan.php:535
-#: core/modules/plans/types/billing.php:86
-msgid "Stop Renewing After"
-msgstr ""
-
-#: core/modules/plans/add-plan.php:540
-msgid "month(s)"
-msgstr ""
-
-#: core/modules/plans/add-plan.php:542
-msgid "Leave blank for indefinite renewal."
-msgstr ""
-
-#: core/modules/plans/add-plan.php:663
+#: core/modules/plans/add-plan.php:668
 msgid "Select Feature Image"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:664
+#: core/modules/plans/add-plan.php:669
 msgid "Use this image"
 msgstr ""
 
-#: core/modules/plans/add-plan.php:878
-#: core/modules/plans/add-plan.php:890
-#: core/modules/plans/add-plan.php:905
+#: core/modules/plans/add-plan.php:884
+msgid "feature"
+msgstr ""
+
+#: core/modules/plans/add-plan.php:884
+msgid "features"
+msgstr ""
+
+#: core/modules/plans/add-plan.php:894
+#: core/modules/plans/add-plan.php:906
+#: core/modules/plans/add-plan.php:921
 msgid "Select access rules..."
 msgstr ""
 
@@ -2837,6 +2831,10 @@ msgstr ""
 msgid "Length"
 msgstr ""
 
+#: core/modules/plans/types/billing.php:86
+msgid "Stop Renewing After"
+msgstr ""
+
 #: core/modules/plans/types/billing.php:88
 msgid "Automatically stop renewing after this length of time. Leave blank to do not stop."
 msgstr ""
@@ -3017,34 +3015,34 @@ msgstr ""
 msgid "No subscriptions are available right now."
 msgstr ""
 
-#: core/templates/reg-form/reg-form.php:110
+#: core/templates/reg-form/reg-form.php:111
 #: core/templates/subscription-page.php:363
 msgid "one-time"
 msgstr ""
 
 #. translators: 1: trial length, 2: trial period (days, weeks, months)
-#: core/templates/reg-form/reg-form.php:141
+#: core/templates/reg-form/reg-form.php:142
 #, php-format
 msgid "%1$d %2$s free trial"
 msgstr ""
 
 #. translators: %s: sign-up fee
-#: core/templates/reg-form/reg-form.php:149
+#: core/templates/reg-form/reg-form.php:150
 #, php-format
 msgid "%s sign-up fee"
 msgstr ""
 
 #. translators: %s: access duration
-#: core/templates/reg-form/reg-form.php:157
+#: core/templates/reg-form/reg-form.php:158
 #, php-format
 msgid "Access: %s"
 msgstr ""
 
-#: core/templates/reg-form/reg-form.php:208
+#: core/templates/reg-form/reg-form.php:209
 msgid "Choose a package"
 msgstr ""
 
-#: core/templates/reg-form/reg-form.php:239
+#: core/templates/reg-form/reg-form.php:240
 msgid "Secure checkout. Access starts right after payment."
 msgstr ""
 

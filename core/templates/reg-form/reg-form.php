@@ -99,11 +99,12 @@ $mh_money = static function ( $amount ) use ( $mh_sym ) {
 				if ( ! empty( $pkgs ) ) {
 					$price_amount = $pkgs[0]['price'];
 				} elseif ( 'recurring' === $billing ) {
-					$recurring_amount = (float) $value['_subscription_price'];
-					$interval         = max( 1, (int) $value['_subscription_period_interval'] );
-					$period           = ! empty( $value['_subscription_period'] ) ? $value['_subscription_period'] : 'month';
-					if ( $recurring_amount > 0 ) {
-						$price_amount = $recurring_amount;
+					// Price is the amount per billing period. Old plans may only have
+					// the removed "Recurring Amount" field set, so fall back to it.
+					$interval = max( 1, (int) $value['_subscription_period_interval'] );
+					$period   = ! empty( $value['_subscription_period'] ) ? $value['_subscription_period'] : 'month';
+					if ( (float) $price_amount <= 0 && (float) $value['_subscription_price'] > 0 ) {
+						$price_amount = (float) $value['_subscription_price'];
 					}
 					$price_suffix = '/ ' . ( $interval > 1 ? $interval . ' ' . $period . 's' : $period );
 				} elseif ( $price > 0 ) {

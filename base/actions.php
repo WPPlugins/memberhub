@@ -57,8 +57,20 @@ class Actions {
 			if ( ! empty( $params['plan_packages'] ) ) {
 				$params['plan_packages'] = wp_specialchars_decode( $params['plan_packages'], ENT_QUOTES );
 			}
-			$this->insert_membership_data( $params, $title, MH_MEMBER_PLAN );
-			$message = esc_html__( 'Membership Plan Added Successfully', 'memberhub' );
+			$is_new_plan = empty( $params['ID'] );
+			$plan_id     = $this->insert_membership_data( $params, $title, MH_MEMBER_PLAN );
+			$message     = $is_new_plan
+				? esc_html__( 'Membership Plan Added Successfully', 'memberhub' )
+				: esc_html__( 'Subscription saved.', 'memberhub' );
+
+			// Plan editor stays on the edit screen after saving.
+			wp_send_json_success(
+				array(
+					'message'  => $message,
+					'plan_id'  => (int) $plan_id,
+					'edit_url' => admin_url( 'admin.php?page=um-plans&plan=update_plan&plan_id=' . (int) $plan_id ),
+				)
+			);
 		} elseif ( ! empty( $params['membership_members'] ) && $params['membership_members'] == 'membership_members' ) {
 			if ( ! empty( $params['member_user'] ) ) {
 				$is_edit = ! empty( $params['ID'] );
