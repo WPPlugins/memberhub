@@ -137,6 +137,8 @@ class Actions {
 				MemberModel::new_member_mail( $params['member_user'], $params['member_plan_id'] );
 			}
 		}
+
+		return $member_id;
 	}
 
 	/**

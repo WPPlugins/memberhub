@@ -380,21 +380,47 @@ class Account {
             progress {
                 display: none !important;
             }
-            .mh-btn-cancel-plan {
-                background: none;
-                border: 1px solid #ef4444;
-                color: #ef4444;
-                font-size: 12px;
-                font-weight: 500;
-                padding: 4px 12px;
-                border-radius: 6px;
-                cursor: pointer;
-                transition: background .15s, color .15s;
-                line-height: 1.5;
+            .mh-history .mh-btn-cancel-plan,
+            .mh-history .mh-btn-cancel-plan:hover,
+            .mh-history .mh-btn-cancel-plan:focus,
+            .mh-history .mh-btn-cancel-plan:active {
+                outline: none !important;
+                box-shadow: none !important;
+                text-decoration: none !important;
             }
-            .mh-btn-cancel-plan:hover {
-                background: #ef4444;
-                color: #fff;
+            .mh-history .mh-btn-cancel-plan {
+                display: inline-flex !important;
+                align-items: center;
+                gap: 6px;
+                height: 32px;
+                margin: 0;
+                padding: 0 12px !important;
+                background: #fff !important;
+                border: 1px solid #fecaca !important;
+                border-radius: 6px !important;
+                color: #dc2626 !important;
+                font-size: 12px !important;
+                font-weight: 600 !important;
+                line-height: 1 !important;
+                letter-spacing: 0;
+                text-transform: none !important;
+                white-space: nowrap;
+                cursor: pointer;
+                transition: background .15s, border-color .15s, color .15s;
+            }
+            .mh-history .mh-btn-cancel-plan svg { flex-shrink: 0; }
+            .mh-history .mh-btn-cancel-plan:hover,
+            .mh-history .mh-btn-cancel-plan:focus {
+                background: #fef2f2 !important;
+                border-color: #f87171 !important;
+                color: #b91c1c !important;
+            }
+            .mh-history .mh-btn-cancel-plan:active {
+                background: #fee2e2 !important;
+                border-color: #ef4444 !important;
+            }
+            .mh-history .mh-btn-cancel-plan:focus-visible {
+                box-shadow: 0 0 0 3px rgba(239, 68, 68, .2) !important;
             }
         </style>
         <?php

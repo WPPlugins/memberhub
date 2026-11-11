@@ -41,7 +41,14 @@ if ( ! empty( $plan_id_single ) ) {
 $member_since    = ! empty( $start_date )  ? gmdate( 'M j, Y', strtotime( $start_date ) )  : '—';
 $expire_date_fmt = ! empty( $expire_date ) ? gmdate( 'M j, Y', strtotime( $expire_date ) ) : '—';
 $status_active   = ( $status === 'yes' || $status === 'active' );
-$status_label    = $status_active ? esc_html__( 'Active', 'memberhub' ) : esc_html__( 'Inactive', 'memberhub' );
+$status_labels   = array(
+	'yes'    => esc_html__( 'Active', 'memberhub' ),
+	'expire' => esc_html__( 'Expired', 'memberhub' ),
+	'cancel' => esc_html__( 'Cancelled', 'memberhub' ),
+);
+$status_label    = $status_active ? $status_labels['yes'] : ( $status_labels[ $status ] ?? esc_html__( 'Inactive', 'memberhub' ) );
+// Toggle reflects the admin "enabled" flag; an expired member can still be enabled.
+$status_enabled  = ! in_array( $status, array( 'no', 'cancel' ), true );
 
 $last_login_ts = 0;
 if ( ! empty( $member_user ) ) {
@@ -69,9 +76,13 @@ $all_plans = PlansModel::get_all_plans( -1, false, true );
 			<p class="mh-page-desc"><?php echo esc_html( $page_desc ); ?></p>
 		</div>
 		<div class="mh-page-actions">
-			<a href="<?php echo $back_url; ?>" class="button mh-back-btn">
-				<span class="mh-back-arrow">&#8592;</span>
-				<?php esc_html_e( 'Back to Members', 'memberhub' ); ?>
+			<span class="mh-save-notice" id="mh-save-notice" role="status" aria-live="polite" hidden>
+				<span class="dashicons dashicons-yes-alt" aria-hidden="true"></span>
+				<span class="mh-save-notice__text"><?php esc_html_e( 'Member Updated Successfully', 'memberhub' ); ?></span>
+			</span>
+			<a href="<?php echo $back_url; ?>" class="mh-help-btn mh-back-btn">
+				<span class="dashicons dashicons-arrow-left-alt2" aria-hidden="true"></span>
+				<?php esc_html_e( 'Back', 'memberhub' ); ?>
 			</a>
 		</div>
 	</div>
@@ -101,9 +112,9 @@ $all_plans = PlansModel::get_all_plans( -1, false, true );
 					</p>
 				</div>
 				<div class="mh-member-status-block">
-					<span class="mh-member-badge mh-member-badge--<?php echo $status_active ? 'active' : 'inactive'; ?>">
+					<span class="mh-member-badge mh-member-badge--<?php echo $status_active ? 'active' : 'inactive'; ?>" data-mh-status-badge>
 						<span class="mh-status-dot-sm"></span>
-						<?php echo $status_active ? esc_html__( 'Active Member', 'memberhub' ) : esc_html__( 'Inactive Member', 'memberhub' ); ?>
+						<span data-mh-status-badge-text><?php echo $status_active ? esc_html__( 'Active Member', 'memberhub' ) : esc_html__( 'Inactive Member', 'memberhub' ); ?></span>
 					</span>
 					<p class="mh-member-meta-right">
 						<span><?php esc_html_e( 'Last login:', 'memberhub' ); ?></span>
@@ -111,9 +122,7 @@ $all_plans = PlansModel::get_all_plans( -1, false, true );
 					</p>
 					<p class="mh-member-meta-right">
 						<span><?php esc_html_e( 'Status:', 'memberhub' ); ?></span>
-						<strong class="<?php echo $status_active ? 'mh-text-active' : 'mh-text-inactive'; ?>">
-							<?php echo esc_html( $status_label ); ?>
-						</strong>
+						<strong class="<?php echo $status_active ? 'mh-text-active' : 'mh-text-inactive'; ?>" data-mh-status-text><?php echo esc_html( $status_label ); ?></strong>
 					</p>
 				</div>
 			</div>
@@ -166,7 +175,7 @@ $all_plans = PlansModel::get_all_plans( -1, false, true );
 
 							<div class="mh-field-group">
 								<label class="mh-label"><?php esc_html_e( 'Quick Actions', 'memberhub' ); ?></label>
-								<p class="mh-field-hint" style="margin-top:-4px"><?php esc_html_e( 'Perform common actions for this member\'s plan.', 'memberhub' ); ?></p>
+								<p class="mh-field-hint"><?php esc_html_e( 'Perform common actions for this member\'s plan.', 'memberhub' ); ?></p>
 								<div class="mh-quick-actions">
 									<button type="button" class="mh-qa-btn mh-qa-btn--extend" id="mh-qa-extend">
 										<span class="mh-qa-icon dashicons dashicons-calendar"></span>
@@ -207,9 +216,7 @@ $all_plans = PlansModel::get_all_plans( -1, false, true );
 								</div>
 								<div class="mh-summary-row">
 									<span class="mh-summary-label"><?php esc_html_e( 'Status', 'memberhub' ); ?></span>
-									<span class="mh-summary-value <?php echo $status_active ? 'mh-summary-value--active' : 'mh-summary-value--inactive'; ?>">
-										<?php echo esc_html( $status_label ); ?>
-									</span>
+									<span class="mh-summary-value <?php echo $status_active ? 'mh-summary-value--active' : 'mh-summary-value--inactive'; ?>" data-mh-status-summary><?php echo esc_html( $status_label ); ?></span>
 								</div>
 								<div class="mh-summary-row">
 									<span class="mh-summary-label"><?php esc_html_e( 'Start Date', 'memberhub' ); ?></span>
@@ -236,7 +243,7 @@ $all_plans = PlansModel::get_all_plans( -1, false, true );
 								<label class="input-section custom-switcher">
 									<input type="checkbox" id="status" name="status" value="status"
 										class="switcher-ui-toggle"
-										<?php checked( $status, 'yes' ); ?>>
+										<?php checked( $status_enabled ); ?>>
 									<span class="slider round"></span>
 								</label>
 							</div>
@@ -443,6 +450,19 @@ $all_plans = PlansModel::get_all_plans( -1, false, true );
 </div>
 
 <script>
+// "Saved" notice beside the Back button; fades after a few seconds.
+window.mhShowSaveNotice = function (msg) {
+	var el = document.getElementById('mh-save-notice');
+	if (!el) return;
+	if (msg) el.querySelector('.mh-save-notice__text').textContent = msg;
+	el.hidden = false;
+	el.classList.remove('is-hiding');
+	clearTimeout(window.mhSaveNoticeTimer);
+	window.mhSaveNoticeTimer = setTimeout(function () {
+		el.classList.add('is-hiding');
+		setTimeout(function () { el.hidden = true; }, 300);
+	}, 3000);
+};
 (function($) {
 	// Tab switching
 	$(document).on('click', '.mh-tab-item', function() {
@@ -452,6 +472,21 @@ $all_plans = PlansModel::get_all_plans( -1, false, true );
 		$(this).addClass('mh-tab-item--active');
 		$('#mh-tab-' + target).addClass('mh-tab-panel--active');
 	});
+
+	// After save-reload: restore the active tab and show the saved notice once.
+	(function () {
+		var url = new URL(window.location.href);
+		var m   = url.hash.match(/^#tab=([\w-]+)$/);
+		if (m) {
+			$('.mh-tab-item[data-tab="' + m[1] + '"]').trigger('click');
+		}
+		if (url.searchParams.get('mh_saved') === '1') {
+			window.mhShowSaveNotice();
+			url.searchParams.delete('mh_saved');
+			url.hash = '';
+			window.history.replaceState(null, '', url.toString());
+		}
+	})();
 
 	// Quick Actions
 	$('#mh-qa-extend').on('click', function() {

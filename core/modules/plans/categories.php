@@ -59,6 +59,13 @@ if ( isset( $_GET['mh_delete'] ) && $cat_id !== '' &&
 
 $categories = get_option( 'mh_plan_categories', array() );
 
+// Fill in a slug for categories saved without one (shown in the form and table).
+foreach ( $categories as $i => $cat ) {
+	if ( is_array( $cat ) && empty( $cat['slug'] ) ) {
+		$categories[ $i ]['slug'] = sanitize_title( $cat['name'] ?? '' );
+	}
+}
+
 // Check if editing
 $editing  = false;
 $edit_cat = array( 'id' => '', 'name' => '', 'slug' => '', 'desc' => '' );
@@ -66,7 +73,7 @@ if ( $action === 'edit' && $cat_id !== '' ) {
 	foreach ( $categories as $cat ) {
 		if ( is_array( $cat ) && isset( $cat['id'] ) && $cat['id'] === $cat_id ) {
 			$editing  = true;
-			$edit_cat = $cat;
+			$edit_cat = wp_parse_args( $cat, $edit_cat );
 			break;
 		}
 	}
@@ -125,7 +132,8 @@ if ( empty( $notice ) && isset( $_GET['mh_saved'] ) ) {
 							<input type="text" id="cat_slug" name="cat_slug"
 								value="<?php echo esc_attr( $edit_cat['slug'] ); ?>"
 								placeholder="<?php esc_attr_e( 'e.g. premium', 'memberhub' ); ?>"
-								class="mh-input">
+								class="mh-input"
+								data-auto="<?php echo ( '' === $edit_cat['slug'] || sanitize_title( $edit_cat['name'] ) === $edit_cat['slug'] ) ? '1' : '0'; ?>">
 							<span class="mh-field-hint"><?php esc_html_e( 'Auto-generated from name if left blank.', 'memberhub' ); ?></span>
 						</div>
 
@@ -136,11 +144,11 @@ if ( empty( $notice ) && isset( $_GET['mh_saved'] ) ) {
 						</div>
 
 						<div class="mh-cat-actions">
-							<button type="submit" name="mh_save_category" value="1" class="button button-primary">
+							<button type="submit" name="mh_save_category" value="1" class="button button-primary mh-cat-submit">
 								<?php echo $editing ? esc_html__( 'Update Category', 'memberhub' ) : esc_html__( 'Add Category', 'memberhub' ); ?>
 							</button>
 							<?php if ( $editing ) : ?>
-							<a href="<?php echo esc_url( admin_url( 'admin.php?page=um-plan-categories' ) ); ?>" class="button">
+							<a href="<?php echo esc_url( admin_url( 'admin.php?page=um-plan-categories' ) ); ?>" class="button mh-cat-cancel">
 								<?php esc_html_e( 'Cancel', 'memberhub' ); ?>
 							</a>
 							<?php endif; ?>
@@ -177,7 +185,7 @@ if ( empty( $notice ) && isset( $_GET['mh_saved'] ) ) {
 						?>
 						<tr>
 							<td><strong><?php echo esc_html( $cat['name'] ); ?></strong></td>
-							<td><code><?php echo esc_html( $cat['slug'] ); ?></code></td>
+							<td><code><?php echo esc_html( $cat['slug'] ?: '—' ); ?></code></td>
 							<td>
 								<a href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( 'Edit', 'memberhub' ); ?></a>
 								<span class="mh-sep">|</span>
@@ -198,3 +206,31 @@ if ( empty( $notice ) && isset( $_GET['mh_saved'] ) ) {
 
 	</div>
 </div>
+
+<script>
+(function () {
+	var name = document.getElementById('cat_name');
+	var slug = document.getElementById('cat_slug');
+	if (!name || !slug) return;
+
+	function slugify(v) {
+		return v.toString().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+			.toLowerCase().trim()
+			.replace(/[^\p{L}\p{N}\s-]/gu, '')
+			.replace(/[\s_-]+/g, '-')
+			.replace(/^-+|-+$/g, '');
+	}
+
+	// Keep slug in sync with the name until the user edits the slug by hand.
+	name.addEventListener('input', function () {
+		if (slug.dataset.auto === '1') slug.value = slugify(name.value);
+	});
+	slug.addEventListener('input', function () {
+		slug.dataset.auto = slug.value.trim() === '' ? '1' : '0';
+	});
+	slug.addEventListener('blur', function () {
+		if (slug.value.trim() === '') { slug.value = slugify(name.value); slug.dataset.auto = '1'; }
+		else slug.value = slugify(slug.value);
+	});
+})();
+</script>

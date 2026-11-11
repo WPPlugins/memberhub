@@ -255,9 +255,8 @@ class Members {
 		$start_date = get_the_date( 'Y-m-d', $id );
 		$end_date   = get_post_meta( $id, 'end_date', true );
 		$status     = get_post_meta( $id, 'status', true );
-		if ( $status == 'cancel' ) {
-			$status = 'cancel';
-			update_post_meta( $id, 'status', $status );
+		// Cancelled, or disabled by an admin ('no'): keep as stored, never auto-reactivate.
+		if ( $status === 'cancel' || $status === 'no' ) {
 			return $status;
 		}
 

@@ -88,6 +88,20 @@ class Table extends \WP_List_Table {
 	}
 
 	/**
+	 * Row actions are rendered inside column_user_name() via row_actions(),
+	 * which already outputs the mobile "toggle-row" button. Returning an
+	 * empty string here stops WP core adding a second, duplicate toggle.
+	 *
+	 * @param array  $item        Row item.
+	 * @param string $column_name Column name.
+	 * @param string $primary     Primary column name.
+	 * @return string
+	 */
+	protected function handle_row_actions( $item, $column_name, $primary ) {
+		return '';
+	}
+
+	/**
 	 * Get column header function
 	 */
 	public function get_columns() {

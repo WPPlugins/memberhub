@@ -3,7 +3,7 @@ Contributors: markutos987
 Donate link: https://wpbens.com/plugins/memberhub/
 Tags: woocommerce membership, membership plugin, subscription, restrict content, members only
 Tested up to: 7.0
-Stable tag: 1.0.35
+Stable tag: 1.0.36
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -105,6 +105,19 @@ If you like MemberHub, then consider checking out other WordPress plugins made b
 2. screenshot-2
 
 == Changelog ==
+
+= 1.0.36 (November 11, 2026) =
+New: My Account > Membership — history list is paginated (5 per page, with a "1–5 of N" count); search and pagination only appear when there are more than 5 plans. Page size can be changed with the memberhub_history_per_page filter
+New: My Account > Membership — "Cancel Membership" button asks for confirmation before cancelling
+New: My Account > Membership — cancelled or expired plans show a "Renew" button
+New: Edit Member — saving reloads the page on the same tab with a "Member Updated Successfully" notice
+Tweak: My Account > Membership — simpler history list: one row per plan with name, status badge and a single line showing start date, end date and price
+Tweak: My Account > Membership — "Cancel" renamed to "Cancel Membership", restyled with an icon and red hover; theme styles no longer add a blue border on hover or focus
+Tweak: Plan Categories — slug fills in automatically while typing the name; more space between fields and above the Update/Cancel buttons, which now match in size
+Tweak: Edit Member — status shows Expired or Cancelled instead of a generic "Inactive"; Back button and Cancel button restyled; consistent field spacing
+Fix: My Account > Membership — Cancel button now sits beside the plan details instead of wrapping below them
+Fix: Members disabled by an admin are no longer automatically reactivated
+Fix: Plan Categories — Edit form shows the slug again; categories saved without one get a slug from their name
 
 = 1.0.35 (November 09, 2026) =
 New: Subscriptions — "Bill Every" field on the Price tab sets the billing interval (e.g. every 3 months); previously it was fixed at 1
