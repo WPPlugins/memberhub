@@ -378,6 +378,16 @@ class Members {
 			return $end_date;
 		}
 		$duration = get_post_meta( $plan_id, 'duration', true );
+		$period   = get_post_meta( $plan_id, 'period', true );
+
+		// Recurring plans have no "duration"; access runs until the end of the current billing cycle
+		// (Pro moves it forward on every paid renewal). Never treat them as unlimited.
+		if ( $duration == '' && self::is_recurring_plan( $plan_id ) ) {
+			$duration = max( 1, (int) get_post_meta( $plan_id, '_subscription_period_interval', true ) );
+			$period   = get_post_meta( $plan_id, '_subscription_period', true );
+			$period   = $period ? $period : 'month';
+		}
+
 		if ( $duration == '' ) {
 			$end_date = 'unlimited';
 		}
@@ -389,7 +399,6 @@ class Members {
 		}
 
 		if ( $expire_date == '' && $duration !== '' ) {
-			$period     = get_post_meta( $plan_id, 'period', true );
 			$durations  = ' +' . $duration . ' ' . $period;
 			$start_date = get_post_field( 'post_date', $member_id );
 			$start_date = gmdate( 'Y-m-d', strtotime( $start_date ) );
@@ -401,6 +410,20 @@ class Members {
 		update_post_meta( $member_id, 'end_date', $end_date );
 
 		return $end_date;
+	}
+
+	/**
+	 * Whether a plan bills on a recurring schedule.
+	 *
+	 * @param int $plan_id
+	 * @return bool
+	 */
+	public static function is_recurring_plan( $plan_id ) {
+		$billing_type = get_post_meta( $plan_id, 'billing_type', true );
+		if ( '' !== (string) $billing_type ) {
+			return 'recurring' === $billing_type;
+		}
+		return 'yes' === get_post_meta( $plan_id, 'recurring_subscription', true );
 	}
 
 	public static function send_expiry_reminder_mail() {

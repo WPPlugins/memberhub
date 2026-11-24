@@ -3,7 +3,7 @@ Contributors: markutos987
 Donate link: https://wpbens.com/plugins/memberhub/
 Tags: woocommerce membership, membership plugin, subscription, restrict content, members only
 Tested up to: 7.0
-Stable tag: 1.0.37
+Stable tag: 1.0.38
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -105,6 +105,10 @@ If you like MemberHub, then consider checking out other WordPress plugins made b
 2. screenshot-2
 
 == Changelog ==
+
+= 1.0.38 (November 24, 2026) =
+Improvement: Access Rules — no limit on the number of rules in the free version (removed the 2-rule cap)
+Fix: Recurring plans bought through WooCommerce showed "Unlimited" as the expiry date; the expiry is now the end of the current billing cycle
 
 = 1.0.37 (November 24, 2026) =
 New: WooCommerce orders — an unpaid order (pending / on-hold) creates the membership with status "Pending"; it becomes Active as soon as the payment completes or an admin marks the order Processing or Completed

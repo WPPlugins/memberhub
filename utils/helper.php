@@ -634,13 +634,6 @@ class Helper {
 	}
 
 	/**
-	 * Max access rules allowed on the free tier. Pro is unlimited.
-	 */
-	public static function max_free_access_rules() {
-		return 2;
-	}
-
-	/**
 	 * Pro Text
 	 */
 	public static function pro_text() {

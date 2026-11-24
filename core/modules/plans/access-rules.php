@@ -52,10 +52,7 @@ if ( isset( $_POST['mh_save_rule'] ) && check_admin_referer( 'mh_rule_action' ) 
 	// Entire Site: page members land on after logging in (0 = the page they tried to open).
 	$after_login_page = ( $rule_type === 'site' ) ? absint( wp_unslash( $_POST['rule_after_login_page'] ?? 0 ) ) : 0;
 
-	if ( $edit_id === '' && ! $is_pro && count( $rules ) >= \Membership\Utils\Helper::max_free_access_rules() ) {
-		$notice      = esc_html__( 'Free plan is limited to 2 access rules. Upgrade to Pro for unlimited rules.', 'memberhub' );
-		$notice_type = 'error';
-	} elseif ( ! $is_pro && in_array( $rule_action, $pro_only_actions, true ) ) {
+	if ( ! $is_pro && in_array( $rule_action, $pro_only_actions, true ) ) {
 		$notice      = esc_html__( 'This restriction action requires MemberHub Pro.', 'memberhub' );
 		$notice_type = 'error';
 	} elseif ( ! $is_pro && in_array( $rule_type, $pro_only_types, true ) ) {
@@ -215,9 +212,8 @@ $item_pages      = \Membership\Utils\Helper::get_pages_for_select();
 $item_categories = \Membership\Utils\Helper::get_categories( 'category' );
 $item_products   = \Membership\Utils\Helper::is_module_enabled( 'woo_modules' ) ? \Membership\Utils\Helper::get_products() : array();
 
-$rule_count    = count( $rules );
-$max_free      = \Membership\Utils\Helper::max_free_access_rules();
-$limit_reached = ! $is_pro && ! $editing && $rule_count >= $max_free;
+// Access rules are unlimited on every tier (Pro only gates certain content types / actions).
+$limit_reached = false;
 ?>
 <div class="mh-plan-page">
 
@@ -231,11 +227,6 @@ $limit_reached = ! $is_pro && ! $editing && $rule_count >= $max_free;
 		<div class="mh-page-header__info">
 			<h1 class="mh-page-title">
 				<?php esc_html_e( 'Access Rules', 'memberhub' ); ?>
-				<?php if ( ! $is_pro ) : ?>
-				<span class="mh-pro-badge" style="font-size:11px;vertical-align:middle">
-					<?php echo esc_html( sprintf( /* translators: 1: rules used, 2: free rule limit */ __( '%1$d / %2$d Free', 'memberhub' ), $rule_count, $max_free ) ); ?>
-				</span>
-				<?php endif; ?>
 			</h1>
 			<p class="mh-page-desc"><?php esc_html_e( 'Define reusable content access rules that can be assigned to membership plans.', 'memberhub' ); ?></p>
 		</div>
@@ -247,12 +238,6 @@ $limit_reached = ! $is_pro && ! $editing && $rule_count >= $max_free;
 		</div>
 		<?php endif; ?>
 	</div>
-
-	<?php if ( $limit_reached ) : ?>
-	<div class="notice notice-warning" style="margin:0 0 16px">
-		<p><?php echo esc_html( sprintf( /* translators: %d: free rule limit */ __( "You've reached the free plan limit of %d access rules. Upgrade to Pro for unlimited rules.", 'memberhub' ), $max_free ) ); ?></p>
-	</div>
-	<?php endif; ?>
 
 	<?php if ( ! empty( $notice ) ) : ?>
 	<div class="notice notice-<?php echo esc_attr( $notice_type ); ?> is-dismissible" style="margin:0 0 16px">
