@@ -34,10 +34,12 @@ class Core {
 			if ( file_exists(\Memberhub::core_dir() . '/package/subscription-data-store.php' ) ) {
 				include_once \Memberhub::core_dir() . '/package/subscription-data-store.php'; 
 			}	
-			if ( file_exists(\Memberhub::modules_dir() . '/package/subscription-order-item.php' ) ) {
-				include_once \Memberhub::modules_dir() . '/package/subscription-order-item.php'; 
-			  }	
-			\Membership\Core\Package\Package::instance()->init();	
+			if ( file_exists( \Memberhub::core_dir() . 'package/subscription-order-item.php' ) ) {
+				include_once \Memberhub::core_dir() . 'package/subscription-order-item.php';
+			}
+			\Membership\Core\Package\Package::instance()->init();
+			// Order → membership sync must run on admin, frontend, REST and gateway webhook requests.
+			\Membership\Core\Package\Order_Membership::instance()->init();
 		}
 		
 		if ( is_admin() ) {

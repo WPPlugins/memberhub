@@ -160,10 +160,13 @@ class Account {
         $plan_details = PlanModel::instance()->plan_expire_status( $plan_details );
 
         // Keep the stored meta in sync so other parts of the plugin stay consistent.
-        update_user_meta( $user_id, MH_MEM_PLAN_DETAILS, array(
-            'plan_id'   => $plan_id,
-            'member_id' => $best_id,
-        ) );
+        // A pending (unpaid) record must not become the user's access-granting plan.
+        if ( 'pending' !== get_post_meta( $best_id, 'status', true ) ) {
+            update_user_meta( $user_id, MH_MEM_PLAN_DETAILS, array(
+                'plan_id'   => $plan_id,
+                'member_id' => $best_id,
+            ) );
+        }
 
         return array_merge( $plan_details, $member );
     }

@@ -97,11 +97,12 @@ class Package {
 			return $cart_item_data;
 		}
  
-        if ( isset( $_POST ) && !empty( $product_id ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
-            $post_data  = filter_input_array( INPUT_POST, FILTER_SANITIZE_SPECIAL_CHARS );
+        // Multi-level package selection is only posted by the plan form; add-to-cart links have none.
+        $post_data = filter_input_array( INPUT_POST, FILTER_SANITIZE_SPECIAL_CHARS );
+        if ( ! empty( $product_id ) && ! empty( $post_data['package_id'] ) ) {
             $cart_item_data['_package_id']       = $post_data['package_id'];
             $cart_item_data['package_id']        = $post_data['package_id'];
-            $cart_item_data['package_price']     = $post_data['package_price'];
+            $cart_item_data['package_price']     = $post_data['package_price'] ?? '';
         }
 
         return $cart_item_data;

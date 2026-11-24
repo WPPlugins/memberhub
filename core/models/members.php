@@ -255,8 +255,8 @@ class Members {
 		$start_date = get_the_date( 'Y-m-d', $id );
 		$end_date   = get_post_meta( $id, 'end_date', true );
 		$status     = get_post_meta( $id, 'status', true );
-		// Cancelled, or disabled by an admin ('no'): keep as stored, never auto-reactivate.
-		if ( $status === 'cancel' || $status === 'no' ) {
+		// Cancelled, disabled by an admin ('no') or awaiting payment ('pending'): keep as stored, never auto-reactivate.
+		if ( $status === 'cancel' || $status === 'no' || $status === 'pending' ) {
 			return $status;
 		}
 
@@ -316,9 +316,10 @@ class Members {
 			return;
 		}
 
-		extract( Helper::instance()->get_settings() );
-		$plans    = PlanModel::get_all_plans( -1, false );
 		$filtered = array();
+		foreach ( \Membership\Core\Package\Order_Membership::get_order_plan_ids( $order ) as $plan_id ) {
+			$filtered[] = array( 'ID' => $plan_id );
+		}
 
 		self::save_frontend_member( $member_user, $filtered );
 	}

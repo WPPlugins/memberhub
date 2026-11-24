@@ -191,7 +191,7 @@ $all_members_message = Helper::default_email_template( 'all_members' ); // phpcs
 		<div class="mh-email-editor-area">
 			<div class="mh-bulk-meta-row">
 				<div class="mh-bulk-meta-field">
-					<label class="form-label" for="message_plan"><?php esc_html_e( 'Select Plan', 'memberhub' ); ?></label>
+					<label class="form-label" for="message_plan"><?php esc_html_e( 'Send to', 'memberhub' ); ?></label>
 					<select name="message_plan[]" id="message_plan" multiple>
 						<?php foreach ( PlansModel::get_all_plans( -1, false, true ) as $id => $name ) : // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound ?>
 							<option value="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $name ); ?></option>

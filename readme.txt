@@ -3,7 +3,7 @@ Contributors: markutos987
 Donate link: https://wpbens.com/plugins/memberhub/
 Tags: woocommerce membership, membership plugin, subscription, restrict content, members only
 Tested up to: 7.0
-Stable tag: 1.0.36
+Stable tag: 1.0.37
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -105,6 +105,19 @@ If you like MemberHub, then consider checking out other WordPress plugins made b
 2. screenshot-2
 
 == Changelog ==
+
+= 1.0.37 (November 24, 2026) =
+New: WooCommerce orders — an unpaid order (pending / on-hold) creates the membership with status "Pending"; it becomes Active as soon as the payment completes or an admin marks the order Processing or Completed
+New: WooCommerce orders — cancelled, failed or refunded orders set a still-pending membership to Cancelled
+New: Members list and Edit Member show a "Pending" / "Pending payment" status
+New: Developer hooks memberhub_order_membership_activated and memberhub_order_membership_pending
+Fix: Paid WooCommerce orders for a plan did not create a membership
+Fix: Marking an order Completed in the admin did not activate the membership
+Fix: Payment gateways that confirm payment in the background (e.g. Mollie webhooks) did not create the membership for logged-in customers
+Fix: Plan order items were saved without the plan, so the plan could not be found from the order and some gateways (e.g. Mollie) rejected the payment with "sku field is missing"
+Fix: Pending memberships no longer grant content access
+Fix: The welcome email is no longer sent again when an order changes from Processing to Completed
+Fix: PHP warnings when a plan is added to the cart from a link
 
 = 1.0.36 (November 11, 2026) =
 New: My Account > Membership — history list is paginated (5 per page, with a "1–5 of N" count); search and pagination only appear when there are more than 5 plans. Page size can be changed with the memberhub_history_per_page filter

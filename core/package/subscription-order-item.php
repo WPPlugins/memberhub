@@ -7,8 +7,11 @@ if ( !class_exists( 'WC_Product' ) || !class_exists('WC_Order_Item_Product')) {
 }
 
 // add_filter( 'woocommerce_product_class', 'plan_woo_product_class', 25, 3 );
-// add_filter( 'woocommerce_get_order_item_classname', 'plan_woocommerce_get_order_item', 20, 3 );
-// add_filter( 'woocommerce_checkout_create_order_line_item_object', 'plan_checkout_create_order_line_item_object', 20, 4 );
+
+// WC_Order_Item_Product::set_product_id() only accepts post type "product", so plan line items
+// would be saved with product_id = 0. Use an order item class that also accepts plans.
+add_filter( 'woocommerce_get_order_item_classname', 'plan_woocommerce_get_order_item', 20, 3 );
+add_filter( 'woocommerce_checkout_create_order_line_item_object', 'plan_checkout_create_order_line_item_object', 20, 4 );
 
 /**
  * enable MH_MEMBER_PLAN as wc product
@@ -31,7 +34,7 @@ class Plan_Woo_Product extends WC_Product { // phpcs:ignore WordPress.NamingConv
  */
 class Plan_WC_Order_Item_Product extends WC_Order_Item_Product { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
     public function set_product_id( $value ) {
-        if ( $value > 0 && MH_MEMBER_PLAN !== get_post_type( absint( $value ) ) ) {
+        if ( $value > 0 && ! in_array( get_post_type( absint( $value ) ), array( 'product', MH_MEMBER_PLAN ), true ) ) {
             $this->error( 'order_item_product_invalid_product_id', esc_html__( 'Invalid product ID', 'memberhub' ) );
         }
         $this->set_prop( 'product_id', absint( $value ) );
@@ -64,10 +67,12 @@ function plan_woo_product_class( $class_name, $product_type, $product_id ) { // 
  */
 
 function plan_woocommerce_get_order_item($class_name, $item_type, $id) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound
-    global $wpdb;
-    $is_plan = $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->prefix}woocommerce_order_itemmeta WHERE meta_key = '_plan' AND order_item_id = %d", intval( $id ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+    if ( ! in_array( $item_type, array( 'line_item', 'product' ), true ) || ! $id ) {
+        return $class_name;
+    }
 
-    if ('yes' === $is_plan) { 
+    $product_id = absint( wc_get_order_item_meta( $id, '_product_id', true ) );
+    if ( $product_id && MH_MEMBER_PLAN === get_post_type( $product_id ) ) {
         $class_name = 'Plan_WC_Order_Item_Product';
     }
 
@@ -86,9 +91,9 @@ function plan_woocommerce_get_order_item($class_name, $item_type, $id) { // phpc
 
  */
 function plan_checkout_create_order_line_item_object($item, $cart_item_key, $values, $order) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound
-    $product = $values['data'];
+    $product_id = ! empty( $values['product_id'] ) ? absint( $values['product_id'] ) : 0;
 
-    if ($product->get_type() == MH_MEMBER_PLAN) {
+    if ( $product_id && MH_MEMBER_PLAN === get_post_type( $product_id ) ) {
         return new Plan_WC_Order_Item_Product();
     }
 

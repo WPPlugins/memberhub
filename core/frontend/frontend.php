@@ -35,7 +35,7 @@ class Frontend {
 
 		add_filter( 'woocommerce_get_price_html', array( $this, 'non_member_offer' ), 20, 2 );
 		add_action( 'woocommerce_email_before_order_table', array( $this, 'send_email_customer' ), 20, 4 );
-		add_action( 'woocommerce_order_status_changed', array( $this, 'update_member_status_update' ), 10, 3 );
+		// Order → membership sync lives in \Membership\Core\Package\Order_Membership (runs in admin too).
 
 		// Product/Category-level membership restrictions.
 		add_filter( 'woocommerce_product_is_visible', array( $this, 'restrict_product_by_plan_assignment' ), 20, 2 );
@@ -54,81 +54,6 @@ class Frontend {
 	}
 
 	/**
-	 * Create user
-	 */
-	private function create_user( $order_id, $package_id = null ) {
-
-		$order        = wc_get_order( $order_id );
-		$order_email  = $order->get_billing_email();
-		$email_exists = email_exists( $order_email );
-		$user_exists  = username_exists( $order_email );
-		$user_id      = null;
-
-		if ( $user_exists == false && $email_exists == false ) {
-			$random_password = wp_generate_password();
-			$first_name      = $order->get_billing_first_name();
-			$last_name       = $order->get_billing_last_name();
-			$role            = 'customer';
-
-			$user_id = wp_insert_user(
-				array(
-					'user_email' => $order_email,
-					'user_login' => $order_email,
-					'user_pass'  => $random_password,
-					'first_name' => $first_name,
-					'last_name'  => $last_name,
-					'role'       => $role,
-				)
-			);
-
-			update_user_meta( $user_id, 'guest', 'yes' );
-			update_user_meta( $user_id, 'wp_capabilities', array( 'customer' => true ) );
-			wc_update_new_customer_past_orders( $user_id );
-
-			// Get WP_User
-			$user      = new WP_User( intval( $user_id ) );
-			$reset_key = get_password_reset_key( $user );
-
-			// Send the WC_email Customer Reset Password
-			$wc_emails = WC()->mailer()->get_emails();
-			$wc_emails['WC_Email_Customer_Reset_Password']->trigger( $user->user_login, $reset_key );
-
-		} else {
-			$user_id = get_current_user_id();
-		}
-
-		if ( ! empty( $user_id ) ) {
-			$is_user_exist = get_posts(
-				array(
-					'post_type'      => MH_MEMBERSHIP_MEMBER,
-					'posts_per_page' => -1,
-					'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-						array(
-							'key'     => 'member_user',
-							'value'   => $user_id,
-							'compare' => '=',
-						),
-					),
-				)
-			);
-
-			if ( ! empty( $package_id ) ) {
-				$params['member_user']    = $order->get_customer_id();
-				$params['member_plan_id'] = $package_id;
-				$params['status']         = 'yes';
-				if ( ! empty( $is_user_exist ) ) {
-					$params['ID'] = $is_user_exist[0]->ID;
-				}
-				\Membership\Base\Actions::instance()->save_member( $params, true );
-			} else {
-				// create member
-				MemberModel::create_membership( $order, $user_id );
-			}
-		}
-	}
-
-
-	/**
 	 * Send Email to customer — no-op, welcome email is sent from save_member() after member is created
 	 */
 	public function send_email_customer( $order, $sent_to_admin, $plain_text, $email ) {
@@ -143,19 +68,7 @@ class Frontend {
 	 * @return void
 	 */
 	public function update_member_status_update( $order_id, $old_order_status, $new_order_status ) {
-		$accepted_status = array( 'processing', 'completed', 'pending' );
-		$order           = wc_get_order( $order_id );
-		$package_id      = '';
-		foreach ( $order->get_items() as $item_id => $item ) {
-			if ( ! is_null( $item->get_meta( '_package_id', true ) ) ) {
-				$package_id = $item->get_meta( '_package_id', true );
-				break;
-			}
-		}
-
-		if ( ! empty( $package_id ) && in_array( $new_order_status, $accepted_status ) ) {
-			$this->create_user( $order_id, $package_id );
-		}
+		\Membership\Core\Package\Order_Membership::instance()->on_status_changed( $order_id, $old_order_status, $new_order_status );
 	}
 
 

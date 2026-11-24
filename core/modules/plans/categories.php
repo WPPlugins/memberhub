@@ -87,15 +87,15 @@ if ( empty( $notice ) && isset( $_GET['mh_saved'] ) ) {
 <div class="mh-plan-page">
 
 	<div class="mh-breadcrumb">
-		<a href="<?php echo esc_url( admin_url( 'admin.php?page=um-plans' ) ); ?>"><?php esc_html_e( 'Plans', 'memberhub' ); ?></a>
+		<a href="<?php echo esc_url( admin_url( 'admin.php?page=um-plans' ) ); ?>"><?php esc_html_e( 'Subscriptions', 'memberhub' ); ?></a>
 		<span class="mh-bc-sep">&rsaquo;</span>
 		<span><?php esc_html_e( 'Categories', 'memberhub' ); ?></span>
 	</div>
 
 	<div class="mh-page-header">
 		<div class="mh-page-header__info">
-			<h1 class="mh-page-title"><?php esc_html_e( 'Plan Categories', 'memberhub' ); ?></h1>
-			<p class="mh-page-desc"><?php esc_html_e( 'Organize your membership plans into categories.', 'memberhub' ); ?></p>
+			<h1 class="mh-page-title"><?php esc_html_e( 'Subscription Categories', 'memberhub' ); ?></h1>
+			<p class="mh-page-desc"><?php esc_html_e( 'Organize your subscriptions into categories.', 'memberhub' ); ?></p>
 		</div>
 	</div>
 

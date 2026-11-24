@@ -131,7 +131,8 @@ class Actions {
 		$title     = ! empty( $params['member_user'] ) ? $member . ' ' . $params['member_user'] : $member;
 
 		$member_id = $this->insert_membership_data( $params, $title, MH_MEMBERSHIP_MEMBER );
-		if ( ! empty( $member_id ) ) {
+		// A pending (unpaid) membership grants no access and sends no welcome mail until activated.
+		if ( ! empty( $member_id ) && ( $params['status'] ?? '' ) !== 'pending' ) {
 			MemberModel::save_member_data( $params['member_user'], $params['member_plan_id'], $member_id );
 			if ( $mail ) {
 				MemberModel::new_member_mail( $params['member_user'], $params['member_plan_id'] );

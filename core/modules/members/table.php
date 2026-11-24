@@ -212,6 +212,7 @@ class Table extends \WP_List_Table {
 			'expire' => array( 'label' => __( 'Expired', 'memberhub' ),   'class' => 'mh-member-badge--expired' ),
 			'cancel' => array( 'label' => __( 'Cancelled', 'memberhub' ), 'class' => 'mh-member-badge--cancelled' ),
 			'no'     => array( 'label' => __( 'Inactive', 'memberhub' ),  'class' => 'mh-member-badge--inactive' ),
+			'pending' => array( 'label' => __( 'Pending', 'memberhub' ), 'class' => 'mh-member-badge--inactive' ),
 		);
 		$s = isset( $map[ $status ] ) ? $map[ $status ] : array( 'label' => ucfirst( $status ), 'class' => 'mh-member-badge--inactive' );
 		return '<span class="mh-member-badge mh-member-badge--sm ' . esc_attr( $s['class'] ) . '">'

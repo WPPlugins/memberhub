@@ -45,6 +45,7 @@ $status_labels   = array(
 	'yes'    => esc_html__( 'Active', 'memberhub' ),
 	'expire' => esc_html__( 'Expired', 'memberhub' ),
 	'cancel' => esc_html__( 'Cancelled', 'memberhub' ),
+	'pending' => esc_html__( 'Pending payment', 'memberhub' ),
 );
 $status_label    = $status_active ? $status_labels['yes'] : ( $status_labels[ $status ] ?? esc_html__( 'Inactive', 'memberhub' ) );
 // Toggle reflects the admin "enabled" flag; an expired member can still be enabled.

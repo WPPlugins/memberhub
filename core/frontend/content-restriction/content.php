@@ -529,7 +529,8 @@ class Content {
             elseif(!empty($my_user->ID)){
                 $plan_details   = get_user_meta($my_user->ID, MH_MEM_PLAN_DETAILS ,true);
                 if( !empty($plan_details) &&
-                 in_array($plan_details['plan_id'],$result['level_ids'])){
+                 in_array($plan_details['plan_id'],$result['level_ids']) &&
+                 ( empty( $plan_details['member_id'] ) || 'pending' !== get_post_meta( $plan_details['member_id'], 'status', true ) ) ){
                     //the users membership id is one that will grant access
                     $result['has_access'] = true;
                 }
