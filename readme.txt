@@ -3,7 +3,7 @@ Contributors: markutos987
 Donate link: https://wpbens.com/plugins/memberhub/
 Tags: woocommerce membership, membership plugin, subscription, restrict content, members only
 Tested up to: 7.0
-Stable tag: 1.0.38
+Stable tag: 1.0.39
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -105,6 +105,13 @@ If you like MemberHub, then consider checking out other WordPress plugins made b
 2. screenshot-2
 
 == Changelog ==
+
+= 1.0.39 (November 26, 2026) =
+New: Edit Member — Current Plan Summary shows the Stripe subscription state (Trial, Active, Past due, Cancels at period end, Expired, Trial ended – payment failed), the trial end date and the next payment date
+Tweak: Stripe checkout — the payment window shows the plan terms (free trial, recurring price, signup fee) instead of only the price
+Tweak: Edit Member — Auto Renew shows Off once the subscription has ended or is set to cancel
+Fix: Stripe checkout — recurring plans with a free trial can now be paid (the card is saved for after the trial instead of charged today)
+Fix: Edit Member — the Expiry Date field was empty for expired members (dates in the past were rejected by the date picker)
 
 = 1.0.38 (November 24, 2026) =
 Improvement: Access Rules — no limit on the number of rules in the free version (removed the 2-rule cap)

@@ -774,6 +774,9 @@ window.mh_gateway_config = {
 		.then(function(res) {
 			if (!res || !res.success) { showError(res && res.data && res.data.message ? res.data.message : '<?php echo esc_js( __( 'Payment error. Please try again.', 'memberhub' ) ); ?>'); return; }
 
+			// Recurring plans: show trial / billing terms instead of a bare price.
+			if (res.data.summary) { subtitle.textContent = curPlanName + ' — ' + res.data.summary; }
+
 			stripeObj = Stripe(cfg.stripe_key);
 			stripeEls = stripeObj.elements({ clientSecret: res.data.client_secret });
 			var pe    = stripeEls.create('payment');
@@ -785,7 +788,11 @@ window.mh_gateway_config = {
 				setLoading(true);
 				var email = emailInput ? emailInput.value : '';
 
-				stripeObj.confirmPayment({
+				// Recurring plans with a free trial return a SetupIntent (nothing to charge today).
+				var isSetup = res.data.intent_type === 'setup';
+				var confirm = isSetup ? stripeObj.confirmSetup.bind(stripeObj) : stripeObj.confirmPayment.bind(stripeObj);
+
+				confirm({
 					elements: stripeEls,
 					confirmParams: {
 						return_url: window.location.href,
@@ -794,11 +801,13 @@ window.mh_gateway_config = {
 					redirect: 'if_required'
 				}).then(function(result) {
 					if (result.error) { showError(result.error.message); return; }
-					if (result.paymentIntent && result.paymentIntent.status === 'succeeded') {
+					var intent = isSetup ? result.setupIntent : result.paymentIntent;
+					if (intent && intent.status === 'succeeded') {
 						postAjax('mh_stripe_complete_payment', {
-							intent_id: result.paymentIntent.id,
-							plan_id:   curPlanId,
-							email:     email
+							intent_id:       intent.id,
+							subscription_id: res.data.subscription_id || '',
+							plan_id:         curPlanId,
+							email:           email
 						}).then(function(cr) {
 							if (cr.success) {
 								window.location.href = cr.data.redirect;

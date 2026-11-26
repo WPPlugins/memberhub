@@ -227,10 +227,55 @@ $all_plans = PlansModel::get_all_plans( -1, false, true );
 									<span class="mh-summary-label"><?php esc_html_e( 'Expiry Date', 'memberhub' ); ?></span>
 									<span class="mh-summary-value"><?php echo esc_html( $expire_date_fmt ); ?></span>
 								</div>
+								<?php
+								// Gateway subscription (e.g. Stripe) for this plan: trial / billing state.
+								$mh_um_sub   = ! empty( $member_user ) ? get_user_meta( $member_user, 'um_subscription', true ) : array();
+								$mh_gw_sub   = ( is_array( $mh_um_sub ) && ! empty( $mh_um_sub['status'] ) && (int) ( $mh_um_sub['plan_id'] ?? 0 ) === (int) $plan_id_single ) ? $mh_um_sub : array();
+								$mh_auto_on  = $plan_billing_type === 'recurring';
+								if ( $mh_gw_sub ) :
+									$mh_trial_ts = ! empty( $mh_gw_sub['trial_end'] ) ? strtotime( $mh_gw_sub['trial_end'] ) : 0;
+									$mh_next_ts  = ! empty( $mh_gw_sub['next_payment_date'] ) ? strtotime( $mh_gw_sub['next_payment_date'] ) : 0;
+									$mh_end_ts   = ! empty( $expire_date ) ? strtotime( $expire_date ) : 0;
+									$mh_sub_map  = array(
+										'trialing'           => array( __( 'Trial', 'memberhub' ), true ),
+										'active'             => array( __( 'Active', 'memberhub' ), true ),
+										'past_due'           => array( __( 'Past due', 'memberhub' ), false ),
+										'unpaid'             => array( __( 'Unpaid', 'memberhub' ), false ),
+										'canceled'           => array( __( 'Cancelled', 'memberhub' ), false ),
+										'incomplete'         => array( __( 'Incomplete', 'memberhub' ), false ),
+										'incomplete_expired' => array( __( 'Expired', 'memberhub' ), false ),
+										'expired'            => array( __( 'Expired', 'memberhub' ), false ),
+									);
+									$mh_sub_state = $mh_sub_map[ $mh_gw_sub['status'] ] ?? array( ucfirst( $mh_gw_sub['status'] ), false );
+									// Ended before the trial was ever paid for.
+									if ( 'expired' === $mh_gw_sub['status'] && $mh_trial_ts && $mh_end_ts && $mh_end_ts <= $mh_trial_ts ) {
+										$mh_sub_state = array( __( 'Trial ended – payment failed', 'memberhub' ), false );
+									} elseif ( in_array( $mh_gw_sub['status'], array( 'trialing', 'active' ), true ) && ! $mh_next_ts ) {
+										$mh_sub_state = array( __( 'Cancels at period end', 'memberhub' ), false );
+									}
+									$mh_auto_on = in_array( $mh_gw_sub['status'], array( 'trialing', 'active', 'past_due' ), true ) && $mh_next_ts;
+								?>
+								<div class="mh-summary-row">
+									<span class="mh-summary-label"><?php esc_html_e( 'Subscription', 'memberhub' ); ?></span>
+									<span class="mh-summary-value <?php echo $mh_sub_state[1] ? 'mh-summary-value--active' : 'mh-summary-value--inactive'; ?>"><?php echo esc_html( $mh_sub_state[0] ); ?></span>
+								</div>
+								<?php if ( $mh_trial_ts ) : ?>
+								<div class="mh-summary-row">
+									<span class="mh-summary-label"><?php echo $mh_trial_ts > time() ? esc_html__( 'Trial Ends', 'memberhub' ) : esc_html__( 'Trial Ended', 'memberhub' ); ?></span>
+									<span class="mh-summary-value"><?php echo esc_html( gmdate( 'M j, Y', $mh_trial_ts ) ); ?></span>
+								</div>
+								<?php endif; ?>
+								<?php if ( $mh_next_ts ) : ?>
+								<div class="mh-summary-row">
+									<span class="mh-summary-label"><?php esc_html_e( 'Next Payment', 'memberhub' ); ?></span>
+									<span class="mh-summary-value"><?php echo esc_html( gmdate( 'M j, Y', $mh_next_ts ) ); ?></span>
+								</div>
+								<?php endif; ?>
+								<?php endif; ?>
 								<div class="mh-summary-row">
 									<span class="mh-summary-label"><?php esc_html_e( 'Auto Renew', 'memberhub' ); ?></span>
 									<span class="mh-summary-value">
-										<?php echo $plan_billing_type === 'recurring' ? esc_html__( 'On', 'memberhub' ) : esc_html__( 'Off', 'memberhub' ); ?>
+										<?php echo $mh_auto_on ? esc_html__( 'On', 'memberhub' ) : esc_html__( 'Off', 'memberhub' ); ?>
 									</span>
 								</div>
 							</div>
