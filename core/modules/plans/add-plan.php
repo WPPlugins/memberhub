@@ -479,7 +479,11 @@ $active_modules = Helper::membership_modules();
 							</select>
 						</div>
 
-						<div class="mh-field-group">
+						<p class="mh-field-hint mh-multilevel-pricing-note" id="mh-multilevel-pricing-note" style="display:none;margin:0 0 16px;padding:10px 12px;background:#eff6ff;border-radius:8px;color:#1e40af;">
+							<?php esc_html_e( 'Multi-level is on: each package has its own price. Billing type, billing cycle, signup fee, free trial and auto renew below apply to every package.', 'memberhub' ); ?>
+						</p>
+
+						<div class="mh-field-group" id="mh-plan-price-field">
 							<label class="mh-label mh-required" for="subscription_price"><?php esc_html_e( 'Price', 'memberhub' ); ?></label>
 							<div class="mh-input-prefix-wrap">
 								<span class="mh-input-prefix">$</span>
@@ -529,6 +533,23 @@ $active_modules = Helper::membership_modules();
 							</div>
 							<span class="mh-field-hint"><?php esc_html_e( 'Offer a free trial for this plan (optional).', 'memberhub' ); ?></span>
 						</div>
+
+						<?php if ( $is_pro_billing ) : // Auto renew is a Pro feature (handled by MemberHub Pro). ?>
+						<div class="mh-field-group mh-billing-period-wrap <?php echo esc_attr( $show_recurring ); ?>">
+							<div class="mh-status-row">
+								<div class="mh-status-info">
+									<strong><?php esc_html_e( 'Auto Renew', 'memberhub' ); ?></strong>
+									<span class="mh-field-hint"><?php esc_html_e( 'Charge the member automatically when the free trial ends and at the end of every billing period. Turn off to let the membership expire unless the member renews manually.', 'memberhub' ); ?></span>
+								</div>
+								<label class="input-section custom-switcher">
+									<input type="checkbox" id="auto_renew" name="auto_renew" value="yes"
+										class="switcher-ui-toggle"
+										<?php checked( $auto_renew, 'yes' ); ?>>
+									<span class="slider round"></span>
+								</label>
+							</div>
+						</div>
+						<?php endif; ?>
 
 						<!-- Kept hidden for JS backward compat — synced from billing_type -->
 						<div style="display:none">
@@ -592,8 +613,20 @@ $active_modules = Helper::membership_modules();
 					$('.mh-billing-period-wrap').addClass('d-none');
 				}
 			}
+			// Multi-level plans are priced by their packages, not the plan price field.
+			function mhMultilevelOn() {
+				return $('#multilevel_enabled').is(':checked');
+			}
+			function mhMaxPackagePrice() {
+				var max = 0;
+				$('#mh-packages-list .mh-pkg-price').each(function(){
+					max = Math.max( max, parseFloat( $(this).val() ) || 0 );
+				});
+				return max;
+			}
+			window.mhSyncFreeplan = function(animate){ syncFreeplan(animate); };
 			function syncFreeplan(animate) {
-				var price = parseFloat( $('#subscription_price').val() ) || 0;
+				var price = mhMultilevelOn() ? mhMaxPackagePrice() : ( parseFloat( $('#subscription_price').val() ) || 0 );
 				var $bt   = $('#billing_type');
 				if ( price <= 0 ) {
 					$bt.val('one_time').prop('disabled', true);
@@ -622,6 +655,8 @@ $active_modules = Helper::membership_modules();
 				syncBillingType(true);
 			});
 			$('#subscription_price').on('input change', function(){ syncFreeplan(true); });
+			$(document).on('input change', '#mh-packages-list .mh-pkg-price', function(){ syncFreeplan(false); });
+			$('#multilevel_enabled').on('change', function(){ syncFreeplan(false); });
 			syncFreeplan(false);
 
 			// Slug follows the name until the user types a custom one.
@@ -759,14 +794,10 @@ $active_modules = Helper::membership_modules();
 						$('#mh-badge-field').hide();
 						$('#mh-multilevel-packages').removeClass('d-none');
 					}
-					// Hide Pricing tab; if active switch to Details
-					$pricingBtn.hide();
-					if ($pricingBtn.hasClass('mh-tab-btn--active')) {
-						$pricingBtn.removeClass('mh-tab-btn--active');
-						$('[data-tab="mh-tab-details"]').addClass('mh-tab-btn--active');
-						$('.mh-plan-tab-panel').hide();
-						$('#mh-tab-details').show();
-					}
+					// Pricing tab stays (billing cycle, trial, auto renew); packages carry the price.
+					$('#mh-plan-price-field').hide();
+					$('#subscription_price').prop('required', false);
+					$('#mh-multilevel-pricing-note').show();
 				} else {
 					if (animate) {
 						$('#mh-features-card, #mh-access-rules-card').slideDown(200);
@@ -779,7 +810,11 @@ $active_modules = Helper::membership_modules();
 							$('#mh-multilevel-packages').addClass('d-none');
 						}
 					}
-					$pricingBtn.show();
+					$('#mh-plan-price-field').show();
+					$('#mh-multilevel-pricing-note').hide();
+				}
+				if (typeof window.mhSyncFreeplan === 'function') {
+					window.mhSyncFreeplan(false);
 				}
 			}
 			$('#multilevel_enabled').on('change', function(){ syncMultilevel(true); });

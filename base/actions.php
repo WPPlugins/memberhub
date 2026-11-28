@@ -57,6 +57,11 @@ class Actions {
 			if ( ! empty( $params['plan_packages'] ) ) {
 				$params['plan_packages'] = wp_specialchars_decode( $params['plan_packages'], ENT_QUOTES );
 			}
+			// FILTER_SANITIZE_SPECIAL_CHARS stores ' as &#39;, which the edit form's
+			// esc_textarea() then re-encodes on every save. Store plain text instead.
+			if ( isset( $_POST['params']['description'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+				$params['description'] = sanitize_textarea_field( Helper::decode_entities( wp_unslash( $_POST['params']['description'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			}
 			$is_new_plan = empty( $params['ID'] );
 			$plan_id     = $this->insert_membership_data( $params, $title, MH_MEMBER_PLAN );
 			$message     = $is_new_plan
@@ -72,6 +77,11 @@ class Actions {
 				)
 			);
 		} elseif ( ! empty( $params['membership_members'] ) && $params['membership_members'] == 'membership_members' ) {
+			// Quick action "Cancel": a cancelled membership (stops Stripe / PayPal billing), not just disabled.
+			if ( ( $params['mh_cancel_membership'] ?? '' ) === 'yes' ) {
+				$params['status'] = MH_MEMBER_CANCEL_STATUS;
+			}
+			unset( $params['mh_cancel_membership'] );
 			if ( ! empty( $params['member_user'] ) ) {
 				$is_edit = ! empty( $params['ID'] );
 				$this->save_member( $params, ! $is_edit );

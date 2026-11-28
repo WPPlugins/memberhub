@@ -77,6 +77,21 @@ class Plans {
 	}
 
 	/**
+	 * Public details page of a plan, served by ShortCodes::maybe_render_plan_permalink():
+	 * /{slug}/ when the plan has a slug, otherwise /?mh_plan={ID}.
+	 *
+	 * @param int    $plan_id Plan post ID.
+	 * @param string $slug    Plan slug, when already known.
+	 * @return string
+	 */
+	public static function permalink( $plan_id, $slug = null ) {
+		$slug = null === $slug ? (string) get_post_meta( $plan_id, 'plan_slug', true ) : (string) $slug;
+		return '' !== $slug
+			? home_url( '/' . $slug . '/' )
+			: add_query_arg( 'mh_plan', absint( $plan_id ), home_url( '/' ) );
+	}
+
+	/**
 	 * Build a unique plan slug from a name or slug.
 	 * Duplicates get a numeric suffix: name, name-1, name-2 ...
 	 *
@@ -181,6 +196,7 @@ class Plans {
 			'signup_fee'                          => '',
 			'free_trial_length'                   => '0',
 			'free_trial_period'                   => 'days',
+			'auto_renew'                          => 'yes',
 			'access_level'                        => 'full',
 			'content_restriction'                 => '',
 			'woo_restriction'                     => '',
@@ -197,7 +213,7 @@ class Plans {
 			$meta_plan_name                            = get_post_meta( $id, 'plan_name', true );
 			$rule_arr['plan_name']                     = ! empty( $meta_plan_name ) ? $meta_plan_name : get_the_title( $id );
 			$rule_arr['recurring_level_txt']           = self::recurring_level_txt( $id );
-			$rule_arr['description']                   = get_post_meta( $id, 'description', true );
+			$rule_arr['description']                   = \Membership\Utils\Helper::decode_entities( get_post_meta( $id, 'description', true ) );
 			$rule_arr['status']                        = get_post_meta( $id, 'status', true );
 			$rule_arr['price']                         = self::get_plan_price( $id );
 			$rule_arr['subscription_price']            = get_post_meta( $id, 'subscription_price', true );
@@ -251,6 +267,8 @@ class Plans {
 			$rule_arr['free_trial_length']                  = get_post_meta( $id, 'free_trial_length', true );
 			$saved_trial_period                             = get_post_meta( $id, 'free_trial_period', true );
 			$rule_arr['free_trial_period']                  = ! empty( $saved_trial_period ) ? $saved_trial_period : 'days';
+			// Plans saved before the toggle existed keep renewing.
+			$rule_arr['auto_renew']                         = 'no' === get_post_meta( $id, 'auto_renew', true ) ? 'no' : 'yes';
 			$rule_arr['access_level']                       = get_post_meta( $id, 'access_level', true ) ?: 'full';
 			$rule_arr['content_restriction']                = get_post_meta( $id, 'content_restriction', true );
 			$rule_arr['woo_restriction']                    = get_post_meta( $id, 'woo_restriction', true );
@@ -563,7 +581,7 @@ class Plans {
 				} else {
 					$data[ $key ]['id']          = $id;
 					$data[ $key ]['plan_name']   = get_post_meta( $id, 'plan_name', true );
-					$data[ $key ]['description'] = get_post_meta( $id, 'description', true );
+					$data[ $key ]['description'] = \Membership\Utils\Helper::decode_entities( get_post_meta( $id, 'description', true ) );
 					$data[ $key ]['price']       = get_post_meta( $id, 'subscription_price', true );
 				}
 			}
@@ -609,7 +627,7 @@ class Plans {
 				} else {
 					$data[ $key ]['id']          = $id;
 					$data[ $key ]['plan_name']   = get_post_meta( $id, 'plan_name', true );
-					$data[ $key ]['description'] = get_post_meta( $id, 'description', true );
+					$data[ $key ]['description'] = \Membership\Utils\Helper::decode_entities( get_post_meta( $id, 'description', true ) );
 					$data[ $key ]['price']       = get_post_meta( $id, 'subscription_price', true );
 				}
 			}

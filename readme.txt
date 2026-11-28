@@ -3,7 +3,7 @@ Contributors: markutos987
 Donate link: https://wpbens.com/plugins/memberhub/
 Tags: woocommerce membership, membership plugin, subscription, restrict content, members only
 Tested up to: 7.0
-Stable tag: 1.0.39
+Stable tag: 1.0.40
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -105,6 +105,19 @@ If you like MemberHub, then consider checking out other WordPress plugins made b
 2. screenshot-2
 
 == Changelog ==
+
+= 1.0.40 (November 28, 2026) =
+New: Single plan page — "Subscribe Now" opens the Stripe / PayPal payment window (also works without WooCommerce)
+New: Multi-level plans — billing type, billing cycle, signup fee, free trial and Auto Renew can now be set (the Price tab is no longer hidden); package prices show the billing period
+New: Plan cards and the single plan page show free trial and sign-up fee badges, and what is charged today and after the trial
+New: Plan titles in the plans list link to the plan's own page
+Tweak: One-time prices show "/ one-time"; prices show a currency symbol without WooCommerce ($ by default, filter memberhub_currency_symbol)
+Tweak: The payment window is a shared template (gateway-modal.php, can be overridden in the theme)
+Fix: Edit Member — the "Cancel" quick action now cancels the membership (and stops Stripe / PayPal billing) instead of only deactivating it
+Fix: Plan description — apostrophes were encoded again on every save (e.g. "they&#38;#39;re"); already affected descriptions display correctly
+Fix: Multi-level plans were always saved as one-time
+Fix: Fatal error when a membership was created without WooCommerce (welcome email, revenue figures)
+Fix: "Pay nothing today" was shown on plans with a sign-up fee
 
 = 1.0.39 (November 26, 2026) =
 New: Edit Member — Current Plan Summary shows the Stripe subscription state (Trial, Active, Past due, Cancels at period end, Expired, Trial ended – payment failed), the trial end date and the next payment date

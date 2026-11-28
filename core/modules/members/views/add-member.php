@@ -231,7 +231,7 @@ $all_plans = PlansModel::get_all_plans( -1, false, true );
 								// Gateway subscription (e.g. Stripe) for this plan: trial / billing state.
 								$mh_um_sub   = ! empty( $member_user ) ? get_user_meta( $member_user, 'um_subscription', true ) : array();
 								$mh_gw_sub   = ( is_array( $mh_um_sub ) && ! empty( $mh_um_sub['status'] ) && (int) ( $mh_um_sub['plan_id'] ?? 0 ) === (int) $plan_id_single ) ? $mh_um_sub : array();
-								$mh_auto_on  = $plan_billing_type === 'recurring';
+								$mh_auto_on  = $plan_billing_type === 'recurring' && \Membership\Core\Models\Members::is_auto_renew_plan( $plan_id_single );
 								if ( $mh_gw_sub ) :
 									$mh_trial_ts = ! empty( $mh_gw_sub['trial_end'] ) ? strtotime( $mh_gw_sub['trial_end'] ) : 0;
 									$mh_next_ts  = ! empty( $mh_gw_sub['next_payment_date'] ) ? strtotime( $mh_gw_sub['next_payment_date'] ) : 0;
@@ -548,7 +548,13 @@ window.mhShowSaveNotice = function (msg) {
 	$('#mh-qa-cancel').on('click', function() {
 		if (!window.confirm('<?php echo esc_js( __( 'Cancel this membership? The member will be deactivated.', 'memberhub' ) ); ?>')) return;
 		$('#status').prop('checked', false);
+		var $flag = $('#mh_cancel_membership');
+		if (!$flag.length) {
+			$flag = $('<input type="hidden" id="mh_cancel_membership" name="mh_cancel_membership">').appendTo('#membership-settings');
+		}
+		$flag.val('yes');
 		$('#membership-settings').submit();
+		$flag.val(''); // One-shot: a later "Save Changes" must not cancel again.
 	});
 
 	// Assignment preview (add mode)

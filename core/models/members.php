@@ -132,9 +132,9 @@ class Members {
 		$order_data              = Reports::get_orders_sum_amount_for( $user_id, '' );
 		$result['orders_details'] = $order_data;
 		$result['orders_count']  = $order_data['orders_count'];
-		$result['revenue']       = \wc_price( $order_data['revenue'] );
+		$result['revenue']       = function_exists( 'wc_price' ) ? \wc_price( $order_data['revenue'] ) : number_format_i18n( (float) $order_data['revenue'], 2 );
 		$result['total_refund']  = $order_data['total_refund'];
-		$result['refund_amount'] = \wc_price( $order_data['refund_amount'] );
+		$result['refund_amount'] = function_exists( 'wc_price' ) ? \wc_price( $order_data['refund_amount'] ) : number_format_i18n( (float) $order_data['refund_amount'], 2 );
 
 		return $result;
 	}
@@ -175,6 +175,25 @@ class Members {
 	 * @param [type] $plan_id
 	 * @param [type] $mail_body
 	 */
+	/**
+	 * Where members see their membership: the WooCommerce My Account tab when
+	 * WooCommerce is active, else the MemberHub subscription / plans page.
+	 *
+	 * @return string
+	 */
+	public static function membership_details_url() {
+		if ( function_exists( 'wc_get_page_id' ) && wc_get_page_id( 'myaccount' ) > 0 ) {
+			return trailingslashit( get_permalink( wc_get_page_id( 'myaccount' ) ) ) . 'memberhub-pro/';
+		}
+		$settings = Helper::get_settings();
+		foreach ( array( 'subscription_page', 'membership_page' ) as $key ) {
+			if ( ! empty( $settings[ $key ] ) && get_permalink( $settings[ $key ] ) ) {
+				return get_permalink( $settings[ $key ] );
+			}
+		}
+		return home_url( '/' );
+	}
+
 	public static function new_member_mail_body( $plan_id, $mail_body = '' ) {
 		// Membership plans store their display name in the `plan_name` meta, but
 		// courses (and other WooCommerce products purchased via the gateway
@@ -184,7 +203,7 @@ class Members {
 		if ( '' === $plan_name ) {
 			$plan_name = get_the_title( $plan_id );
 		}
-		$user_link = '<a href="' . esc_url( get_permalink( wc_get_page_id( 'myaccount' ) ) . 'memberhub-pro/' ) . '" target="_blank">' . esc_html__( 'Membership Details', 'memberhub' ) . '</a>';
+		$user_link = '<a href="' . esc_url( self::membership_details_url() ) . '" target="_blank">' . esc_html__( 'Membership Details', 'memberhub' ) . '</a>';
 
 		$default_body = '<p class="email-p">
 			' . esc_html__( 'Thank you for being our member! You will get offer details of your membership here.', 'memberhub' ) . '
@@ -424,6 +443,17 @@ class Members {
 			return 'recurring' === $billing_type;
 		}
 		return 'yes' === get_post_meta( $plan_id, 'recurring_subscription', true );
+	}
+
+	/**
+	 * Whether a plan renews on its own at the end of the trial / billing period.
+	 * Only recurring plans renew; plans saved before the toggle existed default to on.
+	 *
+	 * @param int $plan_id
+	 * @return bool
+	 */
+	public static function is_auto_renew_plan( $plan_id ) {
+		return self::is_recurring_plan( $plan_id ) && 'no' !== get_post_meta( $plan_id, 'auto_renew', true );
 	}
 
 	public static function send_expiry_reminder_mail() {

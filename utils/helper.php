@@ -405,6 +405,26 @@ class Helper {
 	}
 
 	/**
+	 * Plain text from a value that was HTML-entity encoded one or more times
+	 * (e.g. "they&#38;#38;#39;re" → "they're"). Older saves re-encoded the plan
+	 * description on every save, so legacy values can be nested several levels deep.
+	 *
+	 * @param string $value Stored value.
+	 * @return string
+	 */
+	public static function decode_entities( $value ) {
+		$value = (string) $value;
+		for ( $i = 0; $i < 20; $i++ ) {
+			$decoded = html_entity_decode( $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+			if ( $decoded === $value ) {
+				break;
+			}
+			$value = $decoded;
+		}
+		return $value;
+	}
+
+	/**
 	 * Admin settings
 	 */
 	public static function get_settings() {
@@ -449,7 +469,8 @@ class Helper {
 		);
 	}
 	public static function currency_symbol() {
-		return class_exists( 'WooCommerce' ) ? get_woocommerce_currency_symbol() : '';
+		// Without WooCommerce, payments go through Stripe / PayPal in USD unless filtered.
+		return class_exists( 'WooCommerce' ) ? get_woocommerce_currency_symbol() : (string) apply_filters( 'memberhub_currency_symbol', '$' );
 	}
 
 	public static function subscription_period() {

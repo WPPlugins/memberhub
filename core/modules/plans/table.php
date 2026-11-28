@@ -44,9 +44,7 @@ class Table extends \WP_List_Table {
 		// View opens the plan's details page, served by
 		// ShortCodes::maybe_render_plan_permalink(): /{slug}/ when the plan
 		// has a slug, otherwise /?mh_plan={ID}.
-		$plan_view_url = ! empty( $item['plan_slug'] )
-			? home_url( '/' . $item['plan_slug'] . '/' )
-			: add_query_arg( 'mh_plan', absint( $item['ID'] ), home_url( '/' ) );
+		$plan_view_url = \Membership\Core\Models\Plans::permalink( $item['ID'], $item['plan_slug'] ?? '' );
 
 		if ( ! empty( $plan_view_url ) ) {
 			$actions['view_page'] = sprintf(
