@@ -28,7 +28,17 @@ $is_pro     = Helper::is_pro_active();
 			<div class="mh-set-row">
 				<div class="mh-set-info">
 					<label class="mh-set-label" for="membership_page"><?php esc_html_e( 'Subscription page', 'memberhub' ); ?></label>
-					<p class="mh-set-help"><?php esc_html_e( 'Plans are shown automatically on this page.', 'memberhub' ); ?></p>
+					<?php
+					// Pro registers the "MemberHub Plans" Gutenberg block.
+					$mh_has_plans_block = class_exists( 'MemberhubPro' ) && class_exists( 'WP_Block_Type_Registry' ) && \WP_Block_Type_Registry::get_instance()->is_registered( 'memberhub-pro/plans' );
+					?>
+					<p class="mh-set-help">
+						<?php
+						echo $mh_has_plans_block
+							? esc_html__( 'Plans are shown automatically on this page. To change the heading, text or design, add the MemberHub Plans block to the page and edit it there.', 'memberhub' )
+							: esc_html__( 'Plans are shown automatically on this page.', 'memberhub' );
+						?>
+					</p>
 				</div>
 				<div class="mh-set-control">
 					<select name="membership_page" id="membership_page">
@@ -39,8 +49,17 @@ $is_pro     = Helper::is_pro_active();
 					</select>
 					<p class="mh-set-hint">
 						<?php
-						/* translators: %s: shortcode */
-						printf( esc_html__( 'To show plans elsewhere, add %s to any page.', 'memberhub' ), '<code>[memberhub_plans]</code>' );
+						if ( $mh_has_plans_block ) {
+							echo esc_html__( 'To show plans on other pages, use either:', 'memberhub' ) . '<br>';
+							/* translators: %s: block name */
+							printf( esc_html__( 'Gutenberg block: %s', 'memberhub' ), '<strong>' . esc_html__( 'MemberHub Plans', 'memberhub' ) . '</strong>' );
+							echo '<br>';
+							/* translators: %s: shortcode */
+							printf( esc_html__( 'Shortcode: %s', 'memberhub' ), '<code>[memberhub_plans]</code>' );
+						} else {
+							/* translators: %s: shortcode */
+							printf( esc_html__( 'To show plans elsewhere, add %s to any page.', 'memberhub' ), '<code>[memberhub_plans]</code>' );
+						}
 						?>
 					</p>
 				</div>

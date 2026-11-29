@@ -16,7 +16,7 @@ class Menus {
 
 	use Singleton;
 
-	private $capability  = 'read';
+	private $capability  = 'manage_options';
 	private $parent_slug = 'ultimate-membership';
 	/**
 	 * Initialize
@@ -62,7 +62,12 @@ class Menus {
 	 * @return void
 	 */
 	public function register_admin_menu() {
-		$capability = $this->capability;
+		/**
+		 * Capability needed to see the MemberHub admin screens. Defaults to
+		 * administrators only, so members (subscriber/customer) never see them.
+		 */
+		$this->capability = (string) apply_filters( 'memberhub_admin_capability', 'manage_options' );
+		$capability       = $this->capability;
 
 		// Add main page
 		if ( empty( $GLOBALS['admin_page_hooks'][ $this->parent_slug ] ) ) {

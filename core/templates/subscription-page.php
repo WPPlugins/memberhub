@@ -3,7 +3,17 @@
  * Subscription plans list template.
  * Override: {theme}/memberhub/subscription-page.php
  *
- * @var int $columns
+ * @var int    $columns
+ * Optional display options (block / shortcode attributes):
+ * @var bool   $show_header  Show the title + subtitle.
+ * @var string $title        Heading ('' = default text).
+ * @var string $subtitle     Sub heading ('' = default text).
+ * @var bool   $show_filter  Show the category tabs.
+ * @var bool   $show_search  Show the search box + count.
+ * @var int    $per_page     Plans per page before pagination.
+ * @var int[]  $plan_ids     Only these plans, in this order (empty = all).
+ * @var string|array $category Only plans in these category ids (array or comma list; '' = all).
+ * @var string $button_text  Buy button label ('' = default).
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -12,9 +22,42 @@ use Membership\Utils\Helper;
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 $columns   = isset( $columns ) ? absint( $columns ) : 3;
-$per_page  = 6;
+$per_page  = ! empty( $per_page ) ? max( 1, absint( $per_page ) ) : 6;
 $plan_slug = isset( $plan_slug ) ? sanitize_title( $plan_slug ) : '';
 $plans     = PlansModel::get_all_plans( -1, false );
+
+$show_header = isset( $show_header ) ? (bool) $show_header : true;
+$title       = isset( $title ) && '' !== trim( (string) $title ) ? (string) $title : __( 'Membership Plans', 'memberhub' );
+$subtitle    = isset( $subtitle ) && '' !== trim( (string) $subtitle ) ? (string) $subtitle : __( 'Choose the perfect plan that fits your needs and unlock premium benefits.', 'memberhub' );
+$show_filter = isset( $show_filter ) ? (bool) $show_filter : true;
+$show_search = isset( $show_search ) ? (bool) $show_search : true;
+$plan_ids    = isset( $plan_ids ) ? array_values( array_filter( array_map( 'absint', (array) $plan_ids ) ) ) : array();
+$category    = isset( $category ) ? ( is_array( $category ) ? $category : explode( ',', (string) $category ) ) : array();
+$category    = array_values( array_filter( array_map( 'sanitize_text_field', array_map( 'trim', $category ) ) ) );
+$button_text = isset( $button_text ) ? trim( (string) $button_text ) : '';
+
+// Narrow to the chosen plans (kept in the chosen order) / category. Not on a single-plan permalink.
+if ( '' === $plan_slug && ! empty( $plan_ids ) ) {
+	$by_id = array();
+	foreach ( $plans as $p ) {
+		$by_id[ (int) $p['ID'] ] = $p;
+	}
+	$plans = array();
+	foreach ( $plan_ids as $id ) {
+		if ( isset( $by_id[ $id ] ) ) {
+			$plans[] = $by_id[ $id ];
+		}
+	}
+}
+// Category only applies when no plans are picked — picked plans always win.
+if ( '' === $plan_slug && ! empty( $category ) && empty( $plan_ids ) ) {
+	$plans = array_values( array_filter( $plans, function( $p ) use ( $category ) {
+		return in_array( (string) ( $p['plan_category'] ?? '' ), $category, true );
+	} ) );
+	if ( count( $category ) < 2 ) {
+		$show_filter = false; // One category: tabs are pointless.
+	}
+}
 
 // Payment gateway detection.
 $_mh_settings       = Helper::get_settings();
@@ -81,6 +124,7 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 	margin-bottom: 20px;
 	flex-wrap: wrap;
 }
+.mhp-head--no-title { margin-bottom: 0 !important; min-height: 0; }
 .mhp-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
 .mhp-tab {
 	padding: 7px 16px;
@@ -294,10 +338,12 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 
 <div class="mhp-wrap">
 
-	<div class="mhp-head<?php echo $plan_slug !== '' ? ' mhp-head--single' : ''; ?>">
+	<div class="mhp-head<?php echo $plan_slug !== '' ? ' mhp-head--single' : ''; ?><?php echo $show_header ? '' : ' mhp-head--no-title'; ?>">
 		<div class="mhp-head__text">
-			<h2 class="mhp-head__title"><?php esc_html_e( 'Membership Plans', 'memberhub' ); ?></h2>
-			<p class="mhp-head__sub"><?php esc_html_e( 'Choose the perfect plan that fits your needs and unlock premium benefits.', 'memberhub' ); ?></p>
+			<?php if ( $show_header ) : ?>
+			<h2 class="mhp-head__title"><?php echo esc_html( $title ); ?></h2>
+			<p class="mhp-head__sub"><?php echo esc_html( $subtitle ); ?></p>
+			<?php endif; ?>
 		</div>
 		<?php if ( $plan_slug !== '' ) : ?>
 		<a href="<?php echo esc_url( $mhp_listing_url ? $mhp_listing_url : '#' ); ?>" id="mhp-back" class="mhp-back"><?php esc_html_e( '← Back to all plans', 'memberhub' ); ?></a>
@@ -309,14 +355,14 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 	<?php if ( function_exists( 'wc_print_notices' ) ) wc_print_notices(); ?>
 
 	<?php if ( $plan_slug === '' ) : ?>
-	<div class="mhp-toolbar" id="mhp-toolbar">
-		<div class="mhp-tabs" id="mhp-tabs">
+	<div class="mhp-toolbar" id="mhp-toolbar"<?php echo ( ! $show_filter && ! $show_search ) ? ' style="display:none"' : ''; ?>>
+		<div class="mhp-tabs" id="mhp-tabs"<?php echo $show_filter ? '' : ' style="visibility:hidden"'; ?>>
 			<button class="mhp-tab mhp-tab--active" data-cat=""><?php esc_html_e( 'All Plans', 'memberhub' ); ?></button>
 			<?php foreach ( $used_cats as $cid => $cname ) : ?>
 			<button class="mhp-tab" data-cat="<?php echo esc_attr( $cid ); ?>"><?php echo esc_html( $cname ); ?></button>
 			<?php endforeach; ?>
 		</div>
-		<div class="mhp-toolbar-right">
+		<div class="mhp-toolbar-right"<?php echo $show_search ? '' : ' style="display:none"'; ?>>
 			<div class="mhp-search-wrap">
 				<span class="mhp-search-icon">
 					<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -500,7 +546,7 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 				<input type="hidden" name="package_price" class="mhp-pkg-price-input" value="<?php echo esc_attr( $first_pkg_price ); ?>">
 				<input type="hidden" name="plan_name" value="<?php echo esc_attr( $plan['plan_name'] ); ?>">
 				<button type="submit" name="add-to-cart" value="<?php echo absint( $pid ); ?>" class="mhp-btn mhp-btn--primary">
-					<?php echo $_mh_use_modal ? esc_html__( 'Subscribe Now', 'memberhub' ) : esc_html__( 'Add to Cart', 'memberhub' ); ?>
+					<?php echo '' !== $button_text ? esc_html( $button_text ) : ( $_mh_use_modal ? esc_html__( 'Subscribe Now', 'memberhub' ) : esc_html__( 'Add to Cart', 'memberhub' ) ); ?>
 				</button>
 			</form>
 			<?php elseif ( $cart_url ) : ?>
@@ -511,10 +557,10 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 				data-price="<?php echo esc_attr( $price ); ?>"
 				data-plan-name="<?php echo esc_attr( $plan['plan_name'] ); ?>"
 				data-gateway="<?php echo esc_attr( $_mh_gateway ); ?>">
-				<?php esc_html_e( 'Subscribe Now', 'memberhub' ); ?>
+				<?php echo '' !== $button_text ? esc_html( $button_text ) : esc_html__( 'Subscribe Now', 'memberhub' ); ?>
 			</button>
 			<?php else : ?>
-			<a href="<?php echo $cart_url; ?>" class="mhp-btn mhp-btn--primary"><?php esc_html_e( 'Add to Cart', 'memberhub' ); ?></a>
+			<a href="<?php echo $cart_url; ?>" class="mhp-btn mhp-btn--primary"><?php echo '' !== $button_text ? esc_html( $button_text ) : esc_html__( 'Add to Cart', 'memberhub' ); ?></a>
 			<?php endif; ?>
 			<?php elseif ( $price !== '' && (float) $price > 0 ) : ?>
 			<form method="post" action="<?php echo esc_url( get_permalink() ); ?>" class="mhp-inline-form<?php echo $_mh_use_modal ? ' mhp-gw-form' : ''; ?>" data-gateway="<?php echo esc_attr( $_mh_gateway ); ?>">
@@ -523,7 +569,7 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 				<input type="hidden" name="package_price" value="<?php echo esc_attr( $price ); ?>">
 				<input type="hidden" name="plan_name" value="<?php echo esc_attr( $plan['plan_name'] ); ?>">
 				<button type="submit" name="add-to-cart" value="<?php echo absint( $pid ); ?>" class="mhp-btn mhp-btn--primary">
-					<?php echo $_mh_use_modal ? esc_html__( 'Subscribe Now', 'memberhub' ) : esc_html__( 'Add to Cart', 'memberhub' ); ?>
+					<?php echo '' !== $button_text ? esc_html( $button_text ) : ( $_mh_use_modal ? esc_html__( 'Subscribe Now', 'memberhub' ) : esc_html__( 'Add to Cart', 'memberhub' ) ); ?>
 				</button>
 			</form>
 			<?php else : ?>
@@ -621,6 +667,7 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 	// PHP already rendered a single-plan permalink (/{slug}) — no toolbar means
 	// there's nothing to filter down to, so don't let hash logic touch the UI.
 	var serverSingleMode = !toolbar;
+	var toolbarDisplay   = toolbar ? toolbar.style.display : ''; // Kept hidden when search + tabs are both off.
 
 	function showSinglePlan( target ){
 		cards().forEach(function(c){ c.style.display = (c === target) ? '' : 'none'; });
@@ -634,7 +681,7 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 	}
 
 	function exitSinglePlan(){
-		if (toolbar) toolbar.style.display = '';
+		if (toolbar) toolbar.style.display = toolbarDisplay;
 		if (pag) pag.style.display = '';
 		if (backLnk) backLnk.style.display = 'none';
 		cards().forEach(function(c){ c.classList.remove('mhp-card--highlight'); });

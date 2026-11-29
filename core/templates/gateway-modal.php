@@ -149,13 +149,24 @@ window.mh_gateway_config = {
 		payBtn.disabled = on;
 	}
 
+	var MH_SERVER_ERROR = '<?php echo esc_js( __( 'The server returned an unexpected response. Please try again or contact the site owner.', 'memberhub' ) ); ?>';
 	function postAjax(action, extra) {
 		var params = Object.assign({ action: action, nonce: cfg.nonce }, extra);
 		return fetch(cfg.ajax_url, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
 			body: new URLSearchParams(params)
-		}).then(function(r) { return r.json(); });
+		}).then(function(r) {
+			return r.text().then(function(text) {
+				try {
+					return JSON.parse(text);
+				} catch (e) {
+					// Server sent HTML (PHP fatal, security plugin, maintenance page…).
+					console.error('[MemberHub] ' + action + ' returned non-JSON (HTTP ' + r.status + '):', text);
+					throw new Error(MH_SERVER_ERROR + ' (HTTP ' + r.status + ')');
+				}
+			});
+		});
 	}
 
 	// ── STRIPE ──────────────────────────────────────────────────────────

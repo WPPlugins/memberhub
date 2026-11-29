@@ -63,6 +63,26 @@ class Core {
 
 		Members\Wrap::instance()->init();
 
+		// Members (subscriber / customer) don't get the WordPress toolbar on the site.
+		add_filter( 'show_admin_bar', array( $this, 'maybe_hide_admin_bar' ), 20 );
+
+	}
+
+	/**
+	 * Hide the front-end admin bar for users who can't edit content
+	 * (subscribers, customers). Staff keep it.
+	 *
+	 * Filter `memberhub_hide_admin_bar` (bool, WP_User) to change this.
+	 *
+	 * @param bool $show Current value.
+	 * @return bool
+	 */
+	public function maybe_hide_admin_bar( $show ) {
+		if ( ! $show || ! is_user_logged_in() ) {
+			return $show;
+		}
+		$hide = ! current_user_can( 'edit_posts' );
+		return apply_filters( 'memberhub_hide_admin_bar', $hide, wp_get_current_user() ) ? false : $show;
 	}
 
 	/**

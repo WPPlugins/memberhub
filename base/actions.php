@@ -22,7 +22,6 @@ class Actions {
 		if ( ! empty( $callback ) ) {
 			foreach ( $callback as $key => $value ) {
 				add_action( 'wp_ajax_' . $value, array( $this, $value ) );
-				add_action( 'wp_ajax_nopriv_' . $value, array( $this, $value ) );
 			}
 		}
 	}
@@ -32,6 +31,9 @@ class Actions {
 	 */
 	public function save_membership_settings() {
 		Helper::instance()->verify_nonce( 'ult_mem_nonce', isset( $_POST['ult_mem_nonce'] ) ? sanitize_key( wp_unslash( $_POST['ult_mem_nonce'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotValidated
+		if ( ! current_user_can( apply_filters( 'memberhub_admin_capability', 'manage_options' ) ) ) {
+			wp_send_json_error( array( 'message' => esc_html__( 'You are not allowed to do this.', 'memberhub' ), 'code' => 403 ), 403 );
+		}
 		$post_data = filter_input_array( INPUT_POST, FILTER_SANITIZE_SPECIAL_CHARS );
 		$params    = ! empty( $post_data['params'] ) ? $post_data['params'] : array();
 		$message = '';
@@ -217,6 +219,9 @@ class Actions {
 	 */
 	public function resend_email() {
 		Helper::instance()->verify_nonce( 'ult_mem_nonce', isset( $_POST['ult_mem_nonce'] ) ? sanitize_key( wp_unslash( $_POST['ult_mem_nonce'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotValidated
+		if ( ! current_user_can( apply_filters( 'memberhub_admin_capability', 'manage_options' ) ) ) {
+			wp_send_json_error( array( 'message' => esc_html__( 'You are not allowed to do this.', 'memberhub' ), 'code' => 403 ), 403 );
+		}
 		$post_data     = filter_input_array( INPUT_POST, FILTER_SANITIZE_SPECIAL_CHARS );
 		$re_send_email = ! empty( $post_data['re_send_email'] ) ? $post_data['re_send_email'] : 're_send_email';
 		$user_id       = ! empty( $post_data['user_id'] ) ? $post_data['user_id'] : '';

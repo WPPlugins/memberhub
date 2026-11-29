@@ -3,7 +3,7 @@ Contributors: markutos987
 Donate link: https://wpbens.com/plugins/memberhub/
 Tags: woocommerce membership, membership plugin, subscription, restrict content, members only
 Tested up to: 7.0
-Stable tag: 1.0.40
+Stable tag: 1.0.41
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -105,6 +105,15 @@ If you like MemberHub, then consider checking out other WordPress plugins made b
 2. screenshot-2
 
 == Changelog ==
+
+= 1.0.41 (November 29, 2026) =
+New: [memberhub_plans] options — title, subtitle, show_header, show_filter, show_search, per_page, plans, category (one or more, comma separated) and button_text
+New: Settings → Subscription page explains how to edit the plans and show them on other pages (MemberHub Plans block with Pro, or the [memberhub_plans] shortcode)
+Tweak: The Subscription page no longer adds its own plans list when the page already contains the MemberHub Plans block
+Fix: Security — MemberHub admin pages (Overview, Settings, Subscriptions, Members…) were visible to every logged-in user, including subscribers and customers; they now require an administrator (filter memberhub_admin_capability)
+Fix: Security — saving settings and resending emails now check the user's permission, not only the nonce, and are no longer open to logged-out visitors
+Fix: Subscribers and customers no longer see the WordPress toolbar on the site (filter memberhub_hide_admin_bar)
+Fix: Payment window shows a readable error instead of "Unexpected token '<' … is not valid JSON" when the server returns an error page
 
 = 1.0.40 (November 28, 2026) =
 New: Single plan page — "Subscribe Now" opens the Stripe / PayPal payment window (also works without WooCommerce)

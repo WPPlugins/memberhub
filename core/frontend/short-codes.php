@@ -50,7 +50,8 @@ class ShortCodes {
 		$settings = \Membership\Utils\Helper::get_settings();
 		$page_id  = ! empty( $settings['membership_page'] ) ? absint( $settings['membership_page'] ) : 0;
 
-		if ( ! $page_id || get_the_ID() !== $page_id || has_shortcode( (string) get_post_field( 'post_content', $page_id ), 'memberhub_plans' ) ) {
+		$page_content = (string) get_post_field( 'post_content', $page_id );
+		if ( ! $page_id || get_the_ID() !== $page_id || has_shortcode( $page_content, 'memberhub_plans' ) || has_block( 'memberhub-pro/plans', $page_content ) ) {
 			return $content;
 		}
 
@@ -154,10 +155,55 @@ class ShortCodes {
 		exit;
 	}
 
+	/**
+	 * [memberhub_plans columns="3" title="" subtitle="" show_header="yes"
+	 *  show_filter="yes" show_search="yes" per_page="6" plans="12,15"
+	 *  category="" button_text=""]
+	 *
+	 * Also used by the "MemberHub Plans" block. Empty title/subtitle/button_text
+	 * keep the default text.
+	 *
+	 * @param array $atts Attributes.
+	 * @return string
+	 */
 	public function plans_list( $atts ) {
-		$atts = shortcode_atts( array( 'columns' => '3' ), $atts );
+		$atts = shortcode_atts(
+			array(
+				'columns'     => '3',
+				'title'       => '',
+				'subtitle'    => '',
+				'show_header' => 'yes',
+				'show_filter' => 'yes',
+				'show_search' => 'yes',
+				'per_page'    => '6',
+				'plans'       => '',
+				'category'    => '',
+				'button_text' => '',
+			),
+			$atts,
+			'memberhub_plans'
+		);
+		$yes  = function ( $v ) {
+			return ! in_array( strtolower( (string) $v ), array( 'no', 'false', '0', 'off', '' ), true );
+		};
+		$ids  = is_array( $atts['plans'] ) ? $atts['plans'] : explode( ',', (string) $atts['plans'] );
+
 		ob_start();
-		\Membership\Utils\Helper::get_template( 'subscription-page.php', array( 'columns' => absint( $atts['columns'] ) ) );
+		\Membership\Utils\Helper::get_template(
+			'subscription-page.php',
+			array(
+				'columns'     => max( 1, min( 6, absint( $atts['columns'] ) ) ),
+				'title'       => sanitize_text_field( (string) $atts['title'] ),
+				'subtitle'    => sanitize_textarea_field( (string) $atts['subtitle'] ),
+				'show_header' => $yes( $atts['show_header'] ),
+				'show_filter' => $yes( $atts['show_filter'] ),
+				'show_search' => $yes( $atts['show_search'] ),
+				'per_page'    => max( 1, absint( $atts['per_page'] ) ),
+				'plan_ids'    => array_filter( array_map( 'absint', $ids ) ),
+				'category'    => is_array( $atts['category'] ) ? $atts['category'] : (string) $atts['category'], // Comma list allowed; sanitized in the template.
+				'button_text' => sanitize_text_field( (string) $atts['button_text'] ),
+			)
+		);
 		return ob_get_clean();
 	}
 
