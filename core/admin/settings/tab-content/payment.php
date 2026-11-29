@@ -148,6 +148,7 @@ $mh_hidden = function ( $hide ) {
 				$mh_key_row( 'stripe_test_secret_key', __( 'Test secret key', 'memberhub' ), __( 'Starts with sk_test_', 'memberhub' ), $stripe_test_secret_key, 'sk_test_...', true );
 				?>
 			</div>
+			<?php do_action( 'memberhub_stripe_settings_after_keys' ); ?>
 		</div>
 	</section>
 	<?php endif; ?>
@@ -187,6 +188,7 @@ $mh_hidden = function ( $hide ) {
 				$mh_key_row( 'paypal_sandbox_secret', __( 'Sandbox Secret', 'memberhub' ), __( 'Your sandbox Secret.', 'memberhub' ), $paypal_sandbox_secret, __( 'Sandbox Secret', 'memberhub' ), true );
 				?>
 			</div>
+			<?php do_action( 'memberhub_paypal_settings_after_keys' ); ?>
 		</div>
 	</section>
 	<?php endif; ?>

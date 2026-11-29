@@ -3,7 +3,7 @@ Contributors: markutos987
 Donate link: https://wpbens.com/plugins/memberhub/
 Tags: woocommerce membership, membership plugin, subscription, restrict content, members only
 Tested up to: 7.0
-Stable tag: 1.0.41
+Stable tag: 1.0.42
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -105,6 +105,9 @@ If you like MemberHub, then consider checking out other WordPress plugins made b
 2. screenshot-2
 
 == Changelog ==
+
+= 1.0.42 (November 29, 2026) =
+New: Settings → Payment — Stripe and PayPal sections can show the renewal webhook status (used by MemberHub Pro)
 
 = 1.0.41 (November 29, 2026) =
 New: [memberhub_plans] options — title, subtitle, show_header, show_filter, show_search, per_page, plans, category (one or more, comma separated) and button_text
