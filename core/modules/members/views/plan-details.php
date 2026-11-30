@@ -34,6 +34,15 @@ if ( ! function_exists( 'mh_badge_cls' ) ) {
 }
 
 // ── Plan display helpers ──────────────────────────────────────────────────
+if ( ! function_exists( 'mh_money' ) ) {
+	/** Price with currency; works with or without WooCommerce. */
+	function mh_money( $amount ) {
+		if ( function_exists( 'wc_price' ) && ! Helper::uses_direct_gateway() ) {
+			return wc_price( $amount );
+		}
+		return esc_html( Helper::currency_symbol() . number_format_i18n( (float) $amount, 2 ) );
+	}
+}
 if ( ! function_exists( 'mh_plan_label' ) ) {
 	function mh_plan_label( $plan_id ) {
 		if ( ! $plan_id ) return '';
@@ -53,12 +62,12 @@ if ( ! function_exists( 'mh_plan_price' ) ) {
 				$period_str = function_exists( 'um_get_subscription_period_strings' )
 					? um_get_subscription_period_strings( $interval, $period )
 					: $period;
-				return wc_price( $price ) . ' <span style="color:#6b7280;font-weight:500;font-size:0.85em">/ ' . esc_html( $period_str ) . '</span>';
+				return mh_money( $price ) . ' <span style="color:#6b7280;font-weight:500;font-size:0.85em">/ ' . esc_html( $period_str ) . '</span>';
 			}
-			return $price ? wc_price( $price ) : '';
+			return $price ? mh_money( $price ) : '';
 		}
-		$product = wc_get_product( $plan_id );
-		return $product ? wc_price( $product->get_price() ) : '';
+		$product = function_exists( 'wc_get_product' ) ? wc_get_product( $plan_id ) : null;
+		return $product ? mh_money( $product->get_price() ) : '';
 	}
 }
 if ( ! function_exists( 'mh_member_first_purchase_date' ) ) {
@@ -170,8 +179,7 @@ foreach ( $history as &$m ) {
 	$m['price'] = '';
 	$m['cart_url'] = '';
 	if ( $sub_price > 0 ) {
-		$symbol         = function_exists( 'get_woocommerce_currency_symbol' ) ? get_woocommerce_currency_symbol() : '$';
-		$m['price']     = $symbol . number_format( $sub_price, 2 );
+		$m['price']     = html_entity_decode( Helper::currency_symbol(), ENT_QUOTES, 'UTF-8' ) . number_format( $sub_price, 2 );
 		if ( $woo_pid && function_exists( 'wc_get_cart_url' ) ) {
 			$m['cart_url'] = esc_url( add_query_arg( 'add-to-cart', $woo_pid, wc_get_cart_url() ) );
 		}
@@ -213,19 +221,13 @@ if ( $is_recurring ) {
 		}
 	}
 
-	$renew_link = $primary['plan_id']
-		? esc_url( add_query_arg( array( 'mh_renew' => 1, 'plan_id' => $primary['plan_id'] ), wc_get_checkout_url() ) )
-		: '';
-}
-
-// ── Date label / value for stat card ─────────────────────────────────────
-$date_label = __( 'Renewal Date', 'memberhub' );
-$date_value = '';
-if ( $primary['is_active'] ) {
-	if ( $is_recurring && $next_payment_date ) {
-		$date_value = esc_html( $next_payment_date );
-	} elseif ( $primary['end_date'] && $primary['end_date'] !== 'unlimited' ) {
-		$date_value = MembersModel::membership_end_date_text( $primary['end_date'] );
+	if ( ! $primary['plan_id'] ) {
+		$renew_link = '';
+	} elseif ( function_exists( 'wc_get_checkout_url' ) ) {
+		$renew_link = esc_url( add_query_arg( array( 'mh_renew' => 1, 'plan_id' => $primary['plan_id'] ), wc_get_checkout_url() ) );
+	} else {
+		// No WooCommerce: renew from the plan's own page (Stripe / PayPal checkout).
+		$renew_link = esc_url( PlanModel::permalink( $primary['plan_id'], (string) get_post_meta( $primary['plan_id'], 'plan_slug', true ) ) );
 	}
 }
 
@@ -240,26 +242,30 @@ if ( class_exists( 'MembershipPro\Core\Modules\Courses\Courses' ) ) {
 
 
 	<!-- ══ STATS GRID ════════════════════════════════════════════════ -->
+	<?php
+	// Every active plan the member holds (one entry per plan name).
+	$active_plans = array();
+	foreach ( $memberships as $am ) {
+		if ( $am['is_active'] && '' !== (string) $am['plan_name'] ) {
+			$active_plans[ (string) $am['plan_name'] ] = true;
+		}
+	}
+	$active_plans = array_keys( $active_plans );
+	?>
 	<style>
+	.mh-stats-grid.mh-stats-grid--plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.mh-stat-card { border-left: 3px solid #e5e7eb; }
 	.mh-stat-card--plan  { border-left-color: #1a56db; }
 	.mh-stat-card--course { border-left-color: #7c3aed; }
-	.mh-stat-card--date  { border-left-color: #16a34a; }
 	.mh-stat-card__icon { margin-bottom: 6px; line-height: 0; }
 	</style>
-	<div class="mh-stats-grid">
+	<div class="mh-stats-grid mh-stats-grid--plans">
 		<div class="mh-stat-card mh-stat-card--plan">
 			<div class="mh-stat-card__icon" style="color:#1a56db">
 				<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
 			</div>
-			<p class="mh-stat-card__label"><?php esc_html_e( 'Active Plan', 'memberhub' ); ?></p>
-			<h2 class="mh-stat-card__value">
-				<?php if ( $primary['is_active'] ) : ?>
-					<?php echo esc_html( $primary['plan_name'] ?: '—' ); ?>
-				<?php else : ?>
-					<span style="color:#9ca3af">—</span>
-				<?php endif; ?>
-			</h2>
+			<p class="mh-stat-card__label"><?php esc_html_e( 'Active Plans', 'memberhub' ); ?></p>
+			<h2 class="mh-stat-card__value"><?php echo esc_html( count( $active_plans ) ); ?></h2>
 		</div>
 		<div class="mh-stat-card mh-stat-card--course">
 			<div class="mh-stat-card__icon" style="color:#7c3aed">
@@ -267,19 +273,6 @@ if ( class_exists( 'MembershipPro\Core\Modules\Courses\Courses' ) ) {
 			</div>
 			<p class="mh-stat-card__label"><?php esc_html_e( 'Courses', 'memberhub' ); ?></p>
 			<h2 class="mh-stat-card__value"><?php echo esc_html( $course_count ); ?></h2>
-		</div>
-		<div class="mh-stat-card mh-stat-card--date">
-			<div class="mh-stat-card__icon" style="color:#16a34a">
-				<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-			</div>
-			<p class="mh-stat-card__label"><?php echo esc_html( $date_label ); ?></p>
-			<h2 class="mh-stat-card__value">
-				<?php if ( $date_value ) : ?>
-					<?php echo wp_kses_post( $date_value ); ?>
-				<?php else : ?>
-					<span style="color:#9ca3af">—</span>
-				<?php endif; ?>
-			</h2>
 		</div>
 	</div>
 

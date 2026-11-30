@@ -158,7 +158,7 @@ class ShortCodes {
 	/**
 	 * [memberhub_plans columns="3" title="" subtitle="" show_header="yes"
 	 *  show_filter="yes" show_search="yes" per_page="6" plans="12,15"
-	 *  category="" button_text=""]
+	 *  category="" button_text="" title_link="yes"]
 	 *
 	 * Also used by the "MemberHub Plans" block. Empty title/subtitle/button_text
 	 * keep the default text.
@@ -179,6 +179,7 @@ class ShortCodes {
 				'plans'       => '',
 				'category'    => '',
 				'button_text' => '',
+				'title_link'  => 'yes',
 			),
 			$atts,
 			'memberhub_plans'
@@ -202,6 +203,7 @@ class ShortCodes {
 				'plan_ids'    => array_filter( array_map( 'absint', $ids ) ),
 				'category'    => is_array( $atts['category'] ) ? $atts['category'] : (string) $atts['category'], // Comma list allowed; sanitized in the template.
 				'button_text' => sanitize_text_field( (string) $atts['button_text'] ),
+				'title_link'  => $yes( $atts['title_link'] ),
 			)
 		);
 		return ob_get_clean();

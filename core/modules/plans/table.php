@@ -137,40 +137,44 @@ class Table extends \WP_List_Table {
 		);
 	}
 
+	/**
+	 * Category chosen in the filter ('' = all, '__none' = no category).
+	 *
+	 * @return string
+	 */
+	private function current_category() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only list filter.
+		return isset( $_REQUEST['plan_cat'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['plan_cat'] ) ) : '';
+	}
+
 	public function extra_tablenav( $which ) {
-		if ( ! Helper::is_pro_active() ) {
+		if ( 'top' !== $which ) {
 			return;
 		}
-		$modules = Helper::membership_modules();
-		$submit  = array( 'id' => 'filter-by-modules' );
-
+		$categories = (array) get_option( 'mh_plan_categories', array() );
+		$current    = $this->current_category();
 		?>
-			<div class="alignleft actions bulkactions">
-				<input type="hidden" name="modules_type" class="modules_type" value=""/>
-				<select name="filter_modules_type" class="filter_modules_type">
+			<div class="alignleft actions">
+				<label for="mh-filter-plan-cat" class="screen-reader-text"><?php esc_html_e( 'Filter by category', 'memberhub' ); ?></label>
+				<select name="plan_cat" id="mh-filter-plan-cat">
+					<option value=""><?php esc_html_e( 'All categories', 'memberhub' ); ?></option>
 					<?php
-					if ( count( $modules ) > 0 ) {
-						$modules_type = ! empty( $_POST['modules_type'] ) ? sanitize_text_field( wp_unslash( $_POST['modules_type'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-						?>
-							<option value=""><?php esc_html_e( 'Select Modules Type', 'memberhub' ); ?></option>
-						<?php
-						foreach ( $modules as $key => $value ) {
-							$selected = $modules_type == $key ? 'selected' : '';
-							?>
-								<option  <?php echo esc_attr( $selected ); ?> value="<?php echo esc_html( $key ); ?>"><?php echo esc_html( $value ); ?></option>
-							<?php
+					foreach ( $categories as $cat ) {
+						$cat_id   = is_array( $cat ) && isset( $cat['id'] ) ? (string) $cat['id'] : '';
+						$cat_name = is_array( $cat ) && isset( $cat['name'] ) ? (string) $cat['name'] : $cat_id;
+						if ( '' === $cat_id ) {
+							continue;
 						}
-					} else {
 						?>
-							<option value=""><?php esc_html_e( 'No modules found', 'memberhub' ); ?></option>
-							<?php
+						<option value="<?php echo esc_attr( $cat_id ); ?>" <?php selected( $current, $cat_id ); ?>><?php echo esc_html( $cat_name ); ?></option>
+						<?php
 					}
-
 					?>
+					<option value="__none" <?php selected( $current, '__none' ); ?>><?php esc_html_e( 'Uncategorized', 'memberhub' ); ?></option>
 				</select>
+				<?php submit_button( esc_html__( 'Filter', 'memberhub' ), '', 'filter-by-category', false ); ?>
 			</div>
 		<?php
-		submit_button( esc_html__( 'Filter By Modules', 'memberhub' ) . Helper::pro_text(), '', 'filter-by-modules', false);
 	}
 
 	/**
@@ -258,14 +262,25 @@ class Table extends \WP_List_Table {
 
 		$args['limit']  = $per_page;
 		$args['offset'] = $offset;
-		if ( ! empty( $_POST['modules_type'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$category = $this->current_category();
+		if ( '__none' === $category ) {
+			$meta_data = array(
+				'relation' => 'OR',
+				array( 'key' => 'plan_category', 'compare' => 'NOT EXISTS' ),
+				array( 'key' => 'plan_category', 'value' => '', 'compare' => '=' ),
+			);
+		} elseif ( '' !== $category ) {
 			$meta_data = array(
 				array(
-					'key'     => 'level_type',
-					'value'   => sanitize_text_field( wp_unslash( $_POST['modules_type'] ) ), // phpcs:ignore WordPress.Security.NonceVerification.Missing
+					'key'     => 'plan_category',
+					'value'   => $category,
 					'compare' => '=',
 				),
 			);
+		}
+		// The list form posts, so keep the filter in the pagination / sort links.
+		if ( '' !== $category && isset( $_SERVER['REQUEST_URI'] ) ) {
+			$_SERVER['REQUEST_URI'] = add_query_arg( 'plan_cat', rawurlencode( $category ), wp_unslash( $_SERVER['REQUEST_URI'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		}
 
 		$get_data = PlansModel::get_all_plans( $args['limit'], true, false, $meta_data );

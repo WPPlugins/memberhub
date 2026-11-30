@@ -137,7 +137,7 @@ class Enqueue {
 			// localize for admin
 			$form_data                      = array();
 			$form_data['ajax_url']          = admin_url( 'admin-ajax.php' );
-			$form_data['currency']          = class_exists( 'WooCommerce' ) ? get_woocommerce_currency_symbol() : '';
+			$form_data['currency']          = Helper::currency_symbol();
 			$form_data['is_pro_active']     = class_exists( 'MemberhubPro' ) ? true : false;
 			$form_data['woo_module_enabled'] = Helper::is_module_enabled( 'woo_modules' );
 			$form_data['ult_mem_nonce']     = wp_create_nonce( 'ult_mem_nonce' );

@@ -193,6 +193,51 @@ $mh_hidden = function ( $hide ) {
 	</section>
 	<?php endif; ?>
 
+	<!-- Currency (Stripe / PayPal) -->
+	<?php if ( $stripe_enabled || $paypal_enabled ) : ?>
+	<?php
+	$mh_cur_list    = Helper::currencies();
+	$mh_cur_paypal  = Helper::paypal_currencies();
+	$mh_cur_current = isset( $currency ) ? strtoupper( (string) $currency ) : '';
+	$mh_cur_woo     = function_exists( 'get_woocommerce_currency' ) ? get_woocommerce_currency() : 'USD';
+	?>
+	<section class="mh-set-section mh-payment-section" id="mh-currency-section" <?php $mh_hidden( ! in_array( $payment_gateway, array( 'stripe', 'paypal' ), true ) ); ?>>
+		<header class="mh-set-section-head">
+			<h2><?php esc_html_e( 'Currency', 'memberhub' ); ?></h2>
+			<p><?php esc_html_e( 'The currency Stripe and PayPal charge in. Plan prices are shown with this currency.', 'memberhub' ); ?></p>
+		</header>
+		<div class="mh-set-card">
+			<div class="mh-set-row">
+				<div class="mh-set-info">
+					<label class="mh-set-label" for="currency"><?php esc_html_e( 'Payment currency', 'memberhub' ); ?></label>
+					<p class="mh-set-help"><?php esc_html_e( 'Plan prices are charged as entered, in this currency. PayPal does not support currencies marked "Stripe only".', 'memberhub' ); ?></p>
+				</div>
+				<div class="mh-set-control">
+					<select name="currency" id="currency">
+						<option value="">
+							<?php
+							/* translators: %s: currency code, e.g. USD */
+							printf( esc_html__( 'Default (%s)', 'memberhub' ), esc_html( $mh_cur_woo ) );
+							?>
+						</option>
+						<?php foreach ( $mh_cur_list as $mh_code => $mh_cur ) : ?>
+							<option value="<?php echo esc_attr( $mh_code ); ?>" data-paypal="<?php echo in_array( $mh_code, $mh_cur_paypal, true ) ? '1' : '0'; ?>" <?php selected( $mh_cur_current, $mh_code ); ?>>
+								<?php
+								echo esc_html( $mh_code . ' — ' . $mh_cur[0] . ' (' . trim( $mh_cur[1] ) . ')' );
+								if ( ! in_array( $mh_code, $mh_cur_paypal, true ) ) {
+									echo ' — ' . esc_html__( 'Stripe only', 'memberhub' );
+								}
+								?>
+							</option>
+						<?php endforeach; ?>
+					</select>
+					<p class="mh-set-hint mh-set-hint--warn" id="mh-currency-paypal-warn" hidden><?php esc_html_e( 'PayPal does not accept this currency. Choose another one, or payments will fail.', 'memberhub' ); ?></p>
+				</div>
+			</div>
+		</div>
+	</section>
+	<?php endif; ?>
+
 	<!-- After checkout -->
 	<section class="mh-set-section">
 		<header class="mh-set-section-head">
@@ -237,8 +282,25 @@ $mh_hidden = function ( $hide ) {
 			toggle( 'mh-woocommerce-section', this.value === 'woocommerce' );
 			toggle( 'mh-stripe-section', this.value === 'stripe' );
 			toggle( 'mh-paypal-section', this.value === 'paypal' );
+			toggle( 'mh-currency-section', this.value === 'stripe' || this.value === 'paypal' );
+			paypalCurrencyWarn();
 		} );
 	} );
+
+	// Warn when PayPal is chosen with a currency PayPal does not support.
+	function paypalCurrencyWarn() {
+		var sel  = document.getElementById( 'currency' );
+		var warn = document.getElementById( 'mh-currency-paypal-warn' );
+		var gw   = document.querySelector( 'input[name="payment_gateway"]:checked' );
+		if ( ! sel || ! warn ) { return; }
+		var opt = sel.options[ sel.selectedIndex ];
+		warn.hidden = ! ( gw && gw.value === 'paypal' && opt && opt.getAttribute( 'data-paypal' ) === '0' );
+	}
+	var curSel = document.getElementById( 'currency' );
+	if ( curSel ) {
+		curSel.addEventListener( 'change', paypalCurrencyWarn );
+		paypalCurrencyWarn();
+	}
 
 	function bindMode( checkboxId, onId, offId, badgeId ) {
 		var cb = document.getElementById( checkboxId );

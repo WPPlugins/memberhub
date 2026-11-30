@@ -399,6 +399,7 @@ class Helper {
 			'paypal_sandbox_mode'      => 'no',
 			'paypal_sandbox_client_id' => '',
 			'paypal_sandbox_secret'    => '',
+			'currency'                 => '', // Stripe / PayPal currency ('' = WooCommerce's, else USD).
 		);
 
 		return $settings_key;
@@ -469,8 +470,115 @@ class Helper {
 		);
 	}
 	public static function currency_symbol() {
-		// Without WooCommerce, payments go through Stripe / PayPal in USD unless filtered.
-		return class_exists( 'WooCommerce' ) ? get_woocommerce_currency_symbol() : (string) apply_filters( 'memberhub_currency_symbol', '$' );
+		// Stripe / PayPal checkout: the symbol of the currency they charge in.
+		if ( self::uses_direct_gateway() ) {
+			$code = self::gateway_currency();
+			$sym  = function_exists( 'get_woocommerce_currency_symbol' ) ? get_woocommerce_currency_symbol( $code ) : '';
+			if ( '' === $sym ) {
+				$list = self::currencies();
+				$sym  = isset( $list[ $code ] ) ? $list[ $code ][1] : $code . ' ';
+			}
+			return (string) apply_filters( 'memberhub_currency_symbol', $sym, $code );
+		}
+		return class_exists( 'WooCommerce' ) ? get_woocommerce_currency_symbol() : (string) apply_filters( 'memberhub_currency_symbol', '$', 'USD' );
+	}
+
+	/**
+	 * Whether the chosen payment gateway is Stripe or PayPal (not WooCommerce).
+	 *
+	 * @return bool
+	 */
+	public static function uses_direct_gateway() {
+		$settings = get_option( 'membership_settings', array() );
+		$gateway  = is_array( $settings ) && ! empty( $settings['payment_gateway'] ) ? $settings['payment_gateway'] : 'woocommerce';
+		return in_array( $gateway, array( 'stripe', 'paypal' ), true );
+	}
+
+	/**
+	 * Currencies offered for Stripe / PayPal: code => array( name, symbol ).
+	 * All are supported by Stripe; PayPal supports the ones in paypal_currencies().
+	 *
+	 * @return array
+	 */
+	public static function currencies() {
+		return array(
+			'USD' => array( __( 'US Dollar', 'memberhub' ), '$' ),
+			'EUR' => array( __( 'Euro', 'memberhub' ), '€' ),
+			'GBP' => array( __( 'Pound Sterling', 'memberhub' ), '£' ),
+			'AUD' => array( __( 'Australian Dollar', 'memberhub' ), 'A$' ),
+			'CAD' => array( __( 'Canadian Dollar', 'memberhub' ), 'C$' ),
+			'NZD' => array( __( 'New Zealand Dollar', 'memberhub' ), 'NZ$' ),
+			'CHF' => array( __( 'Swiss Franc', 'memberhub' ), 'CHF ' ),
+			'SEK' => array( __( 'Swedish Krona', 'memberhub' ), 'kr ' ),
+			'NOK' => array( __( 'Norwegian Krone', 'memberhub' ), 'kr ' ),
+			'DKK' => array( __( 'Danish Krone', 'memberhub' ), 'kr. ' ),
+			'PLN' => array( __( 'Polish Zloty', 'memberhub' ), 'zł ' ),
+			'CZK' => array( __( 'Czech Koruna', 'memberhub' ), 'Kč ' ),
+			'HUF' => array( __( 'Hungarian Forint', 'memberhub' ), 'Ft ' ),
+			'ILS' => array( __( 'Israeli New Shekel', 'memberhub' ), '₪' ),
+			'JPY' => array( __( 'Japanese Yen', 'memberhub' ), '¥' ),
+			'CNY' => array( __( 'Chinese Yuan', 'memberhub' ), '¥' ),
+			'HKD' => array( __( 'Hong Kong Dollar', 'memberhub' ), 'HK$' ),
+			'TWD' => array( __( 'New Taiwan Dollar', 'memberhub' ), 'NT$' ),
+			'SGD' => array( __( 'Singapore Dollar', 'memberhub' ), 'S$' ),
+			'MYR' => array( __( 'Malaysian Ringgit', 'memberhub' ), 'RM' ),
+			'THB' => array( __( 'Thai Baht', 'memberhub' ), '฿' ),
+			'PHP' => array( __( 'Philippine Peso', 'memberhub' ), '₱' ),
+			'MXN' => array( __( 'Mexican Peso', 'memberhub' ), 'MX$' ),
+			'BRL' => array( __( 'Brazilian Real', 'memberhub' ), 'R$' ),
+			// Stripe only.
+			'INR' => array( __( 'Indian Rupee', 'memberhub' ), '₹' ),
+			'BDT' => array( __( 'Bangladeshi Taka', 'memberhub' ), '৳' ),
+			'PKR' => array( __( 'Pakistani Rupee', 'memberhub' ), '₨' ),
+			'IDR' => array( __( 'Indonesian Rupiah', 'memberhub' ), 'Rp' ),
+			'KRW' => array( __( 'South Korean Won', 'memberhub' ), '₩' ),
+			'VND' => array( __( 'Vietnamese Dong', 'memberhub' ), '₫' ),
+			'AED' => array( __( 'UAE Dirham', 'memberhub' ), 'AED ' ),
+			'SAR' => array( __( 'Saudi Riyal', 'memberhub' ), 'SAR ' ),
+			'TRY' => array( __( 'Turkish Lira', 'memberhub' ), '₺' ),
+			'ZAR' => array( __( 'South African Rand', 'memberhub' ), 'R' ),
+			'NGN' => array( __( 'Nigerian Naira', 'memberhub' ), '₦' ),
+			'EGP' => array( __( 'Egyptian Pound', 'memberhub' ), 'E£' ),
+		);
+	}
+
+	/**
+	 * Currency codes PayPal accepts for checkout and subscriptions.
+	 *
+	 * @return string[]
+	 */
+	public static function paypal_currencies() {
+		return array( 'AUD', 'BRL', 'CAD', 'CNY', 'CZK', 'DKK', 'EUR', 'HKD', 'HUF', 'ILS', 'JPY', 'MYR', 'MXN', 'TWD', 'NZD', 'NOK', 'PHP', 'PLN', 'GBP', 'SGD', 'SEK', 'CHF', 'THB', 'USD' );
+	}
+
+	/**
+	 * Currency Stripe / PayPal charge in: the "currency" setting, else
+	 * WooCommerce's store currency, else USD. Upper-case ISO code.
+	 *
+	 * @return string
+	 */
+	public static function gateway_currency() {
+		$settings = get_option( 'membership_settings', array() );
+		$code     = is_array( $settings ) && ! empty( $settings['currency'] ) ? strtoupper( sanitize_key( $settings['currency'] ) ) : '';
+		if ( '' === $code || ! array_key_exists( $code, self::currencies() ) ) {
+			$code = function_exists( 'get_woocommerce_currency' ) ? get_woocommerce_currency() : 'USD';
+		}
+		return strtoupper( (string) apply_filters( 'memberhub_gateway_currency', $code ) );
+	}
+
+	/**
+	 * Decimal places a currency is charged with (0 for JPY, KRW, ...).
+	 *
+	 * @param string $code   ISO code.
+	 * @param string $gateway 'stripe' or 'paypal'.
+	 * @return int
+	 */
+	public static function currency_decimals( $code, $gateway = 'stripe' ) {
+		$code = strtoupper( (string) $code );
+		$zero = 'paypal' === $gateway
+			? array( 'HUF', 'JPY', 'TWD' )
+			: array( 'BIF', 'CLP', 'DJF', 'GNF', 'JPY', 'KMF', 'KRW', 'MGA', 'PYG', 'RWF', 'UGX', 'VND', 'VUV', 'XAF', 'XOF', 'XPF' );
+		return in_array( $code, $zero, true ) ? 0 : 2;
 	}
 
 	public static function subscription_period() {

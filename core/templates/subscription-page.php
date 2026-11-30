@@ -14,6 +14,7 @@
  * @var int[]  $plan_ids     Only these plans, in this order (empty = all).
  * @var string|array $category Only plans in these category ids (array or comma list; '' = all).
  * @var string $button_text  Buy button label ('' = default).
+ * @var bool   $title_link   Link each plan name to its single plan page.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -35,6 +36,7 @@ $plan_ids    = isset( $plan_ids ) ? array_values( array_filter( array_map( 'absi
 $category    = isset( $category ) ? ( is_array( $category ) ? $category : explode( ',', (string) $category ) ) : array();
 $category    = array_values( array_filter( array_map( 'sanitize_text_field', array_map( 'trim', $category ) ) ) );
 $button_text = isset( $button_text ) ? trim( (string) $button_text ) : '';
+$title_link  = isset( $title_link ) ? (bool) $title_link : true;
 
 // Narrow to the chosen plans (kept in the chosen order) / category. Not on a single-plan permalink.
 if ( '' === $plan_slug && ! empty( $plan_ids ) ) {
@@ -92,11 +94,22 @@ foreach ( $all_cats as $c ) {
 }
 
 $used_cats = array();
+$has_uncat = false;
 foreach ( $plans as $plan ) {
 	$cid = ! empty( $plan['plan_category'] ) ? $plan['plan_category'] : '';
-	if ( $cid && isset( $cat_map[ $cid ] ) && ! isset( $used_cats[ $cid ] ) ) {
-		$used_cats[ $cid ] = $cat_map[ $cid ];
+	if ( $cid && isset( $cat_map[ $cid ] ) ) {
+		if ( ! isset( $used_cats[ $cid ] ) ) {
+			$used_cats[ $cid ] = $cat_map[ $cid ];
+		}
+	} else {
+		$has_uncat = true;
 	}
+}
+// Tabs only help when they change what is shown: two or more categories, or
+// one category alongside uncategorized plans. Otherwise "All Plans" and the
+// single category tab would list exactly the same plans.
+if ( count( $used_cats ) < 2 && ! ( 1 === count( $used_cats ) && $has_uncat ) ) {
+	$show_filter = false;
 }
 
 $palette = array(
@@ -449,7 +462,7 @@ $check_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" vie
 		<div class="mhp-card__top">
 			<div class="mhp-card__info">
 				<div class="mhp-card__name">
-					<?php if ( $plan_slug === '' ) : ?>
+					<?php if ( $plan_slug === '' && $title_link ) : ?>
 					<a class="mhp-card__link" href="<?php echo esc_url( PlansModel::permalink( $plan['ID'], $plan['plan_slug'] ?? '' ) ); ?>"><?php echo esc_html( $plan['plan_name'] ); ?></a>
 					<?php else : ?>
 					<?php echo esc_html( $plan['plan_name'] ); ?>

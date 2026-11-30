@@ -3,7 +3,7 @@ Contributors: markutos987
 Donate link: https://wpbens.com/plugins/memberhub/
 Tags: woocommerce membership, membership plugin, subscription, restrict content, members only
 Tested up to: 7.0
-Stable tag: 1.0.42
+Stable tag: 1.0.43
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -105,6 +105,16 @@ If you like MemberHub, then consider checking out other WordPress plugins made b
 2. screenshot-2
 
 == Changelog ==
+
+= 1.0.43 (November 30, 2026) =
+New: Settings → Payment — Currency setting for Stripe and PayPal (40 currencies; ones PayPal does not accept are marked "Stripe only" and warned about)
+New: [memberhub_account] shortcode and "Membership Account" page (created automatically) — members can see their plans, account details, change password and log out without WooCommerce
+New: Without WooCommerce, members are sent to their Membership Account page after login (a locked page or another plugin's redirect still wins)
+New: [memberhub_plans] title_link option — set title_link="no" to show the plan name without a link to its single plan page
+New: Plans list in admin can be filtered by category (including Uncategorized); the filter is kept when paging or sorting
+Tweak: Membership dashboard shows every active plan the member holds ("Active Plans"); without WooCommerce, Renew opens the plan's own Stripe / PayPal checkout
+Tweak: Subscription page only shows category tabs when they change which plans are listed
+Fix: Prices shown with the wrong currency symbol or decimals when paying with Stripe / PayPal (e.g. JPY now has no decimals)
 
 = 1.0.42 (November 29, 2026) =
 New: Settings → Payment — Stripe and PayPal sections can show the renewal webhook status (used by MemberHub Pro)

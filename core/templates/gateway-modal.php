@@ -82,6 +82,7 @@ window.mh_gateway_config = {
 	nonce:      '<?php echo esc_js( wp_create_nonce( 'mh_gateway_nonce' ) ); ?>',
 	stripe_key: '<?php echo esc_js( $_mh_stripe_pub_key ); ?>',
 	currency:   '<?php echo esc_js( html_entity_decode( Helper::currency_symbol(), ENT_HTML5, 'UTF-8' ) ); ?>',
+	decimals:   <?php echo (int) ( method_exists( '\\Membership\\Utils\\Helper', 'uses_direct_gateway' ) && \Membership\Utils\Helper::uses_direct_gateway() ? \Membership\Utils\Helper::currency_decimals( \Membership\Utils\Helper::gateway_currency() ) : 2 ); ?>,
 	logged_in:  <?php echo is_user_logged_in() ? 'true' : 'false'; ?>,
 };
 </script>
@@ -113,7 +114,7 @@ window.mh_gateway_config = {
 		if (modal.parentNode !== document.body) {
 			document.body.appendChild(modal);
 		}
-		subtitle.textContent = planName + ' — ' + cfg.currency + parseFloat(price).toFixed(2);
+		subtitle.textContent = planName + ' — ' + cfg.currency + parseFloat(price).toFixed(cfg.decimals);
 		errorDiv.textContent = '';
 		spinnerEl.style.display = 'none';
 		payBtn.disabled = false;

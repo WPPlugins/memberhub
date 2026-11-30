@@ -185,6 +185,11 @@ class Members {
 		if ( function_exists( 'wc_get_page_id' ) && wc_get_page_id( 'myaccount' ) > 0 ) {
 			return trailingslashit( get_permalink( wc_get_page_id( 'myaccount' ) ) ) . 'memberhub-pro/';
 		}
+		// No WooCommerce: the "Membership Account" page ([memberhub_account]).
+		$account = \Membership\Core\Modules\Members\Account::account_page_url();
+		if ( '' !== $account ) {
+			return $account;
+		}
 		$settings = Helper::get_settings();
 		foreach ( array( 'subscription_page', 'membership_page' ) as $key ) {
 			if ( ! empty( $settings[ $key ] ) && get_permalink( $settings[ $key ] ) ) {
