@@ -465,8 +465,9 @@ class Helper {
 		return array(
 			'wp_modules'     => 'yes',
 			'woo_modules'    => 'yes',
-			'stripe_module'  => 'no',
-			'paypal_module'  => 'no',
+			'stripe_module'  => 'yes',
+			'paypal_module'  => 'yes',
+			'course_module'  => 'yes', // Courses on the member dashboard.
 		);
 	}
 	public static function currency_symbol() {

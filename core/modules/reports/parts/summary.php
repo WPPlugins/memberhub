@@ -44,7 +44,7 @@ $cards = array(
 	),
 );
 
-if ( Helper::is_pro_active() ) {
+if ( Helper::is_pro_active() && Helper::is_module_enabled( 'course_module' ) ) {
 	$cards[] = array(
 		'title'        => esc_html__( 'Courses', 'memberhub' ),
 		'total_data'   => ! empty( $course_report['total'] ) ? $course_report['total'] : 0,

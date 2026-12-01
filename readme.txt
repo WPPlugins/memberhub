@@ -3,7 +3,7 @@ Contributors: markutos987
 Donate link: https://wpbens.com/plugins/memberhub/
 Tags: woocommerce membership, membership plugin, subscription, restrict content, members only
 Tested up to: 7.0
-Stable tag: 1.0.43
+Stable tag: 1.0.44
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -105,6 +105,14 @@ If you like MemberHub, then consider checking out other WordPress plugins made b
 2. screenshot-2
 
 == Changelog ==
+
+= 1.0.44 (December 1, 2026) =
+New: Membership Account redesigned — tabs with icons, a "My memberships" list (status badge, start/end dates, price, Cancel or Renew per plan) and a clearer empty state with a link to the plans
+New: Account details tab redesigned — profile card, "Personal information" and "Password" sections, show/hide password and a live "passwords match" check
+New: [reg_form] button_text option — set your own text for the Subscription Form button
+Tweak: Settings → Subscription form — Form style options say how plans are picked (plan dropdown, plan radio buttons, plan select options) and the section explains how to add the form to a page (block or shortcode)
+Tweak: Membership tab no longer shows the Active Plans / Courses count cards
+Fix: Settings → Subscription form — "Plans to show" listed no plans on sites without WooCommerce
 
 = 1.0.43 (November 30, 2026) =
 New: Settings → Payment — Currency setting for Stripe and PayPal (40 currencies; ones PayPal does not accept are marked "Stripe only" and warned about)

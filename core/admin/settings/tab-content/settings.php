@@ -107,6 +107,22 @@ $is_pro     = Helper::is_pro_active();
 			include_once \Memberhub::core_dir() . 'admin/settings/tab-content/short-codes.php';
 		}
 		?>
+		<p class="mh-set-hint mh-set-form-where">
+			<?php
+			if ( class_exists( 'WP_Block_Type_Registry' ) && \WP_Block_Type_Registry::get_instance()->is_registered( 'memberhub-pro/subscription-form' ) ) {
+				echo esc_html__( 'To show the subscription form on a page, use either:', 'memberhub' ) . '<br>';
+				/* translators: %s: block name */
+				printf( esc_html__( 'Gutenberg block: %s', 'memberhub' ), '<strong>' . esc_html__( 'MemberHub Subscription Form', 'memberhub' ) . '</strong>' );
+				echo '<br>';
+				/* translators: %s: shortcode */
+				printf( esc_html__( 'Shortcode: %s', 'memberhub' ), '<code>[reg_form]</code>' );
+			} else {
+				/* translators: %s: shortcode */
+				printf( esc_html__( 'To show the subscription form, add %s to any page.', 'memberhub' ), '<code>[reg_form]</code>' );
+			}
+			?>
+		</p>
+		<style>.mh-set-form-where{margin:12px 0 0}</style>
 	</section>
 
 </div>

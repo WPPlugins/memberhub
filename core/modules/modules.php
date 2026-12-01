@@ -290,6 +290,38 @@
 		</div>
 	</div>
 
+	<!-- Courses -->
+	<?php if ( class_exists( 'MemberhubPro' ) ) : ?>
+	<?php $courses_on = ( $course_module ?? 'yes' ) !== 'no'; ?>
+	<div class="mh-pg-section">
+		<div class="mh-pg-section-head">
+			<h2><?php esc_html_e( 'Courses', 'memberhub' ); ?></h2>
+			<div class="mh-ln"></div>
+		</div>
+		<div class="mh-payment-modules-grid">
+			<div class="mh-feat-block mh-payment-block<?php echo ! $courses_on ? ' off' : ''; ?>" id="mh-courses-block">
+				<div class="mh-feat-head">
+					<div class="mh-feat-head-info">
+						<div class="mh-feat-label" style="background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+							<?php esc_html_e( 'Learning', 'memberhub' ); ?>
+						</div>
+						<div class="mh-feat-title"><?php esc_html_e( 'Courses', 'memberhub' ); ?></div>
+						<div class="mh-feat-sub"><?php esc_html_e( 'Show members their courses on the account dashboard. Turn off to hide the Courses card and course list from members.', 'memberhub' ); ?></div>
+					</div>
+					<div class="mh-mtog-wrap">
+						<span class="mh-mtog-lbl<?php echo $courses_on ? ' on' : ''; ?>" id="mh-courses-lbl">
+							<?php echo $courses_on ? esc_html__( 'Enabled', 'memberhub' ) : esc_html__( 'Disabled', 'memberhub' ); ?>
+						</span>
+						<div class="mh-mtog<?php echo $courses_on ? ' on' : ''; ?>" id="mh-courses-mtog" onclick="mhModuleToggle('courses')" role="switch" aria-checked="<?php echo $courses_on ? 'true' : 'false'; ?>" aria-label="<?php esc_attr_e( 'Courses on member dashboard', 'memberhub' ); ?>"></div>
+					</div>
+				</div>
+				<div class="mh-feat-body<?php echo ! $courses_on ? ' collapsed' : ''; ?>" id="mh-courses-body"></div>
+			</div>
+		</div>
+	</div>
+	<?php endif; ?>
+
 	<!-- Payment Integration -->
 	<?php
 		$is_pro          = class_exists( 'MemberhubPro' );
@@ -478,7 +510,7 @@
 
 <script>
 var mhModulesNonce = '<?php echo esc_js( wp_create_nonce( 'mh_modules_nonce' ) ); ?>';
-var mhKeyMap = { wp: 'wp_modules', woo: 'woo_modules', stripe: 'stripe_module', paypal: 'paypal_module' };
+var mhKeyMap = { wp: 'wp_modules', woo: 'woo_modules', stripe: 'stripe_module', paypal: 'paypal_module', courses: 'course_module' };
 
 function mhModuleToggle(id) {
 	var block = document.getElementById('mh-' + id + '-block');

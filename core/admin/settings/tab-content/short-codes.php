@@ -7,7 +7,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Membership\Core\Models\Plans as PlansModel;
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
-$shortcode_plans = PlansModel::packages_by_modules();
+// Every active plan — not only WooCommerce ones, so Stripe/PayPal sites list theirs too.
+$shortcode_plans = PlansModel::get_all_packages();
 ?>
 <div class="mh-set-card">
 	<div class="mh-set-builder shortcode-block" data-name="reg_form">
@@ -15,11 +16,18 @@ $shortcode_plans = PlansModel::packages_by_modules();
 			<div class="mh-set-field shortcode_value">
 				<label class="mh-set-label" for="template"><?php esc_html_e( 'Form style', 'memberhub' ); ?></label>
 				<select name="template" id="template" data-option="template">
-					<?php foreach ( array( 1, 2, 3 ) as $template_no ) : ?>
+					<?php
+					$template_kinds = array(
+						1 => __( 'plan dropdown', 'memberhub' ),
+						2 => __( 'plan radio buttons', 'memberhub' ),
+						3 => __( 'plan select options', 'memberhub' ),
+					);
+					foreach ( $template_kinds as $template_no => $template_kind ) :
+						?>
 						<option value="<?php echo esc_attr( $template_no ); ?>">
 							<?php
-							/* translators: %d: template number */
-							printf( esc_html__( 'Template %d', 'memberhub' ), (int) $template_no );
+							/* translators: 1: template number, 2: how plans are picked */
+							printf( esc_html__( 'Template %1$d — %2$s', 'memberhub' ), (int) $template_no, esc_html( $template_kind ) );
 							?>
 						</option>
 					<?php endforeach; ?>

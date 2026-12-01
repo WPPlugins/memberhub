@@ -104,9 +104,11 @@ class Account {
                     break;
                 }
             }
-            echo '<div class="mh-account-empty"><p>' . esc_html__( 'You do not have a membership yet.', 'memberhub' ) . '</p>';
+            echo '<div class="mh-account-empty"><span class="mh-account-empty__icon" aria-hidden="true">' . self::icon( 'crown', 26 ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG.
+            echo '<p class="mh-account-empty__title">' . esc_html__( 'You do not have a membership yet.', 'memberhub' ) . '</p>';
+            echo '<p class="mh-account-empty__text">' . esc_html__( 'Pick a plan to unlock members-only content.', 'memberhub' ) . '</p>';
             if ( $plans_url ) {
-                echo '<p><a class="mh-account-empty__link" href="' . esc_url( $plans_url ) . '">' . esc_html__( 'View membership plans', 'memberhub' ) . ' &rarr;</a></p>';
+                echo '<p><a class="mh-account-empty__link" href="' . esc_url( $plans_url ) . '">' . esc_html__( 'View membership plans', 'memberhub' ) . '</a></p>';
             }
             echo '</div>';
         } else {
@@ -122,19 +124,19 @@ class Account {
         ?>
         <style>
             .mh-acct-tabs{display:flex;align-items:flex-end;gap:4px;border-bottom:1px solid #e5e7eb;margin:0 0 20px;flex-wrap:wrap}
-            .mh-acct-tab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;margin:0 0 -1px;padding:10px 14px;font-size:14px;font-weight:600;color:#6b7280;cursor:pointer;line-height:1.2;border-radius:0;box-shadow:none}
+            .mh-acct-tab{display:inline-flex;align-items:center;gap:7px;appearance:none;background:none;border:0;border-bottom:2px solid transparent;margin:0 0 -1px;padding:10px 14px;font-size:14px;font-weight:600;color:#6b7280;cursor:pointer;line-height:1.2;border-radius:0;box-shadow:none}
             .mh-acct-tab:hover{color:#111827;background:none}
             .mh-acct-tab[aria-selected="true"]{color:#1a56db;border-bottom-color:#1a56db;background:none}
             .mh-acct-tab:focus-visible{outline:2px solid #1a56db;outline-offset:2px}
-            .mh-acct-tabs__out{margin-left:auto;padding:10px 4px;font-size:13px;font-weight:600;color:#6b7280;text-decoration:none!important}
-            .mh-acct-tabs__out:hover{color:#dc2626}
+            .mh-acct-tabs__out{margin:0 0 8px auto;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;font-size:13px;font-weight:600;color:#374151;text-decoration:none!important;line-height:1.2}
+            .mh-acct-tabs__out:hover{color:#dc2626;border-color:#fecaca;background:#fef2f2}
             .mh-acct-panel[hidden]{display:none!important}
         </style>
         <div class="mh-acct-wrap">
             <div class="mh-acct-tabs" role="tablist" aria-label="<?php esc_attr_e( 'Account', 'memberhub' ); ?>">
-                <button type="button" class="mh-acct-tab" role="tab" id="mh-acct-tab-membership" aria-controls="mh-acct-panel-membership" aria-selected="<?php echo 'membership' === $active ? 'true' : 'false'; ?>" data-tab="membership"><?php esc_html_e( 'Membership', 'memberhub' ); ?></button>
-                <button type="button" class="mh-acct-tab" role="tab" id="mh-acct-tab-details" aria-controls="mh-acct-panel-details" aria-selected="<?php echo 'details' === $active ? 'true' : 'false'; ?>" data-tab="details"><?php esc_html_e( 'Account details', 'memberhub' ); ?></button>
-                <a class="mh-acct-tabs__out" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>"><?php esc_html_e( 'Log out', 'memberhub' ); ?></a>
+                <button type="button" class="mh-acct-tab" role="tab" id="mh-acct-tab-membership" aria-controls="mh-acct-panel-membership" aria-selected="<?php echo 'membership' === $active ? 'true' : 'false'; ?>" tabindex="<?php echo 'membership' === $active ? '0' : '-1'; ?>" data-tab="membership"><?php echo self::icon( 'crown' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( 'Membership', 'memberhub' ); ?></button>
+                <button type="button" class="mh-acct-tab" role="tab" id="mh-acct-tab-details" aria-controls="mh-acct-panel-details" aria-selected="<?php echo 'details' === $active ? 'true' : 'false'; ?>" tabindex="<?php echo 'details' === $active ? '0' : '-1'; ?>" data-tab="details"><?php echo self::icon( 'user' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( 'Account details', 'memberhub' ); ?></button>
+                <a class="mh-acct-tabs__out" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>"><?php echo self::icon( 'logout', 15 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( 'Log out', 'memberhub' ); ?></a>
             </div>
             <div class="mh-acct-panel" role="tabpanel" id="mh-acct-panel-membership" aria-labelledby="mh-acct-tab-membership" <?php echo 'membership' === $active ? '' : 'hidden'; ?>>
                 <?php echo $membership_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered by templates above. ?>
@@ -196,82 +198,143 @@ class Account {
             'failed'   => [ 'err', __( 'Your details could not be saved. Please try again.', 'memberhub' ) ],
         ];
 
+        $eye = self::icon( 'eye' );
         ob_start();
         ?>
-        <style>
-            .mh-acct-profile{display:flex;align-items:center;gap:14px;margin:0 0 18px}
-            .mh-acct-profile img{border-radius:50%;display:block}
-            .mh-acct-profile__name{font-size:17px;font-weight:700;color:#111827;margin:0!important;line-height:1.3;overflow-wrap:anywhere}
-            .mh-acct-profile__meta{font-size:13px;color:#6b7280;margin:2px 0 0!important}
-            .mh-acct-form{border:1px solid #e5e7eb;border-radius:12px;background:#fff;padding:20px;display:grid;gap:16px;max-width:720px}
-            .mh-acct-form__row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-            @media (max-width:600px){.mh-acct-form__row{grid-template-columns:1fr}}
-            .mh-acct-form label{display:block;font-size:12.5px;font-weight:600;color:#374151;margin:0 0 6px}
-            .mh-acct-form input[type=text],.mh-acct-form input[type=email],.mh-acct-form input[type=password]{width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;background:#fff}
-            .mh-acct-form input[readonly]{background:#f9fafb;color:#6b7280}
-            .mh-acct-form__section{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#6b7280;margin:6px 0 0;padding-top:14px;border-top:1px solid #f3f4f6}
-            .mh-acct-form__hint{font-size:12px;color:#6b7280;margin:6px 0 0}
-            .mh-acct-form__save{justify-self:start;padding:10px 18px;border:0;border-radius:8px;background:#1a56db;color:#fff;font-size:14px;font-weight:600;cursor:pointer}
-            .mh-acct-form__save:hover{background:#1e40af}
-            .mh-acct-notice{padding:10px 14px;border-radius:8px;font-size:13.5px;margin:0 0 14px;max-width:720px;box-sizing:border-box}
-            .mh-acct-notice--ok{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
-            .mh-acct-notice--err{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
-        </style>
-        <?php if ( isset( $messages[ $notice ] ) ) : ?>
-            <div class="mh-acct-notice mh-acct-notice--<?php echo esc_attr( $messages[ $notice ][0] ); ?>" role="status"><?php echo esc_html( $messages[ $notice ][1] ); ?></div>
-        <?php endif; ?>
-        <div class="mh-acct-profile">
-            <?php echo get_avatar( $user->ID, 56 ); ?>
-            <div>
-                <p class="mh-acct-profile__name"><?php echo esc_html( '' !== $name ? $name : $user->display_name ); ?></p>
-                <p class="mh-acct-profile__meta">
-                    <?php
-                    /* translators: %s: registration date */
-                    echo esc_html( sprintf( __( 'Member since %s', 'memberhub' ), date_i18n( get_option( 'date_format' ), strtotime( $user->user_registered ) ) ) );
-                    ?>
-                </p>
+        <div class="mh-acct-details">
+            <?php if ( isset( $messages[ $notice ] ) ) : ?>
+                <div class="mh-acct-notice mh-acct-notice--<?php echo esc_attr( $messages[ $notice ][0] ); ?>" role="status">
+                    <?php echo self::icon( 'ok' === $messages[ $notice ][0] ? 'check' : 'alert', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                    <?php echo esc_html( $messages[ $notice ][1] ); ?>
+                </div>
+            <?php endif; ?>
+
+            <div class="mh-acct-profile">
+                <?php echo get_avatar( $user->ID, 64 ); ?>
+                <div class="mh-acct-profile__text">
+                    <p class="mh-acct-profile__name"><?php echo esc_html( '' !== $name ? $name : $user->display_name ); ?></p>
+                    <p class="mh-acct-profile__email"><?php echo esc_html( $user->user_email ); ?></p>
+                </div>
+                <ul class="mh-acct-profile__stats">
+                    <li>
+                        <span><?php esc_html_e( 'Member since', 'memberhub' ); ?></span>
+                        <strong><?php echo esc_html( date_i18n( get_option( 'date_format' ), strtotime( $user->user_registered ) ) ); ?></strong>
+                    </li>
+                    <li>
+                        <span><?php esc_html_e( 'Username', 'memberhub' ); ?></span>
+                        <strong><?php echo esc_html( $user->user_login ); ?></strong>
+                    </li>
+                </ul>
             </div>
+
+            <form class="mh-acct-form" method="post" action="<?php echo esc_url( get_permalink() ?: home_url( '/' ) ); ?>">
+                <?php wp_nonce_field( 'mh-account-details', 'mh_account_nonce' ); ?>
+                <input type="hidden" name="mh_account_save" value="1" />
+
+                <section class="mh-acct-card">
+                    <header class="mh-acct-card__head">
+                        <h4><?php esc_html_e( 'Personal information', 'memberhub' ); ?></h4>
+                        <p><?php esc_html_e( 'Your name and the email address we use to contact you.', 'memberhub' ); ?></p>
+                    </header>
+                    <div class="mh-acct-card__body">
+                        <div class="mh-acct-field">
+                            <label for="mh-acct-first"><?php esc_html_e( 'First name', 'memberhub' ); ?></label>
+                            <input type="text" id="mh-acct-first" name="first_name" value="<?php echo esc_attr( $user->first_name ); ?>" autocomplete="given-name" />
+                        </div>
+                        <div class="mh-acct-field">
+                            <label for="mh-acct-last"><?php esc_html_e( 'Last name', 'memberhub' ); ?></label>
+                            <input type="text" id="mh-acct-last" name="last_name" value="<?php echo esc_attr( $user->last_name ); ?>" autocomplete="family-name" />
+                        </div>
+                        <div class="mh-acct-field">
+                            <label for="mh-acct-email"><?php esc_html_e( 'Email address', 'memberhub' ); ?></label>
+                            <input type="email" id="mh-acct-email" name="email" value="<?php echo esc_attr( $user->user_email ); ?>" autocomplete="email" required />
+                        </div>
+                        <div class="mh-acct-field">
+                            <label for="mh-acct-user"><?php esc_html_e( 'Username', 'memberhub' ); ?></label>
+                            <input type="text" id="mh-acct-user" value="<?php echo esc_attr( $user->user_login ); ?>" readonly />
+                            <p class="mh-acct-field__hint"><?php esc_html_e( 'Usernames cannot be changed.', 'memberhub' ); ?></p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="mh-acct-card">
+                    <header class="mh-acct-card__head">
+                        <h4><?php esc_html_e( 'Password', 'memberhub' ); ?></h4>
+                        <p><?php esc_html_e( 'Leave these blank to keep your current password.', 'memberhub' ); ?></p>
+                    </header>
+                    <div class="mh-acct-card__body">
+                        <div class="mh-acct-field">
+                            <label for="mh-acct-pass1"><?php esc_html_e( 'New password', 'memberhub' ); ?></label>
+                            <div class="mh-acct-pass">
+                                <input type="password" id="mh-acct-pass1" name="pass1" autocomplete="new-password" minlength="8" />
+                                <button type="button" class="mh-acct-pass__toggle" data-target="mh-acct-pass1" aria-label="<?php esc_attr_e( 'Show password', 'memberhub' ); ?>"><?php echo $eye; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+                            </div>
+                            <p class="mh-acct-field__hint"><?php esc_html_e( 'At least 8 characters.', 'memberhub' ); ?></p>
+                        </div>
+                        <div class="mh-acct-field">
+                            <label for="mh-acct-pass2"><?php esc_html_e( 'Confirm new password', 'memberhub' ); ?></label>
+                            <div class="mh-acct-pass">
+                                <input type="password" id="mh-acct-pass2" name="pass2" autocomplete="new-password" minlength="8" />
+                                <button type="button" class="mh-acct-pass__toggle" data-target="mh-acct-pass2" aria-label="<?php esc_attr_e( 'Show password', 'memberhub' ); ?>"><?php echo $eye; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+                            </div>
+                            <p class="mh-acct-field__hint" id="mh-acct-match" aria-live="polite"></p>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="mh-acct-actions">
+                    <button type="submit" class="mh-acct-form__save"><?php esc_html_e( 'Save changes', 'memberhub' ); ?></button>
+                </div>
+            </form>
         </div>
-        <form class="mh-acct-form" method="post" action="<?php echo esc_url( get_permalink() ?: home_url( '/' ) ); ?>">
-            <?php wp_nonce_field( 'mh-account-details', 'mh_account_nonce' ); ?>
-            <input type="hidden" name="mh_account_save" value="1" />
-            <div class="mh-acct-form__row">
-                <div>
-                    <label for="mh-acct-first"><?php esc_html_e( 'First name', 'memberhub' ); ?></label>
-                    <input type="text" id="mh-acct-first" name="first_name" value="<?php echo esc_attr( $user->first_name ); ?>" autocomplete="given-name" />
-                </div>
-                <div>
-                    <label for="mh-acct-last"><?php esc_html_e( 'Last name', 'memberhub' ); ?></label>
-                    <input type="text" id="mh-acct-last" name="last_name" value="<?php echo esc_attr( $user->last_name ); ?>" autocomplete="family-name" />
-                </div>
-            </div>
-            <div class="mh-acct-form__row">
-                <div>
-                    <label for="mh-acct-email"><?php esc_html_e( 'Email', 'memberhub' ); ?></label>
-                    <input type="email" id="mh-acct-email" name="email" value="<?php echo esc_attr( $user->user_email ); ?>" autocomplete="email" required />
-                </div>
-                <div>
-                    <label for="mh-acct-user"><?php esc_html_e( 'Username', 'memberhub' ); ?></label>
-                    <input type="text" id="mh-acct-user" value="<?php echo esc_attr( $user->user_login ); ?>" readonly />
-                    <p class="mh-acct-form__hint"><?php esc_html_e( 'Usernames cannot be changed.', 'memberhub' ); ?></p>
-                </div>
-            </div>
-            <p class="mh-acct-form__section"><?php esc_html_e( 'Change password', 'memberhub' ); ?></p>
-            <div class="mh-acct-form__row">
-                <div>
-                    <label for="mh-acct-pass1"><?php esc_html_e( 'New password', 'memberhub' ); ?></label>
-                    <input type="password" id="mh-acct-pass1" name="pass1" autocomplete="new-password" minlength="8" />
-                    <p class="mh-acct-form__hint"><?php esc_html_e( 'Leave blank to keep your current password.', 'memberhub' ); ?></p>
-                </div>
-                <div>
-                    <label for="mh-acct-pass2"><?php esc_html_e( 'Confirm new password', 'memberhub' ); ?></label>
-                    <input type="password" id="mh-acct-pass2" name="pass2" autocomplete="new-password" minlength="8" />
-                </div>
-            </div>
-            <button type="submit" class="mh-acct-form__save"><?php esc_html_e( 'Save changes', 'memberhub' ); ?></button>
-        </form>
+        <script>
+        ( function () {
+            var txtShow = <?php echo wp_json_encode( __( 'Show password', 'memberhub' ) ); ?>,
+                txtHide = <?php echo wp_json_encode( __( 'Hide password', 'memberhub' ) ); ?>;
+            document.querySelectorAll( '.mh-acct-pass__toggle' ).forEach( function ( b ) {
+                b.addEventListener( 'click', function () {
+                    var i = document.getElementById( b.getAttribute( 'data-target' ) );
+                    var show = 'password' === i.type;
+                    i.type = show ? 'text' : 'password';
+                    b.classList.toggle( 'is-on', show );
+                    b.setAttribute( 'aria-label', show ? txtHide : txtShow );
+                } );
+            } );
+            var p1 = document.getElementById( 'mh-acct-pass1' ), p2 = document.getElementById( 'mh-acct-pass2' ), m = document.getElementById( 'mh-acct-match' );
+            function check() {
+                if ( ! p2.value ) { m.textContent = ''; m.className = 'mh-acct-field__hint'; return; }
+                var ok = p1.value === p2.value;
+                m.textContent = ok ? <?php echo wp_json_encode( __( 'Passwords match.', 'memberhub' ) ); ?> : <?php echo wp_json_encode( __( 'Passwords do not match yet.', 'memberhub' ) ); ?>;
+                m.className = 'mh-acct-field__hint ' + ( ok ? 'is-ok' : 'is-err' );
+            }
+            if ( p1 && p2 && m ) { p1.addEventListener( 'input', check ); p2.addEventListener( 'input', check ); }
+        } )();
+        </script>
         <?php
         return (string) ob_get_clean();
+    }
+
+    /**
+     * Inline SVG icon (stroke style) for the account screen.
+     *
+     * @param string $name Icon key.
+     * @param int    $size Pixel size.
+     * @return string
+     */
+    private static function icon( $name, $size = 16 ) {
+        $paths = [
+            'crown'  => '<path d="M2 8l4 10h12l4-10-6 4-4-7-4 7-6-4z"/>',
+            'user'   => '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+            'logout' => '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+            'eye'    => '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+            'check'  => '<circle cx="12" cy="12" r="9"/><polyline points="8 12.5 11 15.5 16 9.5"/>',
+            'alert'  => '<circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="13"/><line x1="12" y1="16.5" x2="12" y2="16.5"/>',
+        ];
+        if ( ! isset( $paths[ $name ] ) ) {
+            return '';
+        }
+        $size = (int) $size;
+        return '<svg width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $paths[ $name ] . '</svg>';
     }
 
     /**

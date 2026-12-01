@@ -215,7 +215,8 @@ class ShortCodes {
 			shortcode_atts(
 				array(
 					'template' 			=> '1',
-					'subscriptions' 	=> ''
+					'subscriptions' 	=> '',
+					'button_text'   	=> '',
 				), $atts )
 		);
 		ob_start();

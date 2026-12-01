@@ -268,7 +268,7 @@ $mh_money = static function ( $amount ) use ( $mh_sym ) {
 
 				<button type="submit" name="add-to-cart" value="" class="button button-primary mh-rf__cta" id="add-to-cart">
 					<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 6h15l-1.5 9h-12zM6 6 5 3H2m5 18a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm11 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg>
-					<span><?php echo $mh_use_modal ? esc_html__( 'Subscribe Now', 'memberhub' ) : esc_html__( 'Add to Cart', 'memberhub' ); ?></span>
+					<span><?php echo ! empty( $button_text ) ? esc_html( $button_text ) : ( $mh_use_modal ? esc_html__( 'Subscribe Now', 'memberhub' ) : esc_html__( 'Add to Cart', 'memberhub' ) ); ?></span>
 				</button>
 
 				<p class="mh-rf__secure">
