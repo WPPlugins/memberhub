@@ -188,6 +188,15 @@ $mh_hidden = function ( $hide ) {
 				$mh_key_row( 'paypal_sandbox_secret', __( 'Sandbox Secret', 'memberhub' ), __( 'Your sandbox Secret.', 'memberhub' ), $paypal_sandbox_secret, __( 'Sandbox Secret', 'memberhub' ), true );
 				?>
 			</div>
+			<div class="mh-set-row">
+				<div class="mh-set-info">
+					<label class="mh-set-label" for="paypal_brand_name"><?php esc_html_e( 'Brand name', 'memberhub' ); ?></label>
+					<p class="mh-set-help"><?php esc_html_e( 'Business name shown to buyers on the PayPal checkout page. Defaults to your site title.', 'memberhub' ); ?></p>
+				</div>
+				<div class="mh-set-control">
+					<input type="text" name="paypal_brand_name" id="paypal_brand_name" maxlength="127" value="<?php echo esc_attr( Helper::decode_entities( isset( $paypal_brand_name ) ? $paypal_brand_name : '' ) ); ?>" placeholder="<?php echo esc_attr( wp_parse_url( home_url(), PHP_URL_HOST ) ); ?>" />
+				</div>
+			</div>
 			<?php do_action( 'memberhub_paypal_settings_after_keys' ); ?>
 		</div>
 	</section>

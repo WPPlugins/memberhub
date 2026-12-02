@@ -333,6 +333,7 @@ class Helper {
 			'memberhub_page_um-modules',
 			'memberhub_page_um-plans',
 			'memberhub_page_um-members',
+			'memberhub_page_um-member-emails',
 			'memberhub_page_um-plan-categories',
 			'memberhub_page_um-access-rules',
 			'memberhub_page_um-drip-content',
@@ -399,6 +400,7 @@ class Helper {
 			'paypal_sandbox_mode'      => 'no',
 			'paypal_sandbox_client_id' => '',
 			'paypal_sandbox_secret'    => '',
+			'paypal_brand_name'        => get_bloginfo( 'name' ), // Shown on the PayPal checkout page.
 			'currency'                 => '', // Stripe / PayPal currency ('' = WooCommerce's, else USD).
 		);
 

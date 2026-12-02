@@ -269,6 +269,131 @@ class Members {
 	}
 
 	/**
+	 * People with at least one active membership, for the bulk "Send to members" email.
+	 *
+	 * @return array user_id => array( 'name', 'email', 'plans' => string[] ), sorted by name.
+	 */
+	public static function active_recipients() {
+		$ids = get_posts(
+			array(
+				'post_type'      => MH_MEMBERSHIP_MEMBER,
+				'post_status'    => 'publish',
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+					array( 'key' => 'status', 'value' => 'yes' ),
+				),
+			)
+		);
+
+		$people = array();
+		foreach ( $ids as $member_id ) {
+			// Recheck: a stored "yes" can be past its end date.
+			if ( 'yes' !== self::membership_status( $member_id ) ) {
+				continue;
+			}
+			$user_id = (int) get_post_meta( $member_id, 'member_user', true );
+			$user    = $user_id ? get_userdata( $user_id ) : false;
+			if ( ! $user || ! is_email( $user->user_email ) ) {
+				continue;
+			}
+			if ( ! isset( $people[ $user_id ] ) ) {
+				$people[ $user_id ] = array(
+					'name'  => $user->display_name,
+					'email' => $user->user_email,
+					'plans'    => array(),
+					'plan_ids' => array(),
+				);
+			}
+			$plan_id   = (int) get_post_meta( $member_id, 'member_plan_id', true );
+			if ( $plan_id && ! in_array( $plan_id, $people[ $user_id ]['plan_ids'], true ) ) {
+				$people[ $user_id ]['plan_ids'][] = $plan_id;
+			}
+			$plan_name = Helper::decode_entities( (string) get_post_meta( $plan_id, 'plan_name', true ) );
+			if ( '' !== $plan_name && ! in_array( $plan_name, $people[ $user_id ]['plans'], true ) ) {
+				$people[ $user_id ]['plans'][] = $plan_name;
+			}
+		}
+
+		uasort(
+			$people,
+			function ( $a, $b ) {
+				return strcasecmp( $a['name'], $b['name'] );
+			}
+		);
+
+		return $people;
+	}
+
+	/** Post type that stores the history of emails sent from MemberHub → Member Emails. */
+	const EMAIL_RECORD_TYPE = 'mh_member_email';
+
+	/**
+	 * Save a "Member Emails" record: a draft, or a finished send with its per-recipient log.
+	 *
+	 * @param array $data {
+	 *     @type int    $id       Existing record to update (e.g. the draft being sent). 0 = new.
+	 *     @type string $subject  Subject as typed (placeholders unreplaced).
+	 *     @type string $title    Email heading.
+	 *     @type string $message  Message (block markup).
+	 *     @type array  $audience type (all|plans|specific), plans, include, exclude.
+	 *     @type array  $log      One row per recipient: user_id, name, email, plans, sent. Omit for a draft.
+	 *     @type bool   $draft    Save as a draft (nothing sent).
+	 * }
+	 * @return int Record post ID (0 on failure).
+	 */
+	public static function save_member_email_record( $data ) {
+		$id    = absint( $data['id'] ?? 0 );
+		$draft = ! empty( $data['draft'] );
+		if ( $id && get_post_type( $id ) !== self::EMAIL_RECORD_TYPE ) {
+			$id = 0;
+		}
+		$post = array(
+			'post_type'    => self::EMAIL_RECORD_TYPE,
+			'post_status'  => $draft ? 'draft' : 'publish',
+			'post_title'   => (string) ( $data['subject'] ?? '' ),
+			'post_content' => (string) ( $data['message'] ?? '' ),
+			'post_author'  => get_current_user_id(),
+		);
+		if ( $id ) {
+			$post['ID'] = $id;
+			if ( ! $draft ) {
+				// Sent now: the record's date is the send date, not when the draft was started.
+				$post['post_date']     = current_time( 'mysql' );
+				$post['post_date_gmt'] = current_time( 'mysql', true );
+			}
+			$id = wp_update_post( $post, true );
+		} else {
+			$id = wp_insert_post( $post, true, false );
+		}
+		if ( ! $id || is_wp_error( $id ) ) {
+			return 0;
+		}
+		update_post_meta( $id, '_mh_email_title', (string) ( $data['title'] ?? '' ) );
+		update_post_meta( $id, '_mh_audience', (array) ( $data['audience'] ?? array() ) );
+		if ( $draft ) {
+			update_post_meta( $id, '_mh_status', 'draft' );
+			return (int) $id;
+		}
+		self::update_member_email_log( $id, (array) ( $data['log'] ?? array() ) );
+
+		return (int) $id;
+	}
+
+	/**
+	 * Store a record's per-recipient log and its counts / status (sent, partial, failed).
+	 */
+	public static function update_member_email_log( $id, $log ) {
+		$log  = array_values( $log );
+		$sent = count( array_filter( wp_list_pluck( $log, 'sent' ) ) );
+		$fail = count( $log ) - $sent;
+		update_post_meta( $id, '_mh_recipients', $log );
+		update_post_meta( $id, '_mh_sent_count', $sent );
+		update_post_meta( $id, '_mh_failed_count', $fail );
+		update_post_meta( $id, '_mh_status', ! $fail ? 'sent' : ( $sent ? 'partial' : 'failed' ) );
+	}
+
+	/**
 	 * Check Membership Status
 	 *
 	 * @param mixed $id

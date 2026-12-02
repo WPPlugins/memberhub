@@ -3,7 +3,7 @@ Contributors: markutos987
 Donate link: https://wpbens.com/plugins/memberhub/
 Tags: woocommerce membership, membership plugin, subscription, restrict content, members only
 Tested up to: 7.0
-Stable tag: 1.0.44
+Stable tag: 1.0.45
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -105,6 +105,19 @@ If you like MemberHub, then consider checking out other WordPress plugins made b
 2. screenshot-2
 
 == Changelog ==
+
+= 1.0.45 (December 2, 2026) =
+New: MemberHub → Member Emails — send one-off emails to members and keep a record of every send (who received it, sent / failed per member)
+New: Member Emails list — stats (emails sent, members reached, delivered, last sent), subject search, status filter (Sent, Partly sent, Failed, Drafts), date range, audience and progress columns
+New: Member Emails — choose who gets it: all active members, members of selected plans, or specific members; exclude members; live recipient count with "See list"
+New: Member Emails — live preview of the email as a chosen member would receive it (desktop / mobile), placeholders {user_name}, {plan_name}, {site_name} with click-to-insert
+New: Member Emails — Save draft, Send test to me, Duplicate a sent email, and Retry the members an email failed for
+New: Settings → Payment → PayPal — "Brand name" field (the business name shown on the PayPal checkout page; defaults to the site title)
+Tweak: MemberHub menu order — Overview, Settings, Categories, Access Rules, Subscriptions, Drip / Content Release, Members, Member Emails, Sales Report, Modules, License
+Tweak: Settings → Emails — the "Send to members" form moved to the new Member Emails page
+Fix: Emails → "Send to members" never sent anything when saving, and its plan lookup matched no members
+Fix: {plan_name} was not filled in in emails sent to members
+Fix: Text / background colours, gradients and font sizes picked from the email editor's palette did not show in sent emails (they are now inlined)
 
 = 1.0.44 (December 1, 2026) =
 New: Membership Account redesigned — tabs with icons, a "My memberships" list (status badge, start/end dates, price, Cancel or Renew per plan) and a clearer empty state with a link to the plans

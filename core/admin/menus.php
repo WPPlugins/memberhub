@@ -26,6 +26,7 @@ class Menus {
 	public function init() {
 		add_filter( 'query_vars', array( $this, 'add_query_var' ) );
 		add_action( 'admin_menu', array( $this, 'register_admin_menu' ) );
+		add_action( 'admin_menu', array( $this, 'move_last_menu_items' ), 999 );
 		add_action( 'init', array( $this, 'redirect_onboard' ) );
 	}
 
@@ -105,6 +106,48 @@ class Menus {
 	}
 
 	/**
+	 * Final MemberHub menu order: Drip / Content Release (Pro) after Subscriptions,
+	 * and Modules + License (Pro) at the bottom, after anything added later (e.g. Courses).
+	 *
+	 * @return void
+	 */
+	public function move_last_menu_items() {
+		global $submenu;
+		if ( empty( $submenu[ $this->parent_slug ] ) ) {
+			return;
+		}
+		$last_slugs = array( 'um-modules', 'um-license', 'https://wpbens.com/plugin/memberhub' );
+		$keep       = array();
+		$last       = array();
+		foreach ( $submenu[ $this->parent_slug ] as $item ) {
+			$pos = array_search( $item[2] ?? '', $last_slugs, true );
+			if ( false === $pos ) {
+				$keep[] = $item;
+			} else {
+				$last[ $pos ] = $item;
+			}
+		}
+		ksort( $last );
+
+		// Drip / Content Release (Pro) goes right after Subscriptions.
+		$drip = null;
+		foreach ( $keep as $i => $item ) {
+			if ( 'um-drip-content' === ( $item[2] ?? '' ) ) {
+				$drip = $item;
+				unset( $keep[ $i ] );
+				break;
+			}
+		}
+		if ( $drip ) {
+			$keep  = array_values( $keep );
+			$after = array_search( 'um-plans', array_column( $keep, 2 ), true );
+			array_splice( $keep, false === $after ? count( $keep ) : $after + 1, 0, array( $drip ) );
+		}
+
+		$submenu[ $this->parent_slug ] = array_merge( $keep, array_values( $last ) ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+	}
+
+	/**
 	 * Create menu page
 	 *
 	 * @param [type] $cb_function
@@ -118,7 +161,7 @@ class Menus {
 				'capability'  => $this->capability,
 				'menu_slug'   => 'um-overview',
 				'cb_function' => array( $this, 'modules_pages' ),
-				'position'    => 1,
+				'position'    => null, // Listed in order; WordPress appends each one.
 			),
 			array(
 				'parent_slug' => $this->parent_slug,
@@ -127,16 +170,7 @@ class Menus {
 				'capability'  => $this->capability,
 				'menu_slug'   => 'um-settings',
 				'cb_function' => array( $this, 'settings_view' ),
-				'position'    => 2,
-			),
-			array(
-				'parent_slug' => $this->parent_slug,
-				'page_title'  => esc_html__( 'Subscriptions', 'memberhub' ),
-				'menu_title'  => esc_html__( 'Subscriptions', 'memberhub' ),
-				'capability'  => $this->capability,
-				'menu_slug'   => 'um-plans',
-				'cb_function' => array( $this, 'modules_pages' ),
-				'position'    => 3,
+				'position'    => null, // Listed in order; WordPress appends each one.
 			),
 			array(
 				'parent_slug' => $this->parent_slug,
@@ -145,7 +179,7 @@ class Menus {
 				'capability'  => $this->capability,
 				'menu_slug'   => 'um-plan-categories',
 				'cb_function' => array( $this, 'modules_pages' ),
-				'position'    => 4,
+				'position'    => null, // Listed in order; WordPress appends each one.
 			),
 			array(
 				'parent_slug' => $this->parent_slug,
@@ -154,7 +188,16 @@ class Menus {
 				'capability'  => $this->capability,
 				'menu_slug'   => 'um-access-rules',
 				'cb_function' => array( $this, 'modules_pages' ),
-				'position'    => 5,
+				'position'    => null, // Listed in order; WordPress appends each one.
+			),
+			array(
+				'parent_slug' => $this->parent_slug,
+				'page_title'  => esc_html__( 'Subscriptions', 'memberhub' ),
+				'menu_title'  => esc_html__( 'Subscriptions', 'memberhub' ),
+				'capability'  => $this->capability,
+				'menu_slug'   => 'um-plans',
+				'cb_function' => array( $this, 'modules_pages' ),
+				'position'    => null, // Listed in order; WordPress appends each one.
 			),
 			array(
 				'parent_slug' => $this->parent_slug,
@@ -163,7 +206,16 @@ class Menus {
 				'capability'  => $this->capability,
 				'menu_slug'   => 'um-members',
 				'cb_function' => array( $this, 'modules_pages' ),
-				'position'    => 6,
+				'position'    => null, // Listed in order; WordPress appends each one.
+			),
+			array(
+				'parent_slug' => $this->parent_slug,
+				'page_title'  => esc_html__( 'Member Emails', 'memberhub' ),
+				'menu_title'  => esc_html__( 'Member Emails', 'memberhub' ),
+				'capability'  => $this->capability,
+				'menu_slug'   => 'um-member-emails',
+				'cb_function' => array( $this, 'modules_pages' ),
+				'position'    => null, // Listed in order; WordPress appends each one.
 			),
 			array(
 				'parent_slug' => $this->parent_slug,
@@ -172,7 +224,7 @@ class Menus {
 				'capability'  => $this->capability,
 				'menu_slug'   => 'um-sales-report',
 				'cb_function' => array( $this, 'modules_pages' ),
-				'position'    => 7,
+				'position'    => null, // Listed in order; WordPress appends each one.
 			),
 			array(
 				'parent_slug' => $this->parent_slug,
@@ -181,7 +233,7 @@ class Menus {
 				'capability'  => $this->capability,
 				'menu_slug'   => 'um-modules',
 				'cb_function' => array( $this, 'modules_pages' ),
-				'position'    => 8,
+				'position'    => null, // Listed in order; WordPress appends each one.
 			),
 		);
 
@@ -194,7 +246,7 @@ class Menus {
 				'capability'  => $this->capability,
 				'menu_slug'   => 'https://wpbens.com/plugin/memberhub',
 				'cb_function' => null,
-				'position'    => 11,
+				'position'    => null,
 			);
 
 			array_push( $sub_pages, $premium_link );
@@ -227,6 +279,9 @@ class Menus {
 						case 'ultimate-membership':
 						case 'um-overview':
 							$url_part = 'reports/reports.php';
+							break;
+						case 'um-member-emails':
+							$url_part = 'members/views/member-emails.php';
 							break;
 						case 'um-sales-report':
 							$url_part = 'reports/sales-report.php';

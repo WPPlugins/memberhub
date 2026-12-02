@@ -128,6 +128,13 @@ class Enqueue {
 			wp_enqueue_script( 'wp-format-library' );
 			wp_enqueue_script( 'wp-editor' );
 
+			// MemberHub → Member Emails (compose, preview, retry).
+			if ( 'memberhub_page_um-member-emails' === $screen->id ) {
+				$me_js = \Memberhub::assets_dir() . 'js/member-emails.js';
+				wp_enqueue_script( 'mh-member-emails', \Memberhub::assets_url() . 'js/member-emails.js', array( 'um-admin-js', 'wp-i18n' ), file_exists( $me_js ) ? filemtime( $me_js ) : \Memberhub::get_version(), true );
+				wp_set_script_translations( 'mh-member-emails', 'memberhub' );
+			}
+
 			// Media library for the plan feature image picker.
 			if ( isset( $_GET['plan'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 				wp_enqueue_media();

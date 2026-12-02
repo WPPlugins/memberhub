@@ -93,6 +93,86 @@ class Send_Email extends Email {
 	}
 
 	/**
+	 * Block editor palette choices are saved as classes (has-vivid-red-color,
+	 * has-pale-cyan-blue-background-color, has-large-font-size) that need the theme's
+	 * CSS. Email clients don't have it, so turn them into inline styles.
+	 *
+	 * @param string $html Rendered blocks.
+	 * @return string
+	 */
+	public static function inline_preset_styles( $html ) {
+		if ( '' === $html || false === strpos( $html, 'has-' ) || ! function_exists( 'wp_get_global_settings' ) ) {
+			return $html;
+		}
+
+		$flatten = function ( $groups, $value_key ) {
+			$map = array();
+			foreach ( array( 'default', 'theme', 'custom' ) as $origin ) { // Later origins win, like in themes.
+				foreach ( (array) ( $groups[ $origin ] ?? array() ) as $item ) {
+					if ( ! empty( $item['slug'] ) && ! empty( $item[ $value_key ] ) && is_string( $item[ $value_key ] ) ) {
+						$map[ $item['slug'] ] = $item[ $value_key ];
+					}
+				}
+			}
+			return $map;
+		};
+		// The email editor's own palette (keep in sync with mhMountBlockEditor in assets/js/admin.js) wins over the theme's.
+		$colors = array_merge(
+			$flatten( wp_get_global_settings( array( 'color', 'palette' ) ), 'color' ),
+			array(
+				'black'  => '#000000',
+				'white'  => '#ffffff',
+				'accent' => '#2563eb',
+				'dark'   => '#111827',
+				'muted'  => '#6b7280',
+			)
+		);
+		$grads  = array_merge(
+			$flatten( wp_get_global_settings( array( 'color', 'gradients' ) ), 'gradient' ),
+			array(
+				'blue-purple' => 'linear-gradient(135deg, #2563eb 0%, #7c3aed 100%)',
+				'dark-blue'   => 'linear-gradient(135deg, #111827 0%, #2563eb 100%)',
+			)
+		);
+		$sizes  = $flatten( wp_get_global_settings( array( 'typography', 'fontSizes' ) ), 'size' );
+		/** Filter the preset slug → value maps used to inline email styles. */
+		$colors = (array) apply_filters( 'memberhub_email_preset_colors', $colors );
+
+		return preg_replace_callback(
+			'/<([a-z][a-z0-9]*)(\s[^>]*?\bclass="([^"]*\bhas-[^"]*)"[^>]*)>/i',
+			function ( $m ) use ( $colors, $grads, $sizes ) {
+				$css = array();
+				foreach ( preg_split( '/\s+/', $m[3] ) as $class ) {
+					if ( preg_match( '/^has-(.+)-background-color$/', $class, $c ) && isset( $colors[ $c[1] ] ) ) {
+						$css[] = 'background-color:' . $colors[ $c[1] ];
+					} elseif ( preg_match( '/^has-(.+)-gradient-background$/', $class, $c ) && isset( $grads[ $c[1] ] ) ) {
+						$css[] = 'background:' . $grads[ $c[1] ];
+					} elseif ( preg_match( '/^has-(.+)-border-color$/', $class, $c ) && isset( $colors[ $c[1] ] ) ) {
+						$css[] = 'border-color:' . $colors[ $c[1] ];
+					} elseif ( preg_match( '/^has-(.+)-font-size$/', $class, $c ) && isset( $sizes[ $c[1] ] ) ) {
+						$css[] = 'font-size:' . $sizes[ $c[1] ];
+					} elseif ( preg_match( '/^has-(.+)-color$/', $class, $c ) && isset( $colors[ $c[1] ] ) && 'text' !== $c[1] && 'link' !== $c[1] ) {
+						$css[] = 'color:' . $colors[ $c[1] ];
+					}
+				}
+				if ( ! $css ) {
+					return $m[0];
+				}
+				$css   = implode( ';', array_map( 'esc_attr', $css ) );
+				$attrs = $m[2];
+				// Existing inline style (custom colours, spacing) is kept and wins over presets.
+				if ( preg_match( '/\sstyle="([^"]*)"/i', $attrs, $s ) ) {
+					$attrs = preg_replace( '/\sstyle="[^"]*"/i', ' style="' . $css . ';' . $s[1] . '"', $attrs, 1 );
+				} else {
+					$attrs .= ' style="' . $css . '"';
+				}
+				return '<' . $m[1] . $attrs . '>';
+			},
+			$html
+		);
+	}
+
+	/**
 	 * Get template new event email
 	 */
 	public function get_template() {
@@ -103,6 +183,7 @@ class Send_Email extends Email {
 		$member  = $this->data;
 		$message = html_entity_decode( $this->message );
 		$message = has_blocks( $message ) ? do_blocks( $message ) : wpautop( $message );
+		$message = self::inline_preset_styles( (string) $message );
 		$message = $this->inline_button_styles( (string) $message );
 		ob_start();
 		include $template_path;

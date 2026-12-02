@@ -4,10 +4,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use Membership\Core\Models\Plans as PlansModel;
 use Membership\Utils\Helper;
 
-$all_members_message = Helper::default_email_template( 'all_members' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 ?>
 
 <div class="mh-email-settings mh-set">
@@ -175,44 +173,13 @@ $all_members_message = Helper::default_email_template( 'all_members' ); // phpcs
 		</div>
 	</div>
 
-	<!-- Bulk Email to Members -->
+	<!-- Emails to members now live on their own page (with a history). -->
 	<header class="mh-set-section-head mh-set-section-head--spaced">
 		<h2><?php esc_html_e( 'Send to members', 'memberhub' ); ?></h2>
-		<p><?php esc_html_e( 'Send a one-off email to everyone on the selected plans when you save.', 'memberhub' ); ?></p>
+		<p>
+			<?php esc_html_e( 'Send a one-off email to your members and see everything you have sent.', 'memberhub' ); ?>
+			<a href="<?php echo esc_url( admin_url( 'admin.php?page=um-member-emails' ) ); ?>"><?php esc_html_e( 'Open Member Emails', 'memberhub' ); ?> &rarr;</a>
+		</p>
 	</header>
-
-	<div class="mh-email-template-card">
-		<div class="mh-email-type-tabs mh-email-type-tabs-single">
-			<span class="mh-email-bulk-label">
-				<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-				<?php esc_html_e( 'Email to All Members', 'memberhub' ); ?>
-			</span>
-		</div>
-		<div class="mh-email-editor-area">
-			<div class="mh-bulk-meta-row">
-				<div class="mh-bulk-meta-field">
-					<label class="form-label" for="message_plan"><?php esc_html_e( 'Send to', 'memberhub' ); ?></label>
-					<select name="message_plan[]" id="message_plan" multiple>
-						<?php foreach ( PlansModel::get_all_plans( -1, false, true ) as $id => $name ) : // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound ?>
-							<option value="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $name ); ?></option>
-						<?php endforeach; ?>
-					</select>
-				</div>
-				<div class="mh-bulk-meta-field">
-					<label class="form-label" for="members_email_subject"><?php esc_html_e( 'Subject', 'memberhub' ); ?></label>
-					<input type="text" name="members_email_subject" id="members_email_subject" placeholder="<?php esc_attr_e( 'Enter email subject', 'memberhub' ); ?>" />
-				</div>
-				<div class="mh-bulk-meta-field">
-					<label class="form-label" for="members_email_title"><?php esc_html_e( 'Title', 'memberhub' ); ?></label>
-					<input type="text" name="members_email_title" id="members_email_title" placeholder="<?php esc_attr_e( 'Enter email heading', 'memberhub' ); ?>" />
-				</div>
-			</div>
-			<div class="mh-email-field-block mh-email-card-editor">
-				<div class="form-label"><?php esc_html_e( 'Message', 'memberhub' ); ?></div>
-				<div id="mh-bulk-block-editor" class="mh-block-editor-container" data-initial="<?php echo esc_attr( wp_json_encode( $all_members_message ) ); ?>"></div>
-				<textarea id="mh_bulk_message" name="members_message" style="display:none;"><?php echo esc_textarea( $all_members_message ); ?></textarea>
-			</div>
-		</div>
-	</div>
 
 </div>
